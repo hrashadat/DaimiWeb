@@ -30,7 +30,35 @@ exports.handler = secureHandler('customer-restaurants', { methods: ['GET'], limi
       ]);
       if (restaurants?.[0]) result.push({ restaurant: restaurants[0], card: normalizeCard(restaurants[0], cards?.[0] || {}) });
     }
-    return { statusCode: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, body: JSON.stringify({ restaurants: result, registered_slugs: (registeredRestaurants || []).map(row => row.slug).filter(Boolean) }) };
+    let messages = [];
+    if (ids.length) {
+      try {
+        messages = await sbFetch(url, key, `campaign_logs?customer_id=eq.${encodeQueryValue(customerId)}&expires_at=gt.${encodeQueryValue(new Date().toISOString())}&select=id,restaurant_id,message,offer_name,offer_type,offer_code,created_at,expires_at&order=created_at.desc&limit=100`);
+      } catch (error) {
+        if (['42703', 'PGRST204'].includes(error.code)) {
+          try {
+            messages = await sbFetch(url, key, `campaign_logs?customer_id=eq.${encodeQueryValue(customerId)}&expires_at=gt.${encodeQueryValue(new Date().toISOString())}&select=id,restaurant_id,message,created_at,expires_at&order=created_at.desc&limit=100`);
+          } catch (fallbackError) {
+            if (!['42703', '42P01', 'PGRST204', 'PGRST205'].includes(fallbackError.code)) throw fallbackError;
+            console.warn('customer-restaurants: campaign messages are unavailable until the campaign schema is applied.', fallbackError.code);
+          }
+        } else if (['42P01', 'PGRST205'].includes(error.code)) {
+          console.warn('customer-restaurants: campaign messages are unavailable until the campaign schema is applied.', error.code);
+        } else throw error;
+      }
+    }
+    const restaurantsById = new Map(result.map(item => [item.restaurant.id, item.restaurant]));
+    const offers = (messages || []).filter(item => item.message && restaurantsById.has(item.restaurant_id)).map(item => ({
+      id: item.id,
+      restaurant_name: restaurantsById.get(item.restaurant_id)?.name || 'Restoran',
+      message: item.message,
+      offer_name: item.offer_name || '',
+      offer_type: item.offer_type || '',
+      offer_code: item.offer_code || '',
+      created_at: item.created_at || null,
+      expires_at: item.expires_at || null
+    }));
+    return { statusCode: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, body: JSON.stringify({ restaurants: result, offers, registered_slugs: (registeredRestaurants || []).map(row => row.slug).filter(Boolean) }) };
   } catch (error) {
     console.error('customer-restaurants error:', error.code || error.message);
     return { statusCode: 500, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Restoran kartlarını yükləmək mümkün olmadı.' }) };

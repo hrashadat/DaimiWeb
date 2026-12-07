@@ -1469,7 +1469,7 @@
     @media (max-width:420px) { .sa-header { flex-direction:column; } .sa-actions { width:100%; flex-direction:row; } .sa-actions .sa-button { flex:1; } .sa-create-form { grid-template-columns:1fr; } }
 
   </style>
-  <link rel="stylesheet" href="./brand-system.css?v=10" />
+  <link rel="stylesheet" href="./brand-system.css?v=11" />
 </head>
 <body class="daimi-customer">
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Görünüş yüklənir">
@@ -1483,13 +1483,13 @@
     <p class="about-desc">Səhifəyə daxil olmaq üçün restoranın linkində ?slug=restoran-kodu olmalıdır.</p>
   </section>
   <div id="globalHomeContent" class="global-home-content hidden">
-  <nav id="accountPageNav" class="account-page-nav hidden" aria-label="Hesab bölmələri"><button id="registeredPlacesBtn" type="button" class="account-nav-button active" aria-current="page">Obyektlərim</button><button id="discoverPlacesBtn" type="button" class="account-nav-button">Məkanları kəşf et</button><button id="accountDetailsBtn" type="button" class="account-nav-button">Hesabım</button></nav>
+  <nav id="accountPageNav" class="account-page-nav hidden" aria-label="Hesab bölmələri"><button id="registeredPlacesBtn" type="button" class="account-nav-button active" aria-current="page">Obyektlərim</button><button id="discoverPlacesBtn" type="button" class="account-nav-button">Məkanları kəşf et</button><button id="accountDetailsBtn" type="button" class="account-nav-button">Hesabım və endirimlər</button></nav>
   <section id="restaurantDirectory" class="card hidden directory-panel">
     <div class="directory-page-heading"><div><span class="directory-kicker">DAIMI <span aria-hidden="true">·</span> MƏKANLAR</span><h1 class="directory-title">Məkanları kəşf et</h1></div><button id="directoryLogoutBtn" type="button" class="btn-secondary">Çıxış</button></div>
     <p class="directory-intro">Restoranlar, ünvanlar və bonus təklifləri.</p><div id="restaurantDirectoryList" class="directory-grid"></div>
   </section>
   <section id="accountRestaurants" class="card hidden directory-panel"><div class="directory-page-heading account-section-heading"><div><span class="directory-kicker">ŞƏXSİ HESAB</span><h1 class="directory-title">Obyektlərim</h1></div><button id="accountLogoutBtn" type="button" class="btn-secondary">Çıxış</button></div><p class="directory-intro">Kartların, möhür irəliləyişin və bonusların bir yerdə.</p><div id="accountRestaurantList" class="directory-grid"></div></section>
-  <section id="accountDetails" class="card hidden directory-panel"><div class="directory-page-heading account-section-heading"><div><span class="directory-kicker">ŞƏXSİ HESAB</span><h1 id="accountPanelTitle" class="directory-title">Hesabım</h1></div></div><div id="accountProfileSummary" class="account-profile-summary"><div class="account-profile-label">Hesab məlumatları</div><dl id="accountProfileInfo" class="account-profile-data"></dl></div><div id="accountSettingsActions" class="account-settings-actions"><div class="account-primary-actions"><button id="pushOptInBtn" type="button" class="btn-secondary">Bildirişləri aktiv et</button><button id="changeAccessCodeBtn" type="button" class="btn-secondary">Kodu dəyiş</button></div><div class="account-secondary-actions"><button id="logoutBtn" type="button" class="btn-secondary">Çıxış et</button><button id="deleteCustomerAccountBtn" type="button" class="btn-secondary danger-button">Hesabı sil</button></div></div><form id="changeAccessCodeForm" class="account-code-form hidden"><div class="field"><label for="currentAccountCodeInput">Hazırkı kod</label><input id="currentAccountCodeInput" class="input" type="password" minlength="4" maxlength="32" autocomplete="current-password" required /></div><div class="field"><label for="newAccountCodeInput">Yeni kod (4–32 simvol)</label><input id="newAccountCodeInput" class="input" type="password" minlength="4" maxlength="32" autocomplete="new-password" required /></div><div class="account-code-form-actions"><button id="cancelChangeAccessCodeBtn" class="btn-secondary" type="button">Geri</button><button id="submitChangeAccessCodeBtn" class="btn-primary" type="submit">Kodu yenilə</button></div></form><div id="pushStatus" class="msg push-status" role="status" aria-live="polite"></div><div id="accountSettingsMsg" class="msg" role="status" aria-live="polite"></div></section>
+  <section id="accountDetails" class="card hidden directory-panel"><div class="directory-page-heading account-section-heading"><div><span class="directory-kicker">ŞƏXSİ HESAB</span><h1 id="accountPanelTitle" class="directory-title">Hesabım və endirimlər</h1></div></div><div id="accountProfileSummary" class="account-profile-summary"><div class="account-profile-label">Hesab məlumatları</div><dl id="accountProfileInfo" class="account-profile-data"></dl></div><div id="accountSettingsActions" class="account-settings-actions"><div class="account-primary-actions"><button id="pushOptInBtn" type="button" class="btn-secondary">Bildirişləri aktiv et</button><button id="changeAccessCodeBtn" type="button" class="btn-secondary">Kodu dəyiş</button></div><div class="account-secondary-actions"><button id="logoutBtn" type="button" class="btn-secondary">Çıxış et</button><button id="deleteCustomerAccountBtn" type="button" class="btn-secondary danger-button">Hesabı sil</button></div></div><form id="changeAccessCodeForm" class="account-code-form hidden"><div class="field"><label for="currentAccountCodeInput">Hazırkı kod</label><input id="currentAccountCodeInput" class="input" type="password" minlength="4" maxlength="32" autocomplete="current-password" required /></div><div class="field"><label for="newAccountCodeInput">Yeni kod (4–32 simvol)</label><input id="newAccountCodeInput" class="input" type="password" minlength="4" maxlength="32" autocomplete="new-password" required /></div><div class="account-code-form-actions"><button id="cancelChangeAccessCodeBtn" class="btn-secondary" type="button">Geri</button><button id="submitChangeAccessCodeBtn" class="btn-primary" type="submit">Kodu yenilə</button></div></form><section id="accountOffersSection" class="account-offers-section" aria-labelledby="accountOffersTitle"><div class="account-offers-heading"><span class="directory-kicker">ENDİRİMLƏR</span><h2 id="accountOffersTitle">Sizə özəl təkliflər</h2></div><div id="accountOffersList" class="account-offers-list" aria-live="polite"></div><p id="accountOffersEmpty" class="account-offers-empty">Restoranlardan sizə göndərilən mesajlar burada görünəcək.</p></section><div id="pushStatus" class="msg push-status" role="status" aria-live="polite"></div><div id="accountSettingsMsg" class="msg" role="status" aria-live="polite"></div></section>
   </div>
   <section id="servicePaused" class="card slug-error hidden" role="status"><h1 class="about-title">Xidmət müvəqqəti dayandırılıb</h1><p class="about-desc">Bu restoranın xidməti ödəniş gözlənildiyinə görə hazırda aktiv deyil. Zəhmət olmasa restoranla əlaqə saxlayın.</p></section>
   <div class="app">
@@ -1516,7 +1516,7 @@
     </div>
     <nav id="customerPageNav" class="customer-page-nav hidden" aria-label="Müştəri səhifələri">
       <button id="customerCardTab" class="customer-page-tab active" type="button" aria-current="page">Bonus Kart</button>
-      <button id="customerAccountTab" class="customer-page-tab" type="button">Hesabım</button>
+      <button id="customerAccountTab" class="customer-page-tab" type="button">Hesabım və endirimlər</button>
     </nav>
     <div id="venueBadge" class="venue-badge hidden" aria-label="Aktiv məkan">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Zm0-9.5A3.5 3.5 0 1 1 12 5.5a3.5 3.5 0 0 1 0 7Z"/></svg>
@@ -1641,7 +1641,7 @@
     </section>
   </div>
 
-  <script src="translations.js"></script>
+  <script src="translations.js?v=2"></script>
   <script src="pwa.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -1913,11 +1913,41 @@
           row.append(label, content); info.append(row);
         });
       }
+      let accountOfferItems = [];
+      function renderAccountOffers(offers = accountOfferItems) {
+        accountOfferItems = Array.isArray(offers) ? offers : [];
+        const list = document.getElementById('accountOffersList');
+        const empty = document.getElementById('accountOffersEmpty');
+        if (!list || !empty) return;
+        list.replaceChildren();
+        const items = accountOfferItems.filter(offer => offer && typeof offer.message === 'string' && offer.message.trim());
+        empty.classList.toggle('hidden', items.length > 0);
+        const language = window.DaimiI18n?.getLanguage?.() || 'az';
+        const locale = language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-US' : 'az-AZ';
+        items.forEach(offer => {
+          const article = document.createElement('article'); article.className = 'account-offer-card';
+          const restaurant = String(offer.restaurant_name || 'Restoran').trim() || 'Restoran';
+          const title = document.createElement('h3');
+          title.textContent = window.DaimiI18n?.t('{{restaurant}} restoranında sizə özəl', { restaurant }) || `${restaurant} restoranında sizə özəl`;
+          article.append(title);
+          if (offer.offer_name) { const name = document.createElement('div'); name.className = 'account-offer-name'; name.textContent = offer.offer_name; article.append(name); }
+          const message = document.createElement('p'); message.className = 'account-offer-message'; message.textContent = offer.message; article.append(message);
+          const expiry = Date.parse(offer.expires_at || '');
+          if (Number.isFinite(expiry)) {
+            const time = document.createElement('time'); time.className = 'account-offer-expiry'; time.dateTime = new Date(expiry).toISOString();
+            time.textContent = window.DaimiI18n?.t('Aktivdir · son tarix: {{date}}', { date: new Date(expiry).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }) || new Date(expiry).toLocaleString(locale);
+            article.append(time);
+          }
+          list.append(article);
+        });
+      }
+      window.addEventListener('daimi-language-change', () => renderAccountOffers(accountOfferItems));
       function setAccountCodeEditor(open) {
         document.getElementById('accountProfileSummary').classList.toggle('hidden', open);
         document.getElementById('accountSettingsActions').classList.toggle('hidden', open);
+        document.getElementById('accountOffersSection').classList.toggle('hidden', open);
         document.getElementById('changeAccessCodeForm').classList.toggle('hidden', !open);
-        const title = open ? 'Giriş kodunu dəyiş' : 'Hesabım';
+        const title = open ? 'Giriş kodunu dəyiş' : 'Hesabım və endirimlər';
         document.getElementById('accountPanelTitle').textContent = window.DaimiI18n?.t(title) || title;
         if (open) document.getElementById('currentAccountCodeInput').focus();
       }
@@ -1980,6 +2010,7 @@
         const settingsMsg = document.getElementById('accountSettingsMsg');
         let accountRestaurantSlugs = [];
         let accountSubscriptionSlugs = [];
+        let accountOffers = [];
         const accountKey = 'daimi_customer_account';
         initAccountCodeEditor(() => { try { return JSON.parse(localStorage.getItem(accountKey) || 'null'); } catch { return null; } });
         const restaurantSelect = document.createElement('select'); restaurantSelect.className = 'input'; restaurantSelect.required = true;
@@ -2031,6 +2062,7 @@
           accountSection.classList.add('hidden'); directory.classList.add('hidden'); accountDetails.classList.remove('hidden');
           document.querySelectorAll('#accountPageNav .account-nav-button').forEach(button => { button.classList.toggle('active', button.id === 'accountDetailsBtn'); button.toggleAttribute('aria-current', button.id === 'accountDetailsBtn'); });
           renderAccountProfileInfo(profile);
+          renderAccountOffers(accountOffers);
           updatePushOptInLabel();
         };
         document.getElementById('registeredPlacesBtn').onclick = () => {
@@ -2041,10 +2073,11 @@
         };
         document.getElementById('discoverPlacesBtn').onclick = () => showAccountPage('discover');
         const showAccount = async profile => {
-          localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren();
+          localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren(); accountOffers = []; renderAccountOffers(accountOffers);
           try {
             const response = await fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}`, { cache: 'no-store' });
             const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Restoranlar yüklənmədi.');
+            accountOffers = data.offers || []; renderAccountOffers(accountOffers);
             accountRestaurantSlugs = (data.restaurants || []).map(item => item.restaurant?.slug).filter(Boolean);
             accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])];
             if (!data.restaurants?.length) { const empty = document.createElement('p'); empty.textContent = 'Hesabınızda restoran kartı yoxdur.'; accountList.append(empty); }
@@ -2148,9 +2181,10 @@
         document.getElementById('customerAccountTab').toggleAttribute('aria-current', showAccount);
         if (showAccount) {
           renderAccountProfileInfo(customer);
+          renderAccountOffers([]);
           updatePushOptInLabel();
           fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(customer?.id || '')}`, { cache:'no-store' })
-            .then(response => response.json()).then(data => { accountRestaurantSlugs = data.restaurants?.map(item => item.restaurant?.slug).filter(Boolean) || [slug]; accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])]; })
+            .then(response => response.json()).then(data => { accountRestaurantSlugs = data.restaurants?.map(item => item.restaurant?.slug).filter(Boolean) || [slug]; accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])]; renderAccountOffers(data.offers || []); })
             .catch(() => {});
         }
       };
