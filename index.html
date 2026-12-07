@@ -2002,6 +2002,7 @@
         const setMode = login => { loginForm.classList.toggle('hidden', !login); registrationForm.classList.toggle('hidden', login); document.getElementById('loginModeBtn').classList.toggle('active', login); document.getElementById('registerModeBtn').classList.toggle('active', !login); authMsg.textContent = ''; };
         document.getElementById('loginModeBtn').onclick = () => setMode(true);
         document.getElementById('registerModeBtn').onclick = () => setMode(false);
+        setMode(params.get('mode') === 'login');
         const logout = () => { localStorage.removeItem(accountKey); document.getElementById('changeAccessCodeForm').reset(); setAccountCodeEditor(false); accountSection.classList.add('hidden'); accountDetails.classList.add('hidden'); directory.classList.add('hidden'); accountPageNav.classList.add('hidden'); globalHomeContent.classList.add('hidden'); auth.classList.remove('hidden'); setMode(true); };
         document.getElementById('accountLogoutBtn').onclick = logout;
         document.getElementById('directoryLogoutBtn').onclick = logout;
@@ -2169,7 +2170,7 @@
           document.getElementById('logoutBtn').click();
         } catch (error) { accountSettingsMsg.className='msg err'; accountSettingsMsg.textContent=error.message; }
       });
-      setAuthMode(params.get('mode') === 'register' ? 'register' : 'login');
+      setAuthMode(params.get('mode') === 'login' ? 'login' : 'register');
       const mainMsg = document.getElementById('mainMsg');
       const pushStatus = document.getElementById('pushStatus');
       const qrShowToggle = document.getElementById('qrShowToggle');
