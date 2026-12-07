@@ -2153,7 +2153,26 @@
           catch (error) { settingsMsg.className='msg err'; settingsMsg.textContent=error.message || 'Bildirişləri aktivləşdirmək alınmadı.'; }
           finally { button.disabled = false; }
         };
-        try { const profile = JSON.parse(localStorage.getItem(accountKey) || 'null'); if (profile?.id) { showAccount(profile); if (params.get('view') === 'account') document.getElementById('accountDetailsBtn').click(); } } catch { localStorage.removeItem(accountKey); }
+        try {
+          let profile = JSON.parse(localStorage.getItem(accountKey) || 'null');
+          const validCustomerId = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+          if (!validCustomerId(profile?.id)) {
+            // Restore older sessions that were saved only under a restaurant-specific key.
+            const lastSlug = localStorage.getItem('daimi_pwa_last_slug');
+            const scopedKeys = Object.keys(localStorage).filter(key => /^daimi_customer_[a-z0-9-]+$/.test(key));
+            const orderedKeys = [lastSlug && `daimi_customer_${lastSlug}`, ...scopedKeys].filter((key, index, all) => key && all.indexOf(key) === index);
+            profile = null;
+            for (const key of orderedKeys) {
+              try {
+                const saved = JSON.parse(localStorage.getItem(key) || 'null');
+                if (validCustomerId(saved?.id)) { profile = saved; break; }
+              } catch {}
+            }
+            if (profile) localStorage.setItem(accountKey, JSON.stringify(profile));
+          }
+          if (validCustomerId(profile?.id)) { showAccount(profile); if (params.get('view') === 'account') document.getElementById('accountDetailsBtn').click(); }
+          else if (localStorage.getItem(accountKey)) localStorage.removeItem(accountKey);
+        } catch { localStorage.removeItem(accountKey); }
       }
       if (!/^[a-z0-9-]{1,80}$/.test(slug)) { initGlobalHome(); return; }
       const localKey = `daimi_customer_${slug}`;
