@@ -199,7 +199,11 @@ class SecurityService {
     try {
       response = await handler(event);
     } catch (error) {
-      console.error(`${name} handler error:`, error);
+      console.error(`${name} handler error:`, {
+        message: error?.message || String(error),
+        code: error?.code || null,
+        stack: error?.stack || null
+      });
       response = {
         statusCode: 500,
         body: JSON.stringify({ error: 'Xidmət müvəqqəti əlçatan deyil.', code: 'SERVER_ERROR' })

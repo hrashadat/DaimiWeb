@@ -57,10 +57,31 @@ class AuthService {
 
   async getCustomerColumns(url, key) {
     const schema = await this.repository.fetch(url, key, '', { headers: { Accept: 'application/openapi+json' } });
-    const definition = schema?.definitions?.customers || schema?.definitions?.['public.customers'] || schema?.components?.schemas?.customers;
+    const definitions = [
+      schema?.definitions?.customers,
+      schema?.definitions?.['public.customers'],
+      schema?.definitions?.public_customers,
+      schema?.components?.schemas?.customers,
+      schema?.components?.schemas?.['public.customers'],
+      schema?.components?.schemas?.public_customers,
+      schema?.components?.schemas?.public?.customers
+    ];
+    const definition = definitions.find(candidate => candidate?.properties && typeof candidate.properties === 'object');
     const columns = Object.keys(definition?.properties || {});
     if (!columns.length) throw new Error('Supabase API sxemində customers cədvəlinin sütunları tapılmadı.');
     return new Set(columns);
+  }
+
+  resolveAccountLoginColumns(customerColumns) {
+    const accountColumn = customerColumns.has('account_name')
+      ? 'account_name'
+      : customerColumns.has('username') ? 'username' : null;
+    const credentialColumns = ['access_code', 'password_hash', 'pin_hash']
+      .filter(column => customerColumns.has(column));
+    if (!customerColumns.has('id') || !customerColumns.has('phone') || !credentialColumns.length) {
+      throw new Error('CUSTOMER_SCHEMA_UNAVAILABLE: customers cədvəlində giriş üçün id, phone və kod sütunları olmalıdır.');
+    }
+    return { accountColumn, credentialColumns };
   }
 
   resolveCustomerSchemaColumns(customerColumns) {
