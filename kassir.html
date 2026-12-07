@@ -321,6 +321,20 @@
       box-shadow: 0 7px 20px rgba(18,22,28,.045), 0 2px 8px color-mix(in srgb,var(--accent) 6%,transparent);
     }
     .customer-filters .field { min-width: 0; margin-bottom: 12px; }
+    #adminCustomersSection { display: flex; flex-direction: column; }
+    #adminCustomersSection > #adminCustomersTitle { order: 1; }
+    #adminCustomersSection > .sub { order: 2; }
+    #adminCustomersSection > .customer-contact-step { order: 3; }
+    #adminCustomersSection > .customer-filters { order: 4; }
+    #adminCustomersSection > .customer-selection-toolbar { order: 5; }
+    #adminCustomersSection > #customerListMsg { order: 6; }
+    #adminCustomersSection > .table-wrap { order: 7; }
+    #adminCustomersSection > .campaign-panel { order: 8; }
+    #adminCustomersSection > .campaign-history { order: 9; }
+    .customer-contact-step { display:flex; align-items:flex-start; gap:11px; margin:8px 0 2px; padding:13px 15px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
+    .customer-contact-step-number { display:grid; flex:0 0 27px; width:27px; height:27px; place-items:center; border-radius:50%; background:var(--accent); color:var(--accent-text); font-size:13px; font-weight:850; }
+    .customer-contact-step strong { display:block; color:var(--text); font-size:13px; }
+    .customer-contact-step p { margin:2px 0 0; color:var(--muted); font-size:12px; line-height:1.45; }
     #adminReportsSection { --report-card: color-mix(in srgb,var(--surface) 96%,var(--accent)); }
     .report-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; margin-bottom:22px; }
     .report-eyebrow { display:block; margin-bottom:7px; color:var(--bonus-gold); font-size:11px; font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
@@ -856,7 +870,7 @@
             </div>
             <button id="adminLogoutBtn" class="btn" type="button">Admin çıxışı</button>
           </div>
-          <nav class="tabs" aria-label="Admin bölmələri"><button class="tab active" data-admin-section="settings" type="button">Admin ayarları</button><button class="tab" data-admin-section="customers" type="button">Müştəri ilə əlaqə</button><button class="tab" data-admin-section="reports" type="button">Hesabatlar</button></nav>
+          <nav class="tabs" aria-label="Admin bölmələri"><button class="tab active" data-admin-section="settings" type="button">Admin ayarları</button><button class="tab" data-admin-section="customers" type="button">Müştərilər və mesajlar</button><button class="tab" data-admin-section="reports" type="button">Hesabatlar</button></nav>
           <section id="adminSettingsSection" class="hidden"><form id="settingsForm" novalidate>
             <div class="field">
               <label for="stampGoalInput">Möhür sayı (hədəf, 1–16)</label>
@@ -946,8 +960,9 @@
           <div id="settingsMsg" class="msg" role="status"></div>
 
           </section><section id="adminCustomersSection" class="hidden" aria-labelledby="adminCustomersTitle">
-          <h2 id="adminCustomersTitle" class="title">Müştəri ilə əlaqə</h2>
-          <p class="sub">Son 500 qeydiyyatdan keçmiş müştəri və onların cari kart balansı.</p>
+          <h2 id="adminCustomersTitle" class="title">Müştərilər və mesajlar</h2>
+          <p class="sub">Son 500 qeydiyyatlı müştəri arasından seçin, sonra onlara təklif və mesaj göndərin.</p>
+          <div class="customer-contact-step"><span class="customer-contact-step-number">1</span><div><strong>Müştəriləri tapın və seçin</strong><p>Adla axtarın, filtrlərdən istifadə edin və mesaj alacaq müştəriləri seçin.</p></div></div>
           <div class="customer-filters">
             <div class="field customer-search-field">
               <label for="customerSearchInput">Müştərilərdə axtar</label>
@@ -975,7 +990,7 @@
             <div class="customer-selection-actions"><button id="selectVisibleCustomers" class="btn" type="button">Görünənlərin hamısını seç</button><button id="selectAllCustomers" class="btn" type="button">Bütün müştəriləri seç</button><button id="clearCustomerSelection" class="btn" type="button">Seçimi təmizlə</button></div>
           </div>
           <section class="campaign-panel" aria-labelledby="campaignPanelTitle">
-            <div class="campaign-panel-heading"><div><span class="section-kicker">MÜŞTƏRİ ÜÇÜN TƏKLİF</span><h3 id="campaignPanelTitle" class="title">Seçilmiş müştərilərə kampaniya mesajı</h3><p class="sub">Təklifi, mətni və etibarlılıq müddətini seçilmiş müştərilərə birbaşa göndərin.</p></div></div>
+            <div class="campaign-panel-heading"><div><span class="section-kicker">ADDIM 2 · TƏKLİF GÖNDƏR</span><h3 id="campaignPanelTitle" class="title">Seçilmiş müştərilərə mesaj göndərin</h3><p class="sub">Təklifi və müddəti seçin, mesajınızı yazıb göndərin.</p></div></div>
             <form id="campaignMessageForm">
             <div class="campaign-fields">
               <div class="field">

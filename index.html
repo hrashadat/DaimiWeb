@@ -1923,7 +1923,6 @@
         const items = accountOfferItems.filter(offer => offer && typeof offer.message === 'string' && offer.message.trim());
         empty.classList.toggle('hidden', items.length > 0);
         const language = window.DaimiI18n?.getLanguage?.() || 'az';
-        const locale = language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-US' : 'az-AZ';
         items.forEach(offer => {
           const article = document.createElement('article'); article.className = 'account-offer-card';
           const restaurant = String(offer.restaurant_name || 'Restoran').trim() || 'Restoran';
@@ -1935,7 +1934,9 @@
           const expiry = Date.parse(offer.expires_at || '');
           if (Number.isFinite(expiry)) {
             const time = document.createElement('time'); time.className = 'account-offer-expiry'; time.dateTime = new Date(expiry).toISOString();
-            time.textContent = window.DaimiI18n?.t('Aktivdir · son tarix: {{date}}', { date: new Date(expiry).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) }) || new Date(expiry).toLocaleString(locale);
+            const end = new Date(expiry);
+            const date = `${String(end.getDate()).padStart(2, '0')}.${String(end.getMonth() + 1).padStart(2, '0')}.${end.getFullYear()} · ${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`;
+            time.textContent = window.DaimiI18n?.t('Bitmə vaxtı: {{date}}', { date }) || `Bitmə vaxtı: ${date}`;
             article.append(time);
           }
           list.append(article);
