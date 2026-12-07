@@ -10,10 +10,10 @@
   <meta property="og:title" content="Daimi — Personel və Admin" />
   <meta property="og:description" content="Müştəri skanı, loyallıq kartı ayarları və kampaniya idarəetməsi." />
   <meta property="og:type" content="website" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=2" />
   <link rel="stylesheet" href="./pwa.css" />
-  <link rel="icon" type="image/png" href="./logo/erasebg-transformed.png" />
-  <link rel="apple-touch-icon" href="./logo/erasebg-transformed.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=2" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2" />
   <meta name="theme-color" content="#090b0e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -692,7 +692,7 @@
     .stamp-theme-options { display: grid; min-width: 0; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
     .stamp-theme-option { position: relative; display: grid; gap: 7px; min-width: 0; margin: 0; cursor: pointer; }
     .stamp-theme-option > input { position: absolute; z-index: 2; top: 8px; left: 8px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-    .stamp-theme-preview { position: relative; display: flex; width: 100%; min-width: 0; box-sizing: border-box; flex-direction: column; justify-content: space-between; min-height: 132px; padding: 14px; overflow: hidden; border: 2px solid transparent; border-radius: 19px; box-shadow: 0 10px 22px rgba(18,22,28,.12), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .stamp-theme-preview { position: relative; display: flex; width: 100%; min-width: 0; box-sizing: border-box; flex-direction: column; justify-content: space-between; min-height: 0; aspect-ratio: 1.4 / 1; padding: 14px; overflow: hidden; border: 2px solid transparent; border-radius: 19px; box-shadow: 0 10px 22px rgba(18,22,28,.12), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
     .stamp-theme-preview::after { content: ''; position: absolute; width: 112px; height: 112px; right: -48px; top: -57px; border: 1px solid currentColor; border-radius: 50%; opacity: .18; box-shadow: 0 0 0 9px color-mix(in srgb,currentColor 9%,transparent),0 0 0 20px color-mix(in srgb,currentColor 6%,transparent); }
     .stamp-theme-option:hover .stamp-theme-preview { transform: translateY(-2px); }
     .stamp-theme-option:has(input:checked) .stamp-theme-preview { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 19%, transparent), 0 12px 22px rgba(18,22,28,.15); }
@@ -742,7 +742,7 @@
       .campaign-panel-heading { align-items: center; }
     }
   </style>
-  <link rel="stylesheet" href="./brand-system.css" />
+  <link rel="stylesheet" href="./brand-system.css?v=3" />
 </head>
 <body class="daimi-operations">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
@@ -859,8 +859,8 @@
           <nav class="tabs" aria-label="Admin bölmələri"><button class="tab active" data-admin-section="settings" type="button">Admin ayarları</button><button class="tab" data-admin-section="customers" type="button">Müştəri ilə əlaqə</button><button class="tab" data-admin-section="reports" type="button">Hesabatlar</button></nav>
           <section id="adminSettingsSection" class="hidden"><form id="settingsForm" novalidate>
             <div class="field">
-              <label for="stampGoalInput">Möhür sayı (hədəf, 1–20)</label>
-              <input id="stampGoalInput" class="input" type="number" min="1" max="20" required aria-describedby="stampGoalInputError" />
+              <label for="stampGoalInput">Möhür sayı (hədəf, 1–16)</label>
+              <input id="stampGoalInput" class="input" type="number" min="1" max="16" required aria-describedby="stampGoalInputError" />
               <small id="stampGoalInputError" class="field-error" role="alert"></small>
             </div>
             <div class="field settings-theme-field" id="stampThemeField" role="group" aria-labelledby="stampThemeHeading">
@@ -1265,10 +1265,9 @@
           const amount = row.dataset.bonusCycle;
           const carryover = row.dataset.bonusCarryover;
           if (amount !== undefined && carryover !== undefined) {
-            row.children[3].textContent = t(
-              '{{amount}} AZN (+ {{carryover}} AZN keçmişdən bonus)',
-              { amount, carryover }
-            );
+            row.children[4].textContent = row.dataset.bonusMode === 'text'
+              ? row.dataset.bonusReward || t('Bonus')
+              : t('{{amount}} AZN (+ {{carryover}} AZN keçmişdən bonus)', { amount, carryover });
           }
         });
         filterCustomerRows();
@@ -1439,8 +1438,8 @@
         });
 
         const stampGoal = Number(document.getElementById('stampGoalInput').value);
-        if (!Number.isInteger(stampGoal) || stampGoal < 1 || stampGoal > 20) {
-          setError('stampGoalInput', 'Möhür sayı 1-20 arası tam ədəd olmalıdır.');
+        if (!Number.isInteger(stampGoal) || stampGoal < 1 || stampGoal > 16) {
+          setError('stampGoalInput', 'Möhür sayı 1-16 arası tam ədəd olmalıdır.');
         }
 
         const newPin = document.getElementById('cashierPinInput').value.trim();
@@ -1886,11 +1885,14 @@
           amount: Number(card.total_spent || 0).toFixed(2)
         });
         const { currentBonus, carryoverBonus, maxRedeemable } = getBonusRedemptionAmounts(card);
-        document.getElementById('customerBonusBalance').textContent = t(
+        const textMode = String(restaurant?.bonus_mode || '').toLowerCase() === 'text';
+        const customerBonusBalance = document.getElementById('customerBonusBalance');
+        customerBonusBalance.textContent = t(
           '{{amount}} AZN (+ {{carryover}} AZN keçmişdən bonus)',
           { amount: currentBonus.toFixed(2), carryover: carryoverBonus.toFixed(2) }
         );
-        const textReward = restaurant?.bonus_mode === 'text' ? String(restaurant.bonus_mode_text || '').trim() : '';
+        customerBonusBalance.classList.toggle('hidden', textMode);
+        const textReward = textMode ? String(restaurant.bonus_mode_text || '').trim() : '';
         const textRewardElement = document.getElementById('customerBonusModeText');
         textRewardElement.textContent = textReward;
         textRewardElement.classList.toggle('hidden', !textReward);
@@ -1903,7 +1905,7 @@
           : 'Mövcud bonus: {{amount}} AZN';
         bonusPanel.classList.toggle('hidden', !hasBonus && !rewardReady);
         redeemInput.max = maxRedeemable.toFixed(2);
-        document.getElementById('bonusRedeemAvailable').textContent = (hasBonus || rewardReady)
+        document.getElementById('bonusRedeemAvailable').textContent = !textMode && (hasBonus || rewardReady)
           ? t(limitMessage, { amount: maxRedeemable.toFixed(2) })
           : '';
         stampLockHint.textContent = rewardReady
@@ -1937,12 +1939,8 @@
           try {
             document.getElementById('scannedCustomer').classList.add('hidden');
             document.getElementById('reader').classList.remove('hidden');
-            scannerInstance = new Html5Qrcode('reader');
-            scanner = scannerInstance;
-            await scannerInstance.start(
-              { facingMode: 'environment' },
-              { fps: 10, qrbox: { width: 240, height: 240 } },
-              async decodedText => {
+            const scanConfig = { fps: 10, qrbox: { width: 240, height: 240 } };
+            const onQrDecoded = async decodedText => {
                 if (generation !== scannerGeneration) return;
                 const rawQr = decodedText.trim();
                 const scopedQrMatch = /^DAIMI-CUSTOMER\|([a-z0-9-]{1,80})\|([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(rawQr);
@@ -1971,9 +1969,29 @@
                 } finally {
                   scanLookupInProgress = false;
                 }
-              },
-              () => {}
-            );
+              };
+            const startWith = async camera => {
+              scannerInstance = new Html5Qrcode('reader');
+              scanner = scannerInstance;
+              try { await scannerInstance.start(camera, scanConfig, onQrDecoded, () => {}); }
+              catch (error) { try { await disposeScanner(scannerInstance); } catch {} scanner = null; throw error; }
+            };
+            try {
+              await startWith({ facingMode: { ideal: 'environment' } });
+            } catch (primaryCameraError) {
+              // Some Android browsers fail to resolve facingMode. Try available cameras by device ID.
+              const cameras = await Html5Qrcode.getCameras();
+              if (!cameras?.length) throw primaryCameraError;
+              const rearCameras = cameras.filter(camera => /back|rear|environment|world/i.test(camera.label || ''));
+              const candidates = [...rearCameras, ...cameras.filter(camera => !rearCameras.includes(camera))];
+              let lastCameraError = primaryCameraError;
+              let started = false;
+              for (const camera of candidates) {
+                try { await startWith(camera.id); started = true; break; }
+                catch (error) { lastCameraError = error; }
+              }
+              if (!started) throw lastCameraError;
+            }
             if (generation !== scannerGeneration) {
               await disposeScanner(scannerInstance);
               if (scanner === scannerInstance) scanner = null;
@@ -1988,7 +2006,14 @@
             }
             document.getElementById('reader').classList.add('hidden');
             if (generation === scannerGeneration) {
-              showMessage(message, error.message || 'Kameranı başlatmaq mümkün olmadı.', true);
+              const cameraError = error?.name === 'NotAllowedError'
+                ? 'Kamera icazəsi verilməyib. Brauzer ayarlarından kameraya icazə verin.'
+                : error?.name === 'NotReadableError'
+                  ? 'Kamera hazırda başqa tətbiqdə istifadə olunur. Digər kamera tətbiqini bağlayıb yenidən sınayın.'
+                  : error?.name === 'NotFoundError'
+                    ? 'Bu cihazda istifadə edilə bilən kamera tapılmadı.'
+                    : error?.message || 'Kameranı başlatmaq mümkün olmadı.';
+              showMessage(message, cameraError, true);
             }
           }
         })();
@@ -2431,6 +2456,8 @@
             const bonusCarryover = Number(customer.card.bonus_carryover || 0).toFixed(2);
             row.dataset.bonusCycle = bonusCycle;
             row.dataset.bonusCarryover = bonusCarryover;
+            row.dataset.bonusMode = String(restaurant?.bonus_mode || '').toLowerCase();
+            row.dataset.bonusReward = String(restaurant?.bonus_mode_text || '').trim();
             row.dataset.bonus = String(customer.card.bonus_balance || 0);
             row.dataset.stamps = String(customer.card.stamps_count || 0);
             row.dataset.goal = String(restaurant.stamp_goal || 5);
@@ -2439,15 +2466,20 @@
             const displayName = formatDisplayName(customer.full_name || customer.account_name) || 'Müştəri';
             row.dataset.customerId = customer.id; row.dataset.phone = customer.phone || ''; row.dataset.name = displayName;
             row.dataset.spent = String(customer.card.total_spent || 0);
-            const remainingBonus = Math.max(0, Number(restaurant.bonus_fixed_amount || 0) - Number(customer.card.bonus_balance || 0)).toFixed(2);
+            const isTextBonusMode = String(restaurant?.bonus_mode || '').toLowerCase() === 'text';
+            const remainingBonus = isTextBonusMode
+              ? '—'
+              : `${Math.max(0, Number(restaurant.bonus_fixed_amount || 0) - Number(customer.card.bonus_balance || 0)).toFixed(2)} AZN`;
             row.dataset.remaining = remainingBonus;
             const values = [
               displayName,
               customer.phone || '—',
               String(customer.card.stamps_count || 0),
               `${Number(customer.card.total_spent || 0).toFixed(2)} AZN`,
-              t('{{amount}} AZN (+ {{carryover}} AZN keçmişdən bonus)', { amount: bonusCycle, carryover: bonusCarryover }),
-              `${remainingBonus} AZN`,
+              isTextBonusMode
+                ? (String(restaurant.bonus_mode_text || '').trim() || t('Bonus'))
+                : t('{{amount}} AZN (+ {{carryover}} AZN keçmişdən bonus)', { amount: bonusCycle, carryover: bonusCarryover }),
+              remainingBonus,
               customer.created_at ? new Date(customer.created_at).toLocaleDateString(
                 window.DaimiI18n.getLanguage() === 'ru' ? 'ru-RU' : window.DaimiI18n.getLanguage() === 'en' ? 'en-US' : 'az-AZ'
               ) : '—',

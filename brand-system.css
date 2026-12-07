@@ -270,13 +270,40 @@ body.daimi-customer .loyalty-card-top .merchant-heading {
   gap: 10px;
   margin-bottom: 21px;
 }
+body.daimi-customer #venueBadge { display: none !important; }
+body.daimi-customer .customer-card-venue { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: 72%; min-width: 0; padding: 6px 11px; border: 1px solid color-mix(in srgb, var(--loyalty-ink) 24%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--loyalty-ink) 9%, transparent); }
+body.daimi-customer .customer-card-venue > svg { width: 15px; height: 15px; flex: 0 0 15px; fill: var(--daimi-accent); }
 .loyalty-card-top .rest-name, .loyalty-card-top .progress-text { color: var(--loyalty-ink); }
-body.daimi-customer .loyalty-card-top .rest-name { font-size: clamp(17px, 4.4vw, 20px); font-weight: 850; letter-spacing: -.45px; text-shadow: 0 1px 12px color-mix(in srgb, var(--loyalty-ink) 12%, transparent); }
+body.daimi-customer .loyalty-card-top .rest-name { min-width: 0; overflow: hidden; color: var(--loyalty-ink); font-size: 14px; font-weight: 850; letter-spacing: -.1px; text-overflow: ellipsis; white-space: nowrap; }
 .loyalty-card-top .reward-banner { min-height: 29px; padding: 6px 13px; background: var(--badge-bg); color: var(--badge-ink); border-color: var(--badge-border); box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 4px 12px rgba(0,0,0,.12); }
 .stamps-grid { width: 100%; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 8px 7px; }
 .stamp-slot { flex: 0 0 42px; width: 42px; height: 42px; border-width: 1.5px; box-shadow: inset 0 2px 3px rgba(255,255,255,.7), 0 5px 12px color-mix(in srgb, var(--stamp-empty-border) 20%, transparent); }
+body.daimi-customer #customerCard .stamp-slot:not(.filled) {
+  border: 1.5px dashed color-mix(in srgb, var(--loyalty-ink) 62%, transparent);
+  background: transparent !important;
+  box-shadow: none;
+  color: transparent;
+  transform: scale(1.08);
+}
+body.daimi-customer #customerCard .stamp-slot.filled { transform: scale(1.16); }
 .stamp-slot.filled { border-color: color-mix(in srgb, var(--stamp-filled-ink) 28%, var(--stamp-filled)); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -4px 8px rgba(0,0,0,.16), 0 0 0 3px color-mix(in srgb, var(--stamp-filled) 22%, transparent), 0 7px 15px color-mix(in srgb, var(--stamp-filled) 38%, transparent); }
 .loyalty-card-top .progress-text { width: max-content; max-width: 100%; margin: 3px auto 0; padding: 7px 13px; border: 1px solid color-mix(in srgb, var(--loyalty-ink) 27%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--loyalty-ink) 11%, transparent); font-size: 11px; font-weight: 850; letter-spacing: .2px; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--loyalty-ink) 12%, transparent); }
+.stamp-progress-overview, .stamp-progress-track { display: none; }
+.qr-show-prompt { display:flex; align-items:center; gap:10px; width:100%; margin:10px 0 0; padding:12px 14px; border:1px solid var(--daimi-line); border-radius:12px; background:color-mix(in srgb,var(--daimi-surface) 78%,transparent); color:var(--text-main); font:inherit; text-align:left; cursor:pointer; transition:border-color .18s ease,background .18s ease; }
+.qr-show-prompt:hover { border-color:color-mix(in srgb,var(--daimi-accent) 55%,var(--daimi-line)); background:color-mix(in srgb,var(--daimi-accent) 6%,var(--daimi-surface)); }
+.qr-show-prompt:active { background:color-mix(in srgb,var(--daimi-accent) 10%,var(--daimi-surface)); }
+.qr-show-icon { display:grid; width:20px; height:20px; flex:0 0 20px; place-items:center; border-radius:0; background:transparent; color:var(--daimi-accent); }
+.qr-show-icon svg { width:19px; height:19px; }
+.qr-show-copy { display:block; min-width:0; }
+.qr-show-copy strong { color:var(--text-main); font-size:13px; font-weight:750; line-height:1.3; }
+.qr-show-chevron { width:16px; height:16px; flex:0 0 16px; margin-left:auto; color:var(--daimi-muted); transition:transform .18s ease; }
+.qr-show-prompt[aria-expanded="true"] .qr-show-chevron { transform:rotate(90deg); }
+.qr-details { padding-top:14px; }
+.qr-show-icon { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border-radius:12px; background:color-mix(in srgb,var(--daimi-accent) 14%,var(--surface)); color:var(--daimi-accent); }
+.qr-show-icon svg { width:21px; height:21px; }
+.qr-show-copy { display:grid; gap:3px; min-width:0; }
+.qr-show-copy strong { color:var(--text-main); font-size:13px; font-weight:850; line-height:1.25; }
+.qr-show-copy small { color:var(--text-muted); font-size:11px; font-weight:600; line-height:1.4; }
 .stamp-theme-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .stamp-theme-preview[class*="theme-"] { background: var(--loyalty-panel); color: var(--loyalty-ink); }
 .stamp-theme-preview[class*="theme-"] strong, .stamp-theme-preview[class*="theme-"] b { position: relative; z-index: 1; color: inherit; }
@@ -384,7 +411,7 @@ body.daimi-customer #pushOptInBtn:hover:not(:disabled) { border-color: var(--tex
 .msg[role="alert"], .err { color: var(--daimi-danger); }
 
 @media (min-width: 1024px) {
-  body.daimi-customer .app:has(#customerCard:not(.hidden)) {
+  body.daimi-customer .app {
     width: min(100%, 1180px);
     max-width: 1180px;
   }
@@ -403,7 +430,7 @@ body.daimi-customer #pushOptInBtn:hover:not(:disabled) { border-color: var(--tex
     padding: 24px;
   }
   body.daimi-customer #customerCard > .customer-card-actions { grid-area: actions; margin-bottom: 0; }
-  body.daimi-customer #customerCard > .loyalty-card-top { grid-area: loyalty; margin: 0; min-height: 220px; display: flex; flex-direction: column; justify-content: center; }
+  body.daimi-customer #customerCard > .loyalty-card-top { grid-area: loyalty; margin: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
   body.daimi-customer #customerCard > .stats-row { grid-area: stats; align-self: start; gap: 12px; margin: 0; }
   body.daimi-customer #customerCard > #bonusDescription { grid-area: description; margin: 0; }
   body.daimi-customer #customerCard > .member-qr-card { grid-area: qr; align-self: stretch; justify-content: center; margin: 0; padding: 30px 22px; }
@@ -615,6 +642,30 @@ body:not(.daimi-customer) select { min-width: 0; }
   .brand-logo-frame { flex-basis: 54px; width: 54px; height: 54px; border-radius: 16px; }
   .brand-logo-frame img { width: 86px; height: 86px; }
   body.daimi-customer .app, body:not(.daimi-customer) .app { width: 100%; gap: 14px; }
+  body.daimi-customer #customerCard .loyalty-card-top {
+    box-sizing: border-box;
+    aspect-ratio: 1.75 / 1;
+    min-height: 0;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  body.daimi-customer #customerCard .loyalty-card-top .merchant-heading { align-items: center; gap: 8px; margin-bottom: 10px; }
+  body.daimi-customer #customerCard .stamps-grid { --stamp-max-size: 44px; }
+  body.daimi-customer #customerCard .stamp-progress-overview { display: flex; align-items: flex-end; justify-content: flex-start; gap: 10px; margin: 0 2px 8px; }
+  body.daimi-customer #customerCard .loyalty-card-top .progress-text { display: flex; align-items: baseline; gap: 4px; width: auto; max-width: 68%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; line-height: .95; }
+  body.daimi-customer #customerCard .progress-current { font-size: clamp(34px, 10vw, 46px); font-weight: 900; letter-spacing: -.07em; }
+  body.daimi-customer #customerCard .progress-goal { font-size: 19px; font-weight: 650; opacity: .78; }
+  body.daimi-customer #customerCard .progress-unit { align-self: flex-end; padding-bottom: 3px; font-size: 10px; font-weight: 700; opacity: .8; }
+  body.daimi-customer #customerCard .stamps-grid { align-self: center; gap: 6px; margin: auto; }
+  body.daimi-customer #customerCard .stamps-row { width: 100%; min-width: 0; justify-content: center; gap: clamp(5px, 1.8vw, 8px); }
+  body.daimi-customer #customerCard .stamp-slot { font-size: clamp(10px, 3.4vw, 13px); }
+  body.daimi-customer #customerCard .stamp-slot.filled { font-size: clamp(10px, 3.6vw, 15px); }
+  body.daimi-customer #customerCard .stamp-progress-track { display: block; flex: 0 0 5px; height: 5px; margin: auto 2px 2px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--loyalty-ink) 20%, transparent); }
+  body.daimi-customer #customerCard .stamp-progress-track > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--stamp-empty); box-shadow: 0 0 10px color-mix(in srgb, var(--stamp-empty) 45%, transparent); transition: width .3s ease; }
   body.daimi-customer .top-bar {
     display: grid;
     grid-template-columns: minmax(0,1fr) auto;

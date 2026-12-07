@@ -51,7 +51,10 @@
 
   function createPrompt(kind) {
     document.getElementById('daimiPwaPrompt')?.remove();
-    if (kind === 'push') pushPromptShownThisPage = true;
+    if (kind === 'push') {
+      pushPromptShownThisPage = true;
+      try { localStorage.setItem(`daimi_push_prompt_seen_${getSlug()}`, '1'); } catch {}
+    }
     const copy = COPY[kind];
     const overlay = document.createElement('div');
     overlay.id = 'daimiPwaPrompt';
@@ -131,8 +134,7 @@
     } catch { return ''; }
   }
 
-  async function saveSubscription(subscription, customerId = getCustomerId()) {
-    const slug = getSlug();
+  async function saveSubscription(subscription, customerId = getCustomerId(), slug = getSlug()) {
     if (!slug) throw new Error(COPY.messages.missingRestaurant);
     if (!customerId) throw new Error(COPY.messages.missingCustomer);
     const response = await fetch(PUSH_ENDPOINT, {
@@ -194,8 +196,9 @@
     }
   }
 
-  async function requestPermissionAndSubscribe() {
-    if (!getSlug() || !getCustomerId()) throw new Error(COPY.messages.missingCustomer);
+  async function requestPermissionAndSubscribe(customerId = getCustomerId(), restaurantSlugs = getSlug()) {
+    const slugs = [...new Set((Array.isArray(restaurantSlugs) ? restaurantSlugs : [restaurantSlugs]).filter(slug => /^[a-z0-9-]{1,80}$/.test(slug || '')))];
+    if (!slugs.length || !customerId) throw new Error(COPY.messages.missingCustomer);
     if (isIosDevice() && !isStandalone()) {
       createPrompt('iosInstall');
       throw new Error(COPY.messages.iosInstall);
@@ -225,8 +228,32 @@
         applicationServerKey: decodeApplicationServerKey(config.publicKey)
       });
     }
-    await saveSubscription(subscription);
+    for (const slug of slugs) await saveSubscription(subscription, customerId, slug);
     window.dispatchEvent(new Event('daimi-push-enabled'));
+    return true;
+  }
+
+  async function getActiveSubscription() {
+    if (!('serviceWorker' in navigator)) return null;
+    try { return await (await navigator.serviceWorker.ready).pushManager.getSubscription(); }
+    catch { return null; }
+  }
+
+  async function unsubscribeNotifications(customerId = getCustomerId(), restaurantSlugs = getSlug()) {
+    const slugs = [...new Set((Array.isArray(restaurantSlugs) ? restaurantSlugs : [restaurantSlugs]).filter(slug => /^[a-z0-9-]{1,80}$/.test(slug || '')))];
+    if (!slugs.length || !customerId) throw new Error(COPY.messages.missingCustomer);
+    const subscription = await getActiveSubscription();
+    if (!subscription) return false;
+    for (const slug of slugs) {
+      const response = await fetch(PUSH_ENDPOINT, {
+        method:'DELETE', credentials:'same-origin', headers:{ 'Content-Type':'application/json' },
+        body:JSON.stringify({ slug, customer_id:customerId, endpoint:subscription.endpoint })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || COPY.messages.failed);
+    }
+    await subscription.unsubscribe();
+    window.dispatchEvent(new Event('daimi-push-disabled'));
     return true;
   }
 
@@ -245,7 +272,7 @@
   }
 
   async function promptIfNotificationsInactive(registration) {
-    if (!document.body.classList.contains('daimi-customer') || !getSlug() || !isPhone()) return false;
+    if (!document.body.classList.contains('daimi-customer') || !getSlug() || !getCustomerId() || !isPhone()) return false;
     if ('Notification' in window && Notification.permission === 'granted' && registration?.pushManager) {
       try {
         const subscription = await registration.pushManager.getSubscription();
@@ -258,7 +285,10 @@
         console.warn('Bildiriş abunəliyi yoxlanmadı:', error);
       }
     }
-    if (!pushPromptShownThisPage && !document.getElementById('daimiPwaPrompt')) createPrompt('push');
+    let alreadyPrompted = false;
+    try { alreadyPrompted = localStorage.getItem(`daimi_push_prompt_seen_${getSlug()}`) === '1'; } catch {}
+    const permissionInactive = !('Notification' in window) || Notification.permission !== 'granted';
+    if (permissionInactive && !alreadyPrompted && !pushPromptShownThisPage && !document.getElementById('daimiPwaPrompt')) createPrompt('push');
     return true;
   }
 
@@ -282,6 +312,8 @@
       return promptIfNotificationsInactive(registration);
     },
     requestPermissionAndSubscribe,
+    unsubscribeNotifications,
+    async hasSubscription() { return Boolean(await getActiveSubscription()); },
     canRequestPermission() {
       return !(isIosDevice() && !isStandalone());
     },

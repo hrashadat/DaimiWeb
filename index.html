@@ -10,10 +10,10 @@
   <meta property="og:title" content="Daimi — Rəqəmsal Sadiqlik Kartı" />
   <meta property="og:description" content="Rəqəmsal möhür kartı, bonuslar və restoran idarəetməsi." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/png" href="logo/erasebg-transformed.png" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=2" />
+  <link rel="manifest" href="./manifest.json?v=2" />
   <link rel="stylesheet" href="./pwa.css" />
-  <link rel="apple-touch-icon" href="./logo/erasebg-transformed.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2" />
   <meta name="theme-color" content="#090b0e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -1026,6 +1026,28 @@
     .account-page-nav { width:min(760px, 100%); min-height:54px; margin:0 auto; padding:0; display:flex; flex-direction:row; gap:0; border:0; border-bottom:1px solid var(--border); border-radius:0; background:var(--surface); position:relative; z-index:2; }
     .account-nav-button { box-sizing:border-box; flex:1; min-width:0; min-height:54px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--text-muted); font:inherit; font-weight:800; cursor:pointer; text-align:center; padding:8px 10px; }
     .account-nav-button.active { background:var(--surface-soft); color:var(--text-main); border-bottom-color:var(--accent); box-shadow:none; }
+    .account-settings-actions { display:grid; gap:14px; margin-top:22px; }
+    .account-profile-summary { padding:16px 18px; border:1px solid var(--border); border-radius:18px; background:linear-gradient(145deg,var(--surface-soft),color-mix(in srgb,var(--surface-soft) 55%,var(--surface))); }
+    .account-profile-label { margin-bottom:6px; color:var(--text-muted); font-size:11px; font-weight:850; letter-spacing:.12em; text-transform:uppercase; }
+    .account-profile-data { display:grid; gap:10px; margin:0; }
+    .account-profile-row { display:grid; grid-template-columns:minmax(90px,.55fr) minmax(0,1fr); gap:12px; align-items:start; }
+    .account-profile-row dt { color:var(--text-muted); font-size:13px; font-weight:650; }
+    .account-profile-row dd { margin:0; color:var(--text-main); font-size:15px; font-weight:800; overflow-wrap:anywhere; }
+    .account-primary-actions, .account-secondary-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .account-settings-actions .btn-secondary { width:100%; min-width:0; min-height:52px; margin:0; border-radius:15px; font-weight:800; }
+    .account-settings-actions #pushOptInBtn { border-color:color-mix(in srgb,var(--accent) 64%,var(--border)); background:var(--accent); color:#fff; box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 22%,transparent); }
+    .account-settings-actions #logoutBtn { border-color:var(--border); background:var(--surface-soft); color:var(--text-main); }
+    .account-settings-actions .danger-button { border-color:color-mix(in srgb,#b83e35 55%,var(--border)); background:color-mix(in srgb,#b83e35 8%,var(--surface)); color:#d9564c; }
+    .account-settings-actions .btn-secondary:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 8px 18px rgba(0,0,0,.12); }
+    .account-code-form { display:grid; gap:14px; margin-top:18px; padding:18px; border:1px solid var(--border); border-radius:18px; background:var(--surface-soft); }
+    .account-code-form .field { margin:0; }
+    .account-code-form-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .account-code-form-actions .btn-secondary, .account-code-form-actions .btn-primary { width:100%; min-height:48px; margin:0; }
+    .customer-page-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; box-sizing:border-box; gap:6px; padding:5px; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); }
+    .customer-page-tab { flex:1 1 0; min-width:0; min-height:44px; border:0; border-radius:11px; background:transparent; color:var(--text-muted); font:inherit; font-weight:800; cursor:pointer; }
+    .customer-page-tab.active { background:var(--accent); color:#fff; }
+    body.daimi-customer #accountDetails { width:100%; box-sizing:border-box; margin:0; padding:20px; border-radius:24px; }
+    @media(max-width:420px) { .account-primary-actions, .account-secondary-actions { grid-template-columns:1fr; } body.daimi-customer #accountDetails { padding:16px; } }
     body.global-home { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:14px; padding:20px 16px 0; }
     body.global-home .app { width:min(760px,100%); max-width:760px; gap:0; padding-top:0; }
     body.global-home .global-home-content { display:flex; flex-direction:column; gap:12px; width:min(760px,100%); overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; }
@@ -1357,6 +1379,7 @@
 
     #customerCard { padding: 18px; border-radius: 32px; }
     #customerCard .loyalty-card-top {
+      aspect-ratio: 1.55 / 1;
       padding: 24px 20px 21px;
       border-radius: 28px;
       box-shadow: 0 14px 28px rgba(18, 22, 28, .095), 0 3px 12px var(--accent-shadow-soft), inset 0 1px 0 rgba(255,255,255,.66);
@@ -1446,7 +1469,7 @@
     @media (max-width:420px) { .sa-header { flex-direction:column; } .sa-actions { width:100%; flex-direction:row; } .sa-actions .sa-button { flex:1; } .sa-create-form { grid-template-columns:1fr; } }
 
   </style>
-  <link rel="stylesheet" href="./brand-system.css" />
+  <link rel="stylesheet" href="./brand-system.css?v=6" />
 </head>
 <body class="daimi-customer">
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Görünüş yüklənir">
@@ -1460,12 +1483,13 @@
     <p class="about-desc">Səhifəyə daxil olmaq üçün restoranın linkində ?slug=restoran-kodu olmalıdır.</p>
   </section>
   <div id="globalHomeContent" class="global-home-content hidden">
-  <nav id="accountPageNav" class="account-page-nav hidden" aria-label="Hesab bölmələri"><button id="registeredPlacesBtn" type="button" class="account-nav-button active" aria-current="page">Qeydiyyatda olanlar</button><button id="discoverPlacesBtn" type="button" class="account-nav-button">Məkan kəşf et</button></nav>
+  <nav id="accountPageNav" class="account-page-nav hidden" aria-label="Hesab bölmələri"><button id="registeredPlacesBtn" type="button" class="account-nav-button active" aria-current="page">Obyektlərim</button><button id="discoverPlacesBtn" type="button" class="account-nav-button">Məkanları kəşf et</button><button id="accountDetailsBtn" type="button" class="account-nav-button">Hesabım</button></nav>
   <section id="restaurantDirectory" class="card hidden directory-panel">
     <div class="directory-page-heading"><div><span class="directory-kicker">DAIMI <span aria-hidden="true">·</span> MƏKANLAR</span><h1 class="directory-title">Məkanları kəşf et</h1></div><button id="directoryLogoutBtn" type="button" class="btn-secondary">Çıxış</button></div>
-    <p class="directory-intro">Yaxın məkanlara bax, bonuslarını müqayisə et və sevdiyin yerdə qeydiyyatdan keç.</p><div id="restaurantDirectoryList" class="directory-grid"></div>
+    <p class="directory-intro">Restoranlar, ünvanlar və bonus təklifləri.</p><div id="restaurantDirectoryList" class="directory-grid"></div>
   </section>
   <section id="accountRestaurants" class="card hidden directory-panel"><div class="directory-page-heading account-section-heading"><div><span class="directory-kicker">ŞƏXSİ HESAB</span><h1 class="directory-title">Obyektlərim</h1></div><button id="accountLogoutBtn" type="button" class="btn-secondary">Çıxış</button></div><p class="directory-intro">Kartların, möhür irəliləyişin və bonusların bir yerdə.</p><div id="accountRestaurantList" class="directory-grid"></div></section>
+  <section id="accountDetails" class="card hidden directory-panel"><div class="directory-page-heading account-section-heading"><div><span class="directory-kicker">ŞƏXSİ HESAB</span><h1 id="accountPanelTitle" class="directory-title">Hesabım</h1></div></div><div id="accountProfileSummary" class="account-profile-summary"><div class="account-profile-label">Hesab məlumatları</div><dl id="accountProfileInfo" class="account-profile-data"></dl></div><div id="accountSettingsActions" class="account-settings-actions"><div class="account-primary-actions"><button id="pushOptInBtn" type="button" class="btn-secondary">Bildirişləri aktiv et</button><button id="logoutBtn" type="button" class="btn-secondary">Çıxış et</button></div><div class="account-secondary-actions"><button id="changeAccessCodeBtn" type="button" class="btn-secondary">Kodu dəyiş</button><button id="deleteCustomerAccountBtn" type="button" class="btn-secondary danger-button">Hesabı sil</button></div></div><form id="changeAccessCodeForm" class="account-code-form hidden"><div class="field"><label for="currentAccountCodeInput">Hazırkı kod</label><input id="currentAccountCodeInput" class="input" type="password" minlength="4" maxlength="32" autocomplete="current-password" required /></div><div class="field"><label for="newAccountCodeInput">Yeni kod (4–32 simvol)</label><input id="newAccountCodeInput" class="input" type="password" minlength="4" maxlength="32" autocomplete="new-password" required /></div><div class="account-code-form-actions"><button id="cancelChangeAccessCodeBtn" class="btn-secondary" type="button">Geri</button><button id="submitChangeAccessCodeBtn" class="btn-primary" type="submit">Kodu yenilə</button></div></form><div id="pushStatus" class="msg push-status" role="status" aria-live="polite"></div><div id="accountSettingsMsg" class="msg" role="status" aria-live="polite"></div></section>
   </div>
   <section id="servicePaused" class="card slug-error hidden" role="status"><h1 class="about-title">Xidmət müvəqqəti dayandırılıb</h1><p class="about-desc">Bu restoranın xidməti ödəniş gözlənildiyinə görə hazırda aktiv deyil. Zəhmət olmasa restoranla əlaqə saxlayın.</p></section>
   <div class="app">
@@ -1490,11 +1514,15 @@
         <a id="cashierLink" class="cashier-link" href="kassir.html" aria-label="Personel/Admin girişi">Personel/Admin girişi</a>
       </div>
     </div>
+    <nav id="customerPageNav" class="customer-page-nav hidden" aria-label="Müştəri səhifələri">
+      <button id="customerCardTab" class="customer-page-tab active" type="button" aria-current="page">Bonus Kart</button>
+      <button id="customerAccountTab" class="customer-page-tab" type="button">Hesabım</button>
+    </nav>
     <div id="venueBadge" class="venue-badge hidden" aria-label="Aktiv məkan">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Zm0-9.5A3.5 3.5 0 1 1 12 5.5a3.5 3.5 0 0 1 0 7Z"/></svg>
       <span id="venueBadgeName">Məkan</span>
     </div>
-    <p id="venueRegistrationStatus" class="venue-registration-status" role="status">Qeydiyyatdasınız</p>
+    <p id="venueRegistrationStatus" class="venue-registration-status hidden" role="status"></p>
     <div id="restaurantMismatchNotice" class="restaurant-mismatch-notice hidden" role="alert"></div>
 
     <section id="authCard" class="card">
@@ -1552,20 +1580,16 @@
     </section>
 
     <main id="customerCard" class="card hidden">
-      <div class="customer-card-actions">
-        <div class="push-opt-in-group">
-          <button id="pushOptInBtn" type="button" class="btn-secondary">Bildirişləri aktiv et</button>
-          <div id="pushStatus" class="msg push-status" role="status" aria-live="polite"></div>
-        </div>
-        <button id="logoutBtn" type="button" class="btn-secondary">Çıxış et</button>
-      </div>
       <div class="loyalty-card-top">
         <div class="merchant-heading">
-          <div id="restName" class="rest-name">Yüklənir...</div>
+          <div class="customer-card-venue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Zm0-9.5A3.5 3.5 0 1 1 12 5.5a3.5 3.5 0 0 1 0 7Z"/></svg><div id="restName" class="rest-name">Yüklənir...</div></div>
           <div id="rewardBanner" class="reward-banner">BONUS</div>
         </div>
+        <div class="stamp-progress-overview">
+          <div id="progressText" class="progress-text">0 / 5 möhür</div>
+        </div>
         <div id="stampsGrid" class="stamps-grid"></div>
-        <div id="progressText" class="progress-text">0 / 5 möhür</div>
+        <div class="stamp-progress-track" role="progressbar" aria-label="Möhür hədəfi" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="stampProgressFill"></span></div>
       </div>
       <div class="stats-row">
         <div class="stat-box stat-box-spent">
@@ -1584,16 +1608,22 @@
       <p id="bonusDescription" class="about-desc"></p>
       <div class="about-card member-qr-card">
         <div class="about-title">Şəxsi QR kodunuz</div>
-        <button id="customerRestaurantSlug" class="customer-restaurant-slug" type="button" disabled></button>
-        <div class="qr-name-label">Ad və soyad</div>
-        <div id="customerName" class="about-desc"></div>
-        <div class="qr-frame" aria-label="Şəxsi QR kod">
-          <span class="qr-corner tl" aria-hidden="true"></span><span class="qr-corner tr" aria-hidden="true"></span>
-          <span class="qr-corner bl" aria-hidden="true"></span><span class="qr-corner br" aria-hidden="true"></span>
-          <div id="customerQr"></div>
+        <button id="qrShowToggle" class="qr-show-prompt" type="button" aria-expanded="false" aria-controls="customerQrDetails">
+          <span class="qr-show-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M6 6h1v1H6zm11 0h1v1h-1zM6 17h1v1H6zm8-3h2v2h-2zm4 0h3v3h-3zm-4 4h2v2h-2zm4 2h3v2h-3z"/></svg></span>
+          <span class="qr-show-copy"><strong>Bura kliklə, QR kodunu gör</strong></span>
+          <svg class="qr-show-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div id="customerQrDetails" class="qr-details hidden">
+          <button id="customerRestaurantSlug" class="customer-restaurant-slug" type="button" disabled></button>
+          <div class="qr-name-label">Ad və soyad</div>
+          <div id="customerName" class="about-desc"></div>
+          <div class="qr-frame" aria-label="Şəxsi QR kod">
+            <span class="qr-corner tl" aria-hidden="true"></span><span class="qr-corner tr" aria-hidden="true"></span>
+            <span class="qr-corner bl" aria-hidden="true"></span><span class="qr-corner br" aria-hidden="true"></span>
+            <div id="customerQr"></div>
+          </div>
+          <div id="customerId" class="about-desc customer-id"></div>
         </div>
-        <p class="qr-payment-hint">Hesab ödəyərkən göstərin</p>
-        <div id="customerId" class="about-desc customer-id"></div>
       </div>
       <div id="mainMsg" class="msg" role="status"></div>
     </main>
@@ -1641,7 +1671,7 @@
       const requestedSlug = params.get('slug');
       const slug = typeof requestedSlug === 'string' ? requestedSlug.trim().toLowerCase() : '';
       const customerRestaurantSlug = document.getElementById('customerRestaurantSlug');
-      if (customerRestaurantSlug) customerRestaurantSlug.textContent = `RESTORAN SLUG-I: /${slug}`;
+      if (customerRestaurantSlug) customerRestaurantSlug.textContent = `RESTORAN: ${slug}`;
       const restaurantMismatchNotice = document.getElementById('restaurantMismatchNotice');
       if (restaurantMismatchNotice && params.get('corrected') === '1') {
         const previousSlug = params.get('fromSlug');
@@ -1868,6 +1898,62 @@
         input.value = formatted;
         try { input.setSelectionRange(caret, caret); } catch {}
       }
+      function renderAccountProfileInfo(profile) {
+        const info = document.getElementById('accountProfileInfo');
+        const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim() || profile?.account_name || '—';
+        let digits = String(profile?.phone || '').replace(/\D/g, '');
+        if (digits.startsWith('994') && digits.length === 12) digits = digits.slice(3);
+        else if (digits.startsWith('0') && digits.length === 10) digits = digits.slice(1);
+        const phone = digits.length === 9 ? [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)].join('-') : (profile?.phone || '—');
+        info.replaceChildren();
+        [[ 'Ad və soyad', name ], [ 'Telefon', phone ]].forEach(([labelText, value]) => {
+          const row = document.createElement('div'); row.className = 'account-profile-row';
+          const label = document.createElement('dt'); label.textContent = window.DaimiI18n?.t(labelText) || labelText;
+          const content = document.createElement('dd'); content.textContent = value;
+          row.append(label, content); info.append(row);
+        });
+      }
+      function setAccountCodeEditor(open) {
+        document.getElementById('accountProfileSummary').classList.toggle('hidden', open);
+        document.getElementById('accountSettingsActions').classList.toggle('hidden', open);
+        document.getElementById('changeAccessCodeForm').classList.toggle('hidden', !open);
+        const title = open ? 'Giriş kodunu dəyiş' : 'Hesabım';
+        document.getElementById('accountPanelTitle').textContent = window.DaimiI18n?.t(title) || title;
+        if (open) document.getElementById('currentAccountCodeInput').focus();
+      }
+      function initAccountCodeEditor(getProfile) {
+        const form = document.getElementById('changeAccessCodeForm');
+        document.getElementById('changeAccessCodeBtn').addEventListener('click', () => {
+          document.getElementById('accountSettingsMsg').textContent = '';
+          form.reset(); setAccountCodeEditor(true);
+        });
+        document.getElementById('cancelChangeAccessCodeBtn').addEventListener('click', () => { form.reset(); setAccountCodeEditor(false); });
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          const profile = getProfile(); if (!profile?.id) return;
+          const submit = document.getElementById('submitChangeAccessCodeBtn'); submit.disabled = true;
+          try {
+            const response = await fetch('/.netlify/functions/customer-account-manage', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ action:'change_code', customer_id:profile.id, current_code:document.getElementById('currentAccountCodeInput').value, new_code:document.getElementById('newAccountCodeInput').value }) });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || 'Giriş kodunu dəyişmək mümkün olmadı.');
+            form.reset(); setAccountCodeEditor(false);
+            const status = document.getElementById('accountSettingsMsg'); status.className='msg'; status.textContent='Giriş kodu dəyişdirildi.';
+          } catch (error) {
+            const status = document.getElementById('accountSettingsMsg'); status.className='msg err'; status.textContent=error.message;
+          } finally { submit.disabled = false; }
+        });
+      }
+      async function updatePushOptInLabel() {
+        const button = document.getElementById('pushOptInBtn');
+        if (!button) return;
+        let active = false;
+        try { active = Boolean(await window.DaimiPush?.hasSubscription?.()); } catch {}
+        const label = active ? 'Bildirişləri deaktiv et' : 'Bildirişləri aktiv et';
+        button.textContent = window.DaimiI18n?.t(label) || label;
+      }
+      window.addEventListener('daimi-pwa-ready', updatePushOptInLabel);
+      window.addEventListener('daimi-push-enabled', updatePushOptInLabel);
+      window.addEventListener('daimi-push-disabled', updatePushOptInLabel);
       ['loginPhoneInput', 'customerPhoneInput'].forEach(id => {
         const input = document.getElementById(id);
         input.addEventListener('input', () => { if (!input.isComposing) formatCustomerPhoneInput(input); });
@@ -1880,6 +1966,7 @@
         const app = document.querySelector('.app');
         const auth = document.getElementById('authCard');
         const accountSection = document.getElementById('accountRestaurants');
+        const accountDetails = document.getElementById('accountDetails');
         const directory = document.getElementById('restaurantDirectory');
         const accountPageNav = document.getElementById('accountPageNav');
         const globalHomeContent = document.getElementById('globalHomeContent');
@@ -1890,7 +1977,11 @@
         const authMsg = document.getElementById('authMsg');
         const list = document.getElementById('restaurantDirectoryList');
         const accountList = document.getElementById('accountRestaurantList');
+        const settingsMsg = document.getElementById('accountSettingsMsg');
+        let accountRestaurantSlugs = [];
+        let accountSubscriptionSlugs = [];
         const accountKey = 'daimi_customer_account';
+        initAccountCodeEditor(() => { try { return JSON.parse(localStorage.getItem(accountKey) || 'null'); } catch { return null; } });
         const restaurantSelect = document.createElement('select'); restaurantSelect.className = 'input'; restaurantSelect.required = true;
         const selectLabel = document.createElement('label'); selectLabel.className = 'field'; selectLabel.append('Restoran seçin', restaurantSelect);
         registrationForm.insertBefore(selectLabel, registrationForm.querySelector('button[type="submit"]'));
@@ -1911,20 +2002,35 @@
         const setMode = login => { loginForm.classList.toggle('hidden', !login); registrationForm.classList.toggle('hidden', login); document.getElementById('loginModeBtn').classList.toggle('active', login); document.getElementById('registerModeBtn').classList.toggle('active', !login); authMsg.textContent = ''; };
         document.getElementById('loginModeBtn').onclick = () => setMode(true);
         document.getElementById('registerModeBtn').onclick = () => setMode(false);
-        const logout = () => { localStorage.removeItem(accountKey); accountSection.classList.add('hidden'); directory.classList.add('hidden'); accountPageNav.classList.add('hidden'); globalHomeContent.classList.add('hidden'); auth.classList.remove('hidden'); setMode(true); };
+        const logout = () => { localStorage.removeItem(accountKey); document.getElementById('changeAccessCodeForm').reset(); setAccountCodeEditor(false); accountSection.classList.add('hidden'); accountDetails.classList.add('hidden'); directory.classList.add('hidden'); accountPageNav.classList.add('hidden'); globalHomeContent.classList.add('hidden'); auth.classList.remove('hidden'); setMode(true); };
         document.getElementById('accountLogoutBtn').onclick = logout;
         document.getElementById('directoryLogoutBtn').onclick = logout;
+        document.getElementById('logoutBtn').onclick = logout;
         const mapLink = place => { if (place.lat == null || place.lng == null) return null; const link = document.createElement('a'); link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.lat},${place.lng}`)}`; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Google Maps-də aç'; return link; };
         const showAccountPage = page => {
           const discovering = page === 'discover';
+          document.getElementById('changeAccessCodeForm').reset(); setAccountCodeEditor(false);
           globalHomeContent.classList.remove('hidden');
           accountPageNav.classList.remove('hidden');
           accountSection.classList.toggle('hidden', discovering);
+          accountDetails.classList.add('hidden');
           directory.classList.toggle('hidden', !discovering);
           document.getElementById('registeredPlacesBtn').classList.toggle('active', !discovering);
           document.getElementById('registeredPlacesBtn').toggleAttribute('aria-current', !discovering);
           document.getElementById('discoverPlacesBtn').classList.toggle('active', discovering);
           document.getElementById('discoverPlacesBtn').toggleAttribute('aria-current', discovering);
+          document.getElementById('accountDetailsBtn').classList.remove('active');
+          document.getElementById('accountDetailsBtn').removeAttribute('aria-current');
+        };
+        document.getElementById('accountDetailsBtn').onclick = () => {
+          let profile = null;
+          try { profile = JSON.parse(localStorage.getItem(accountKey) || 'null'); } catch {}
+          if (!profile?.id) return;
+          globalHomeContent.classList.remove('hidden'); accountPageNav.classList.remove('hidden');
+          accountSection.classList.add('hidden'); directory.classList.add('hidden'); accountDetails.classList.remove('hidden');
+          document.querySelectorAll('#accountPageNav .account-nav-button').forEach(button => { button.classList.toggle('active', button.id === 'accountDetailsBtn'); button.toggleAttribute('aria-current', button.id === 'accountDetailsBtn'); });
+          renderAccountProfileInfo(profile);
+          updatePushOptInLabel();
         };
         document.getElementById('registeredPlacesBtn').onclick = () => {
           let profile = null;
@@ -1938,7 +2044,9 @@
           try {
             const response = await fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}`, { cache: 'no-store' });
             const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Restoranlar yüklənmədi.');
-            if (!data.restaurants?.length) { const empty = document.createElement('p'); empty.textContent = 'Hesabınızda restoran kartı yoxdur. Aşağıdakı siyahıdan restoran kəşf edib qeydiyyatdan keçə bilərsiniz.'; accountList.append(empty); }
+            accountRestaurantSlugs = (data.restaurants || []).map(item => item.restaurant?.slug).filter(Boolean);
+            accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])];
+            if (!data.restaurants?.length) { const empty = document.createElement('p'); empty.textContent = 'Hesabınızda restoran kartı yoxdur.'; accountList.append(empty); }
             (data.restaurants || []).forEach(({ restaurant, card }) => {
               const row = document.createElement('article'); row.className = 'account-restaurant-item';
               const heading = document.createElement('h2'); const enter = document.createElement('a'); enter.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enter.textContent = restaurant.name || 'Restoran'; heading.append(enter);
@@ -1961,16 +2069,6 @@
         };
         fetch('/.netlify/functions/public-restaurants').then(response => response.json()).then(async data => {
           restaurants = data.restaurants || [];
-          let registeredSlugs = new Set();
-          let accountProfile = null;
-          try { accountProfile = JSON.parse(localStorage.getItem(accountKey) || 'null'); } catch {}
-          if (accountProfile?.id) {
-            try {
-              const accountResponse = await fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(accountProfile.id)}`, { cache: 'no-store' });
-              const accountData = await accountResponse.json();
-              if (accountResponse.ok) registeredSlugs = new Set(accountData.registered_slugs || (accountData.restaurants || []).map(item => item.restaurant?.slug).filter(Boolean));
-            } catch {}
-          }
           const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'Restoran seçin'; placeholder.disabled = true; placeholder.selected = true; restaurantSelect.append(placeholder);
           restaurants.forEach(place => { const option = document.createElement('option'); option.value = place.slug; option.textContent = place.name; restaurantSelect.append(option); });
           if (!restaurants.length) { list.textContent = 'Hazırda aktiv restoran yoxdur.'; return; }
@@ -1983,24 +2081,8 @@
             if (place.phone) { const phone = document.createElement('span'); phone.className = 'directory-tag'; phone.textContent = place.phone; meta.append(phone); }
             const bonus = document.createElement('span'); bonus.className = 'directory-tag'; const bonusMode = String(place.bonus_mode || 'fixed').trim().toLowerCase(); const percentMode = ['percent', 'percentage', 'faiz'].includes(bonusMode); const percentValue = Number(place.bonus_percent); bonus.textContent = bonusMode === 'text' ? (place.bonus_mode_text || 'Bonus') : (percentMode ? `${Number.isFinite(percentValue) ? percentValue : 0}% bonus` : `${place.bonus_fixed_amount || 0} AZN bonus`); meta.append(bonus);
             const actions = document.createElement('div'); actions.className = 'directory-actions'; const map = mapLink(place); if (map) actions.append(map);
-            const signup = document.createElement('button'); signup.type = 'button'; signup.className = 'btn-secondary';
-            const signupStatus = document.createElement('small'); signupStatus.className = 'directory-signup-status'; signupStatus.setAttribute('role', 'status');
-            const setRegisteredState = () => { signup.textContent = 'Qeydiyyatdasınız'; signup.classList.add('is-registered'); signup.disabled = true; };
-            if (registeredSlugs.has(place.slug)) setRegisteredState();
-            else signup.textContent = 'Bu məkanda qeydiyyat';
-            signup.onclick = async () => {
-              let profile = null;
-              try { profile = JSON.parse(localStorage.getItem(accountKey) || 'null'); } catch {}
-              if (!profile?.id) { restaurantSelect.value = place.slug; setMode(false); auth.scrollIntoView({ behavior: 'smooth' }); return; }
-              signup.disabled = true; signup.textContent = 'Qeydiyyat edilir…'; signupStatus.textContent = '';
-              try {
-                const response = await fetch('/.netlify/functions/customer-join-restaurant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer_id: profile.id, slug: place.slug }) });
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.error || 'Qeydiyyatı tamamlamaq olmadı.');
-                registeredSlugs.add(place.slug); setRegisteredState();
-              } catch (error) { signup.disabled = false; signup.textContent = 'Bu məkanda qeydiyyat'; signupStatus.textContent = error.message; }
-            };
-            actions.append(signup); row.append(title, info, meta, actions, signupStatus); list.append(row);
+            const enter = document.createElement('a'); enter.className = 'btn-secondary account-bonus-link'; enter.href = `?slug=${encodeURIComponent(place.slug)}`; enter.textContent = 'Restorana bax'; actions.append(enter);
+            row.append(title, info, meta, actions); list.append(row);
           });
         }).catch(() => { list.textContent = 'Restoran siyahısını yükləmək mümkün olmadı.'; });
         loginForm.addEventListener('submit', async event => {
@@ -2013,7 +2095,30 @@
           try { if (!restaurantSelect.value) throw new Error('Qeydiyyat üçün restoran seçin.'); const response = await fetch('/.netlify/functions/customer-register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: restaurantSelect.value, full_name: document.getElementById('fullNameInput').value, phone: document.getElementById('customerPhoneInput').value, access_code: document.getElementById('accessCodeInput').value }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Qeydiyyat tamamlanmadı.'); await showAccount(data.customer); }
           catch (error) { authMsg.textContent = error.message; authMsg.className = 'msg err'; } finally { registerBtn.disabled = false; }
         });
-        try { const profile = JSON.parse(localStorage.getItem(accountKey) || 'null'); if (profile?.id) showAccount(profile); } catch { localStorage.removeItem(accountKey); }
+        const manageAccount = async payload => {
+          const response = await fetch('/.netlify/functions/customer-account-manage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Əməliyyatı tamamlamaq mümkün olmadı.'); return data;
+        };
+        document.getElementById('deleteCustomerAccountBtn').onclick = async () => {
+          const profile = JSON.parse(localStorage.getItem(accountKey) || 'null'); if (!profile?.id || !window.confirm('Hesabı və şəxsi məlumatlarını silmək istədiyinizə əminsiniz?')) return;
+          const current = window.prompt('Hesabı silmək üçün giriş kodunuzu yazın:'); if (current === null) return;
+          try { await manageAccount({ action:'delete_account', customer_id:profile.id, current_code:current }); Object.keys(localStorage).filter(key => key === 'daimi_customer_account' || key.startsWith('daimi_customer_')).forEach(key => localStorage.removeItem(key)); logout(); }
+          catch (error) { settingsMsg.className='msg err'; settingsMsg.textContent=error.message; }
+        };
+        document.getElementById('pushOptInBtn').onclick = async event => {
+          const button = event.currentTarget; const profile = JSON.parse(localStorage.getItem(accountKey) || 'null');
+          if (!profile?.id) return;
+          if (!accountRestaurantSlugs.length) { settingsMsg.className='msg err'; settingsMsg.textContent='Bildirişlər üçün ən azı bir restoran kartınız olmalıdır.'; return; }
+          button.disabled = true;
+          try {
+            if (await window.DaimiPush.hasSubscription()) { await window.DaimiPush.unsubscribeNotifications(profile.id, accountSubscriptionSlugs.length ? accountSubscriptionSlugs : accountRestaurantSlugs); settingsMsg.textContent='Bildirişlər deaktiv edildi.'; }
+            else { await window.DaimiPush.requestPermissionAndSubscribe(profile.id, accountRestaurantSlugs); settingsMsg.textContent='Bildirişlər aktivdir.'; }
+            settingsMsg.className='msg'; await updatePushOptInLabel();
+          }
+          catch (error) { settingsMsg.className='msg err'; settingsMsg.textContent=error.message || 'Bildirişləri aktivləşdirmək alınmadı.'; }
+          finally { button.disabled = false; }
+        };
+        try { const profile = JSON.parse(localStorage.getItem(accountKey) || 'null'); if (profile?.id) { showAccount(profile); if (params.get('view') === 'account') document.getElementById('accountDetailsBtn').click(); } } catch { localStorage.removeItem(accountKey); }
       }
       if (!/^[a-z0-9-]{1,80}$/.test(slug)) { initGlobalHome(); return; }
       const localKey = `daimi_customer_${slug}`;
@@ -2024,10 +2129,59 @@
       const loginBtn = document.getElementById('loginBtn');
       const registerBtn = document.getElementById('registerBtn');
       const authMsg = document.getElementById('authMsg');
+      const accountPanel = document.getElementById('accountDetails');
+      const pageNav = document.getElementById('customerPageNav');
+      const accountProfileInfo = document.getElementById('accountProfileInfo');
+      const accountSettingsMsg = document.getElementById('accountSettingsMsg');
+      let accountRestaurantSlugs = [slug];
+      let accountSubscriptionSlugs = [slug];
+      document.querySelector('.app').append(accountPanel);
+      const setCustomerPage = showAccount => {
+        if (!showAccount) { document.getElementById('changeAccessCodeForm').reset(); setAccountCodeEditor(false); }
+        customerCard.classList.toggle('hidden', showAccount);
+        accountPanel.classList.toggle('hidden', !showAccount);
+        document.getElementById('aboutBox').classList.toggle('hidden', showAccount || !renderedRestaurant);
+        document.getElementById('customerCardTab').classList.toggle('active', !showAccount);
+        document.getElementById('customerCardTab').toggleAttribute('aria-current', !showAccount);
+        document.getElementById('customerAccountTab').classList.toggle('active', showAccount);
+        document.getElementById('customerAccountTab').toggleAttribute('aria-current', showAccount);
+        if (showAccount) {
+          renderAccountProfileInfo(customer);
+          updatePushOptInLabel();
+          fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(customer?.id || '')}`, { cache:'no-store' })
+            .then(response => response.json()).then(data => { accountRestaurantSlugs = data.restaurants?.map(item => item.restaurant?.slug).filter(Boolean) || [slug]; accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])]; })
+            .catch(() => {});
+        }
+      };
+      document.getElementById('customerCardTab').addEventListener('click', () => setCustomerPage(false));
+      document.getElementById('customerAccountTab').addEventListener('click', () => setCustomerPage(true));
+      const manageCustomerAccount = async payload => {
+        const response = await fetch('/.netlify/functions/customer-account-manage', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(payload) });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Hesab əməliyyatını tamamlamaq mümkün olmadı.');
+      };
+      document.getElementById('deleteCustomerAccountBtn').addEventListener('click', async () => {
+        if (!customer?.id || !window.confirm('Hesabı və şəxsi məlumatlarını silmək istədiyinizə əminsiniz?')) return;
+        const current = window.prompt('Hesabı silmək üçün giriş kodunuzu yazın:'); if (current === null) return;
+        try {
+          await manageCustomerAccount({ action:'delete_account', customer_id:customer.id, current_code:current });
+          Object.keys(localStorage).filter(key => key === 'daimi_customer_account' || key.startsWith('daimi_customer_')).forEach(key => localStorage.removeItem(key));
+          document.getElementById('logoutBtn').click();
+        } catch (error) { accountSettingsMsg.className='msg err'; accountSettingsMsg.textContent=error.message; }
+      });
       setAuthMode(params.get('mode') === 'register' ? 'register' : 'login');
       const mainMsg = document.getElementById('mainMsg');
       const pushStatus = document.getElementById('pushStatus');
+      const qrShowToggle = document.getElementById('qrShowToggle');
+      const customerQrDetails = document.getElementById('customerQrDetails');
+      qrShowToggle.addEventListener('click', () => {
+        const expanded = qrShowToggle.getAttribute('aria-expanded') === 'true';
+        qrShowToggle.setAttribute('aria-expanded', String(!expanded));
+        customerQrDetails.classList.toggle('hidden', expanded);
+        if (!expanded) requestAnimationFrame(() => customerQrDetails.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+      });
       window.addEventListener('daimi-push-enabled', () => showMessage(pushStatus, 'Bildirişlər aktivdir.', false));
+      window.addEventListener('daimi-push-disabled', () => showMessage(pushStatus, 'Bildirişlər deaktiv edildi.', false));
       const customerQr = document.getElementById('customerQr');
       const cashierLink = document.getElementById('cashierLink');
       const venueAboutToggle = document.getElementById('venueAboutToggle');
@@ -2038,7 +2192,7 @@
         if (pendingLoadingRequests > 0 || !customer || customerCard.classList.contains('hidden') || customer.id === autoPushRequestForCustomer || !window.DaimiPush) return;
         autoPushRequestForCustomer = customer.id;
         window.DaimiPush.promptOnStartup?.();
-        if ('Notification' in window && Notification.permission === 'granted') showMessage(pushStatus, 'Bildirişlər aktivdir.', false);
+        updatePushOptInLabel();
       }
       window.addEventListener('daimi-pwa-ready', requestAutomaticNotifications);
       venueAboutToggle.addEventListener('click', () => {
@@ -2062,6 +2216,7 @@
         console.warn('BroadcastChannel aktivləşdirilmədi:', error);
       }
       let customer = null;
+      initAccountCodeEditor(() => customer);
       function normalizeCustomerPhone(value) {
         const digits = String(value || '').replace(/\D/g, '');
         const local = digits.startsWith('994') && digits.length === 12 ? digits.slice(3) : digits.startsWith('0') && digits.length === 10 ? digits.slice(1) : digits;
@@ -2232,8 +2387,10 @@
         renderedCard = card;
         authCard.classList.add('hidden');
         customerCard.classList.remove('hidden');
+        pageNav.classList.remove('hidden');
         cashierLink.classList.add('hidden');
         const venueName = restaurant.name || formatSlug(slug);
+        document.getElementById('customerRestaurantSlug').textContent = `RESTORAN: ${venueName}`;
         document.getElementById('restName').textContent = venueName;
         document.getElementById('venueBadgeName').textContent = venueName || t('Məkan');
         document.getElementById('venueBadge').classList.remove('hidden');
@@ -2255,7 +2412,7 @@
         const grid = document.getElementById('stampsGrid');
         grid.replaceChildren();
         grid.style.width = 'min(100%, 325px)';
-        const rowCounts = goal <= 5 ? [goal] : [Math.ceil(goal / 2), Math.floor(goal / 2)];
+        const rowCounts = goal <= 7 ? [goal] : [Math.ceil(goal / 2), Math.floor(goal / 2)];
         const maximumRowCount = rowCounts[0];
         const horizontalGap = Math.min(11, Math.max(6, window.innerWidth * 0.02));
         const availableWidth = Math.min(325, grid.clientWidth || window.innerWidth - 100);
@@ -2272,16 +2429,30 @@
             const index = stampIndex++;
             const slot = document.createElement('div');
             slot.className = `stamp-slot${index <= stamps ? ' filled' : ''}`;
-            slot.textContent = index <= stamps ? (stampMarks[cardTheme] || '✓') : String(index);
+            slot.textContent = index <= stamps ? (stampMarks[cardTheme] || '✓') : '';
             slot.setAttribute('aria-label', `${index} / ${goal} möhür${index <= stamps ? ' tamamlanıb' : ' boşdur'}`);
             row.appendChild(slot);
           }
           grid.appendChild(row);
         });
-        document.getElementById('progressText').textContent = t('{{current}} / {{goal}} möhür', {
-          current: Math.min(stamps, goal),
-          goal
-        });
+        const completedStamps = Math.min(stamps, goal);
+        const progressText = document.getElementById('progressText');
+        progressText.replaceChildren();
+        progressText.setAttribute('aria-label', t('{{current}} / {{goal}} möhür', { current: completedStamps, goal }));
+        const currentCount = document.createElement('strong');
+        currentCount.className = 'progress-current';
+        currentCount.textContent = String(completedStamps);
+        const goalCount = document.createElement('span');
+        goalCount.className = 'progress-goal';
+        goalCount.textContent = `/ ${goal}`;
+        const progressUnit = document.createElement('span');
+        progressUnit.className = 'progress-unit';
+        progressUnit.textContent = t('möhür');
+        progressText.append(currentCount, goalCount, progressUnit);
+        const progressTrack = document.querySelector('.stamp-progress-track');
+        progressTrack.setAttribute('aria-valuemax', String(goal));
+        progressTrack.setAttribute('aria-valuenow', String(completedStamps));
+        document.getElementById('stampProgressFill').style.width = `${goal ? completedStamps / goal * 100 : 0}%`;
         document.getElementById('totalSpentText').textContent = `${Number(card.total_spent || 0).toFixed(2)} AZN`;
         const carryover = Number(card.bonus_carryover || 0);
         const mainBonus = Math.max(0, Number(card.bonus_balance || 0) - carryover);
@@ -2487,7 +2658,6 @@
         };
         localStorage.setItem(localKey, JSON.stringify(customer));
         localStorage.setItem('daimi_customer_account', JSON.stringify(customer));
-        cashierLink.classList.add('hidden');
         document.getElementById('accountRestaurants').classList.add('hidden');
         await loadCustomerCard({ withLoading });
         window.DaimiPush?.syncCustomer();
@@ -2561,8 +2731,14 @@
         }
         button.disabled = true;
         try {
-          await window.DaimiPush.requestPermissionAndSubscribe();
-          showMessage(pushStatus, 'Bildirişlər aktivdir.', false);
+          if (await window.DaimiPush.hasSubscription()) {
+            await window.DaimiPush.unsubscribeNotifications(customer.id, accountSubscriptionSlugs);
+            showMessage(pushStatus, 'Bildirişlər deaktiv edildi.', false);
+          } else {
+            await window.DaimiPush.requestPermissionAndSubscribe(customer.id, accountRestaurantSlugs);
+            showMessage(pushStatus, 'Bildirişlər aktivdir.', false);
+          }
+          await updatePushOptInLabel();
         } catch (error) {
           console.error('Push bildirişlərini aktivləşdirmək alınmadı:', error);
           showMessage(pushStatus, error.message || 'Bildirişləri aktivləşdirmək alınmadı. Yenidən cəhd edin.', true);
@@ -2580,8 +2756,14 @@
           return;
         }
         customer = null;
+        document.getElementById('changeAccessCodeForm').reset(); setAccountCodeEditor(false);
+        pageNav.classList.add('hidden');
+        accountPanel.classList.add('hidden');
+        document.getElementById('customerCardTab').classList.add('active');
+        document.getElementById('customerAccountTab').classList.remove('active');
         document.getElementById('accountRestaurants').classList.add('hidden');
-        cashierLink.classList.remove('hidden');
+        qrShowToggle.setAttribute('aria-expanded', 'false');
+        customerQrDetails.classList.add('hidden');
         lastCardSnapshot = '';
         if (cardPollTimer !== null) {
           window.clearInterval(cardPollTimer);
@@ -2594,6 +2776,7 @@
         registrationForm.reset();
         customerQr.replaceChildren();
         customerQr.dataset.customerId = '';
+        cashierLink.classList.remove('hidden');
         setAuthMode('login');
       });
 
@@ -2606,8 +2789,6 @@
           if (parsed && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parsed.id)) {
             if (scopedStored) {
               customer = parsed;
-              cashierLink.classList.add('hidden');
-              document.getElementById('venueRegistrationStatus').classList.add('is-visible');
               loadCustomerCard().catch(error => showMessage(authMsg, error.message, true));
             } else {
               beginLoading();
@@ -2615,10 +2796,8 @@
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customer_id: parsed.id, slug })
               }, false).then(async result => {
-                if (result.already_registered) document.getElementById('venueRegistrationStatus').classList.add('is-visible');
                 customer = parsed;
                 localStorage.setItem(localKey, JSON.stringify(parsed));
-                cashierLink.classList.add('hidden');
                 await loadCustomerCard({ withLoading: false });
                 window.DaimiPush?.syncCustomer();
               }).catch(error => showMessage(authMsg, error.message || 'Restoran kartına qoşulmaq alınmadı.', true))

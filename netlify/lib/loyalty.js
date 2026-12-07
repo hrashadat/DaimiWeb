@@ -48,7 +48,7 @@ function getBonusCycleBalance(restaurant, card) {
   const storedBonus = getStoredBonusBalance(card);
   const mode = String(restaurant?.bonus_mode || 'fixed').trim().toLowerCase();
 
-  if (mode === 'text') return storedBonus;
+  if (mode === 'text') return 0;
 
   if (mode === 'percent') {
     const percentBonus = calculateBonusAmount(restaurant, getTotalSpent(card));
@@ -65,13 +65,15 @@ function getBonusCycleBalance(restaurant, card) {
 }
 
 function getBonusBalance(restaurant, card) {
+  if (String(restaurant?.bonus_mode || 'fixed').trim().toLowerCase() === 'text') return 0;
   return roundMoney(getBonusCycleBalance(restaurant, card) + getStoredBonusCarryover(card));
 }
 
 function normalizeCard(restaurant, card) {
   const stampsCount = getStampCount(card);
   const totalSpent = getTotalSpent(card);
-  const bonusCarryover = getStoredBonusCarryover(card);
+  const textBonusMode = String(restaurant?.bonus_mode || 'fixed').trim().toLowerCase() === 'text';
+  const bonusCarryover = textBonusMode ? 0 : getStoredBonusCarryover(card);
   const bonusCycleBalance = getBonusCycleBalance(restaurant, card);
   const bonusBalance = roundMoney(bonusCycleBalance + bonusCarryover);
   return {

@@ -52,6 +52,9 @@ exports.handler = async event => {
     if (isWeakPin(String(restaurant.pin_code || '').trim()) || !constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'PİN kod yanlışdır.' }) };
     }
+    if (String(restaurant.bonus_mode || '').trim().toLowerCase() === 'text' && redeemAmount > 0) {
+      return { statusCode: 422, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Mətn bonus rejimində məbləğ bonusu istifadə edilmir.' }) };
+    }
 
     const result = await sbFetch(url, key, 'rpc/redeem_customer_bonus', {
       method: 'POST',

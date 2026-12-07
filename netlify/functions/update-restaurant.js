@@ -53,8 +53,8 @@ exports.handler = async (event) => {
     const campaignMessage = typeof body.campaign_default_message === 'string' ? body.campaign_default_message.trim() : '';
     const stampCardTheme = typeof body.stamp_card_theme === 'string' ? body.stamp_card_theme.trim() : 'amber';
 
-    if (!Number.isInteger(stampGoal) || stampGoal < 1 || stampGoal > 20) {
-      return fieldError('stampGoalInput', 'Möhür sayı 1-20 arası tam ədəd olmalıdır.');
+    if (!Number.isInteger(stampGoal) || stampGoal < 1 || stampGoal > 16) {
+      return fieldError('stampGoalInput', 'Möhür sayı 1-16 arası tam ədəd olmalıdır.');
     }
 
     if (bonusMode !== 'fixed' && bonusMode !== 'percent' && bonusMode !== 'text') {

@@ -1,5 +1,5 @@
-const ICON_URL = new URL('./icons/icon-192.png', self.registration.scope).href;
-const BADGE_URL = new URL('./icons/icon-192.png', self.registration.scope).href;
+const ICON_URL = new URL('./icons/icon-192.png?v=2', self.registration.scope).href;
+const BADGE_URL = new URL('./icons/icon-192.png?v=2', self.registration.scope).href;
 
 self.addEventListener('push', event => {
   let payload = {};
