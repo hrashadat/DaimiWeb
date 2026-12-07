@@ -826,7 +826,7 @@ body:not(.daimi-customer) select { min-width: 0; }
 }
 
 /* Center the customer experience at phone width on desktop; operator screens are excluded. */
-@media (min-width: 1024px) {
+@media (min-width: 681px) {
   body.daimi-customer {
     padding: 30px 24px 48px;
     background:
