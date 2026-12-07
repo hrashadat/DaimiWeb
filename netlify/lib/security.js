@@ -115,7 +115,13 @@ function responseHeaders(event, extra = {}) {
   return { ...headers, ...extra };
 }
 
-function secureHandler(name, options, handler) {
+class SecurityService {
+  constructor({ rateLimiter = consumeRateLimit } = {}) {
+    this.rateLimiter = rateLimiter;
+  }
+
+  secureHandler(name, options, handler) {
+  const consume = this.rateLimiter;
   const config = {
     limit: 120,
     windowSeconds: 60,
@@ -171,7 +177,7 @@ function secureHandler(name, options, handler) {
       const scope = typeof config.rateLimitScope === 'function'
         ? String(config.rateLimitScope(event) || '')
         : '';
-      rateLimitAllowed = await consumeRateLimit(event, name, config.limit, config.windowSeconds, scope);
+      rateLimitAllowed = await consume(event, name, config.limit, config.windowSeconds, scope);
     } catch (error) {
       console.error(`${name} local rate limit fallback failed; allowing request:`, {
         status: error.status || null,
@@ -210,6 +216,10 @@ function secureHandler(name, options, handler) {
       headers: responseHeaders(event, response.headers || {})
     };
   };
+  }
 }
 
-module.exports = { secureHandler };
+const defaultSecurityService = new SecurityService();
+const secureHandler = (...args) => defaultSecurityService.secureHandler(...args);
+
+module.exports = { SecurityService, secureHandler };
