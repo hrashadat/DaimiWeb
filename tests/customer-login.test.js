@@ -27,14 +27,20 @@ function createRepository({ schema, customer, configError, schemaError } = {}) {
           id: {}, phone: {}, access_code: {}
         } } } } };
       }
-      if (path.startsWith('restaurants?')) return [{ id: 'restaurant-1', stamp_goal: 5, bonus_mode: 'fixed' }];
+      if (path.startsWith('restaurants?')) {
+        if (path.includes('bonus_percent')) throw Object.assign(new Error('column restaurants.bonus_percent does not exist'), { code: '42703' });
+        return [{ id: 'restaurant-1', stamp_goal: 5, bonus_mode: 'fixed' }];
+      }
       if (path.startsWith('customers?')) {
         const row = result.customer || customer;
         return row ? [{ ...row }] : [];
       }
       if (path.startsWith('loyalty_cards?') && path.endsWith('&select=id')) return [];
       if (path === 'loyalty_cards' && options.method === 'POST') return [];
-      if (path.startsWith('loyalty_cards?')) return [{ id: 'card-1', stamps_count: 2, total_spent: 0 }];
+      if (path.startsWith('loyalty_cards?')) {
+        if (path.includes('bonus_carryover')) throw Object.assign(new Error('column loyalty_cards.bonus_carryover does not exist'), { code: '42703' });
+        return [{ id: 'card-1', stamps_count: 2, total_spent: 0 }];
+      }
       throw new Error(`Unexpected repository path: ${path}`);
     },
     auth
@@ -42,7 +48,7 @@ function createRepository({ schema, customer, configError, schemaError } = {}) {
   return result;
 }
 
-test('valid login works with optional customer columns absent from schema', async () => {
+test('valid login works with optional customer, restaurant, and card columns absent', async () => {
   const repository = createRepository();
   const hash = await repository.auth.hashAccessCode('abcd');
   repository.customer = { id: 'customer-1', phone: '501234567', access_code: hash };
@@ -56,6 +62,8 @@ test('valid login works with optional customer columns absent from schema', asyn
   const customerSelect = repository.calls.find(call => call.path.startsWith('customers?')).path;
   assert.match(customerSelect, /select=id,access_code,phone/);
   assert.doesNotMatch(customerSelect, /restaurant_id|account_name|first_name|last_name/);
+  assert.ok(repository.calls.some(call => call.path.includes('bonus_percent')));
+  assert.ok(repository.calls.some(call => call.path.includes('bonus_carryover')));
 });
 
 test('invalid credentials preserve the 401 response', async () => {
@@ -78,6 +86,26 @@ test('Supabase schema errors map to 503', async () => {
   const repository = createRepository({ schemaError: Object.assign(new Error('column customers.phone does not exist'), { code: '42703' }) });
   const response = await new CustomerLoginService({ repository }).execute(request());
   assert.equal(response.statusCode, 503);
+});
+
+test('Supabase network/DNS failures map to 503 with an actionable private log', async () => {
+  const repository = createRepository();
+  const networkError = new TypeError('fetch failed', { cause: Object.assign(new Error('getaddrinfo ENOTFOUND api.example.test'), { code: 'ENOTFOUND' }) });
+  repository.fetch = async () => { throw networkError; };
+  const previous = console.error;
+  let logged;
+  console.error = (_label, details) => { logged = details; };
+  try {
+    const response = await new CustomerLoginService({ repository }).execute(request());
+    assert.equal(response.statusCode, 503);
+    assert.equal(JSON.parse(response.body).code, 'SUPABASE_UNAVAILABLE');
+    assert.doesNotMatch(response.body, /ENOTFOUND|api\.example|fetch failed/);
+    assert.equal(logged.stage, 'restaurant lookup');
+    assert.equal(logged.cause.code, 'ENOTFOUND');
+    assert.match(logged.cause.message, /api\.example\.test/);
+  } finally {
+    console.error = previous;
+  }
 });
 
 test('missing Supabase environment configuration maps to 503', async () => {

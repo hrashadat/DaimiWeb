@@ -11,6 +11,29 @@ const { normalizeAzerbaijanPhone } = require('../lib/phone');
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const SCHEMA_ERROR_CODES = new Set(['42703', '42P01', 'PGRST204', 'PGRST205', 'CUSTOMER_SCHEMA_UNAVAILABLE']);
 
+function missingColumn(error) {
+  const message = [error?.message, error?.details, error?.hint].filter(Boolean).join(' ');
+  return message.match(/column\s+["']?(?:[\w.]+\.)?([\w]+)["']?\s+does not exist/i)?.[1] ||
+    message.match(/could not find (?:the )?["']([\w]+)["'] column/i)?.[1] ||
+    message.match(/column ["']([\w]+)["'] of relation/i)?.[1] || '';
+}
+
+async function fetchWithOptionalColumns(repository, url, key, buildPath, columns, optionalColumns) {
+  const selected = [...columns];
+  for (let attempt = 0; attempt <= optionalColumns.length; attempt += 1) {
+    try {
+      return await repository.fetch(url, key, buildPath(selected));
+    } catch (error) {
+      const absent = missingColumn(error);
+      if (!['42703', 'PGRST204'].includes(error?.code) || !optionalColumns.includes(absent) || !selected.includes(absent)) {
+        throw error;
+      }
+      selected.splice(selected.indexOf(absent), 1);
+    }
+  }
+  throw new Error('Optional schema column fallback limit exceeded.');
+}
+
 function jsonResponse(statusCode, body) {
   return {
     statusCode,
@@ -25,6 +48,12 @@ function isConfigurationError(error) {
 
 function isServiceConfigurationError(error) {
   return error?.status === 401 || error?.status === 403 || isConfigurationError(error);
+}
+
+function isUpstreamUnavailable(error) {
+  const causeCode = error?.cause?.code;
+  return error?.name === 'TypeError' && /fetch failed/i.test(String(error?.message || '')) ||
+    ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT'].includes(causeCode);
 }
 
 class CustomerLoginService {
@@ -61,9 +90,12 @@ class CustomerLoginService {
       const { url, key } = this.repository.getConfig();
 
       stage = 'restaurant lookup';
-      const restaurants = await this.repository.fetch(
-        url, key,
-        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent`
+      const restaurantColumns = ['id', 'stamp_goal', 'bonus_mode', 'bonus_fixed_amount', 'bonus_percent'];
+      const restaurants = await fetchWithOptionalColumns(
+        this.repository, url, key,
+        columns => `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=${columns.join(',')}`,
+        restaurantColumns,
+        restaurantColumns.filter(column => column !== 'id')
       );
       const restaurant = restaurants?.[0];
       if (!restaurant) return jsonResponse(404, { error: 'Restoran tapılmadı.' });
@@ -114,9 +146,12 @@ class CustomerLoginService {
         .ensure(url, key, restaurant.id, customer.id, legacyToken);
 
       stage = 'loyalty card lookup';
-      const cards = await this.repository.fetch(
-        url, key,
-        `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&visitor_token=eq.${encodeURIComponent(customer.id)}&select=id,stamps_count,reward_unlocked,last_stamped_at,total_spent,bonus_balance,bonus_carryover`
+      const cardColumns = ['id', 'stamps_count', 'reward_unlocked', 'last_stamped_at', 'total_spent', 'bonus_balance', 'bonus_carryover'];
+      const cards = await fetchWithOptionalColumns(
+        this.repository, url, key,
+        columns => `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&visitor_token=eq.${encodeURIComponent(customer.id)}&select=${columns.join(',')}`,
+        cardColumns,
+        cardColumns.filter(column => !['id', 'stamps_count', 'total_spent'].includes(column))
       );
       const card = cards?.[0];
       if (!card) throw new Error('Müştəri kartı hazırlana bilmədi.');
@@ -137,14 +172,19 @@ class CustomerLoginService {
         stage,
         code: error?.code || null,
         message: error?.message || String(error),
+        cause: error?.cause ? {
+          name: error.cause.name || null,
+          code: error.cause.code || null,
+          message: error.cause.message || String(error.cause)
+        } : null,
         stack: error?.stack || null
       });
       const unavailable = SCHEMA_ERROR_CODES.has(error?.code) || stage === 'customer schema lookup' ||
         /CUSTOMER_SCHEMA_UNAVAILABLE|customers.*(?:schema|column)|column.*customers|sxemində customers/i.test(String(error?.message || '')) ||
-        isServiceConfigurationError(error);
+        isServiceConfigurationError(error) || isUpstreamUnavailable(error);
       return jsonResponse(unavailable ? 503 : 500, {
         error: unavailable ? 'Xidmət müvəqqəti əlçatan deyil.' : 'Xidmət müvəqqəti əlçatan deyil.',
-        code: error?.code || 'SERVER_ERROR'
+        code: error?.code || (isUpstreamUnavailable(error) ? 'SUPABASE_UNAVAILABLE' : 'SERVER_ERROR')
       });
     }
   }
