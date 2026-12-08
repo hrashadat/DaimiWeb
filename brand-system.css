@@ -424,7 +424,7 @@ body.daimi-customer #pushOptInBtn:hover:not(:disabled) { border-color: var(--tex
 .account-offers-section { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--daimi-line); }
 .account-offers-heading { display: grid; gap: 5px; margin-bottom: 13px; }
 .account-offers-heading .directory-kicker { font-size: 10px; }
-.account-offers-heading h2 { margin: 0; color: var(--accent); font-size: clamp(19px, 4vw, 23px); letter-spacing: -.035em; }
+.account-offers-heading h1 { margin: 0; color: var(--accent); font-size: clamp(19px, 4vw, 23px); letter-spacing: -.035em; }
 .account-offers-list { display: grid; gap: 11px; }
 .account-offer-card { min-width: 0; padding: 15px 16px; border: 1px solid var(--daimi-line); border-inline-start: 3px solid var(--daimi-accent); border-radius: 15px; background: color-mix(in srgb, var(--daimi-surface-2) 66%, var(--daimi-surface)); }
 .account-offer-card h3 { margin: 0; color: var(--daimi-ink); font-size: 15px; font-weight: 850; line-height: 1.4; overflow-wrap: anywhere; }
@@ -474,7 +474,6 @@ body.daimi-customer #pushOptInBtn:hover:not(:disabled) { border-color: var(--tex
   }
   body.daimi-customer .customer-page-tab { position:relative; min-height: 48px; border-radius: 999px; font-size: 14px; }
   body.daimi-customer .customer-page-tab.active { background: var(--surface); color: var(--text-main); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
-  body.daimi-customer .customer-page-tab.active::after { content:""; position:absolute; right:0; bottom:0; left:0; height:3px; border-radius:0 0 999px 999px; background:var(--accent); }
   body.daimi-customer #customerCard {
     grid-template-columns: minmax(0, 1.12fr) minmax(360px, .88fr);
     column-gap: 28px;
