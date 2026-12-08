@@ -39,7 +39,7 @@ class CashierCustomerService {
     const restaurants = await sbFetch(
       url,
       key,
-      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,pin_code,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent`
+      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,parent_restaurant_id,pin_code,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent`
     );
     const restaurant = restaurants?.[0];
     if (!restaurant) {
@@ -47,6 +47,14 @@ class CashierCustomerService {
     }
     if (isWeakPin(String(restaurant.pin_code || '').trim()) || !constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'PİN kod yanlışdır.' }) };
+    }
+    const cardRestaurantId = restaurant.parent_restaurant_id || restaurant.id;
+    let cardRestaurant = restaurant;
+    if (restaurant.parent_restaurant_id) {
+      const owners = await sbFetch(url, key,
+        `restaurants?id=eq.${encodeURIComponent(cardRestaurantId)}&select=stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1`);
+      if (!owners?.[0]) return { statusCode: 503, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Filialın əsas restoran ayarları tapılmadı.' }) };
+      cardRestaurant = owners[0];
     }
     const customers = await sbFetch(
       url,
@@ -60,12 +68,12 @@ class CashierCustomerService {
     const cards = await sbFetch(
       url,
       key,
-      `loyalty_cards?${cardId ? `id=eq.${encodeURIComponent(cardId)}&` : ''}restaurant_id=eq.${encodeURIComponent(restaurant.id)}&visitor_token=eq.${encodeURIComponent(customer.id)}&select=id,stamps_count,reward_unlocked,total_spent,bonus_balance,bonus_carryover`
+      `loyalty_cards?${cardId ? `id=eq.${encodeURIComponent(cardId)}&` : ''}restaurant_id=eq.${encodeURIComponent(cardRestaurantId)}&visitor_token=eq.${encodeURIComponent(customer.id)}&select=id,stamps_count,reward_unlocked,total_spent,bonus_balance,bonus_carryover`
     );
     const card = cards?.[0];
     if (!card) {
       const otherCards = await sbFetch(url, key,
-        `loyalty_cards?visitor_token=eq.${encodeURIComponent(customer.id)}&restaurant_id=neq.${encodeURIComponent(restaurant.id)}&select=id&limit=1`);
+        `loyalty_cards?visitor_token=eq.${encodeURIComponent(customer.id)}&restaurant_id=neq.${encodeURIComponent(cardRestaurantId)}&select=id&limit=1`);
       if (otherCards?.[0]) {
         return { statusCode: 409, headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store' }, body: JSON.stringify({ error: 'Bu QR kod başqa restorana aiddir. Bu restoranda xidmət almaq üçün müştəriyə məhz bu restoranın səhifəsindəki şəxsi QR kodunu açıb göstərməsini bildirin.', code: 'WRONG_RESTAURANT_QR' }) };
       }
@@ -74,7 +82,7 @@ class CashierCustomerService {
     return {
       statusCode: 200,
       headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store' },
-      body: JSON.stringify({ customer, card: normalizeCard(restaurant, card) })
+      body: JSON.stringify({ customer, card: normalizeCard(cardRestaurant, card) })
     };
 
   } catch (err) {

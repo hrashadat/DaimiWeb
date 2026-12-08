@@ -34,7 +34,7 @@ class CashierLoginService {
       rows = await sbFetch(
         url,
         key,
-        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,stamp_goal,stamp_card_theme,reward_text,bonus_mode_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,parent_restaurant_id,pin_code,stamp_goal,stamp_card_theme,reward_text,bonus_mode_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
       );
     } catch (error) {
       if (!['42703', 'PGRST204'].includes(error.code)) throw error;
@@ -42,7 +42,7 @@ class CashierLoginService {
       rows = await sbFetch(
         url,
         key,
-        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,pin_code,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,parent_restaurant_id,pin_code,stamp_goal,reward_text,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
       );
     }
     const restaurant = rows?.[0];
@@ -51,6 +51,12 @@ class CashierLoginService {
     }
     if (isWeakPin(String(restaurant.pin_code || '').trim()) || !constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'PİN kod yanlışdır.' }) };
+    }
+    if (restaurant.parent_restaurant_id) {
+      const owners = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(restaurant.parent_restaurant_id)}&select=stamp_goal,stamp_card_theme,reward_text,bonus_mode_text,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1`);
+      const owner = owners?.[0];
+      if (!owner) return { statusCode: 503, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Filialın əsas restoran ayarları tapılmadı.' }) };
+      Object.assign(restaurant, owner);
     }
     const { pin_code, ...safeRestaurant } = restaurant;
     if (!stampThemeAvailable) safeRestaurant.stamp_card_theme = 'amber';

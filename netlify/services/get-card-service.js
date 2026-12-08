@@ -82,7 +82,7 @@ class GetCardService {
       restaurants = await sbFetch(
         url,
         key,
-        `restaurants?slug=eq.${encodeURIComponent(slug)}&select=id,slug,name,is_active,stamp_goal,stamp_card_theme,reward_text,bonus_description,bonus_mode_text,is_paid,payment_status,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&select=id,parent_restaurant_id,slug,name,is_active,stamp_goal,stamp_card_theme,reward_text,bonus_description,bonus_mode_text,is_paid,payment_status,about,address,phone,instagram,menu_json,bonus_mode,bonus_fixed_amount,bonus_percent`
       );
     } catch (error) {
       if (!['42703', 'PGRST204'].includes(error.code)) throw error;
@@ -110,6 +110,12 @@ class GetCardService {
     }
     if (restaurant.is_active === false) return { statusCode: 404, headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store' }, body: JSON.stringify({ error: 'Restoran tapılmadı.' }) };
 
+    let cardRestaurantId = restaurant.id;
+    let cardRestaurant = restaurant;
+    if (restaurant.parent_restaurant_id) {
+      const parents = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(restaurant.parent_restaurant_id)}&select=id,stamp_goal,bonus_mode,bonus_mode_text,bonus_fixed_amount,bonus_percent,reward_text,bonus_description,stamp_card_theme&limit=1`);
+      if (parents?.[0]) { cardRestaurantId = parents[0].id; cardRestaurant = { ...restaurant, ...parents[0], slug: restaurant.slug, name: restaurant.name, address: restaurant.address }; }
+    }
     let card = {
       stamps_count: 0,
       reward_unlocked: false,
@@ -122,9 +128,9 @@ class GetCardService {
       const cards = await sbFetch(
         url,
         key,
-        `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&visitor_token=eq.${encodeURIComponent(visitorToken)}&select=id,stamps_count,reward_unlocked,last_stamped_at,total_spent,bonus_balance,bonus_carryover`
+        `loyalty_cards?restaurant_id=eq.${encodeURIComponent(cardRestaurantId)}&visitor_token=eq.${encodeURIComponent(visitorToken)}&select=id,stamps_count,reward_unlocked,last_stamped_at,total_spent,bonus_balance,bonus_carryover`
       );
-      if (cards?.[0]) card = normalizeCard(restaurant, cards[0]);
+      if (cards?.[0]) card = normalizeCard(cardRestaurant, cards[0]);
     }
 
     return {

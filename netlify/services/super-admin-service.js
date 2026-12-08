@@ -21,8 +21,55 @@ class SuperAdminService {
   const { url, key } = getSupabaseConfig();
   try {
     if (body.action === 'list') {
-      const rows = await sbFetch(url, key, 'restaurants?select=id,slug,name,is_active,is_paid,payment_status,created_at&order=name.asc');
+      const rows = await sbFetch(url, key, 'restaurants?select=id,slug,name,parent_restaurant_id,is_active,is_paid,payment_status,created_at&order=name.asc');
       return response(200, { restaurants: (rows || []).map(safe) });
+    }
+    if (body.action === 'create-branch') {
+      const parentId = typeof body.parent_restaurant_id === 'string' ? body.parent_restaurant_id.trim() : '';
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+      const adminCode = typeof body.admin_code === 'string' ? body.admin_code.trim() : '';
+      if (!parentId) return response(400, { error: 'Əsas restoran seçilməyib.' });
+      if (name.length < 2 || name.length > 200) return response(400, { error: 'Filial adı 2–200 simvol arasında olmalıdır.' });
+      if (!isValidRestaurantSlug(slug)) return response(400, { error: 'Slug yalnız kiçik a–z hərfləri, rəqəm və defisdən ibarət olmalıdır.' });
+      if (adminCode.length < 4 || adminCode.length > 256) return response(400, { error: 'Filial admin kodu 4–256 simvol arasında olmalıdır.' });
+      const parentFields = ['id', 'name', 'address', 'is_active', 'is_paid', 'payment_status', 'admin_code', 'pin_code', 'stamp_goal', 'bonus_mode', 'bonus_mode_text', 'bonus_fixed_amount', 'bonus_percent', 'reward_text', 'stamp_card_theme', 'bonus_description', 'about', 'phone', 'instagram', 'menu_json', 'campaign_default_hours', 'campaign_default_message'];
+      let parents;
+      for (let attempt = 0; attempt <= parentFields.length; attempt += 1) {
+        try {
+          parents = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(parentId)}&select=${parentFields.join(',')}&limit=1`);
+          break;
+        } catch (error) {
+          if (!['42703', 'PGRST204'].includes(error.code)) throw error;
+          const missingField = error.code === 'PGRST204'
+            ? String(error.message || '').match(/Could not find the '([^']+)' column/i)?.[1]
+            : String(error.message || '').match(/column\s+(?:[\w"]+\.)?"?([\w]+)"?/i)?.[1];
+          if (!missingField || !parentFields.includes(missingField) || missingField === 'id') throw error;
+          parentFields.splice(parentFields.indexOf(missingField), 1);
+        }
+      }
+      const parent = parents?.[0];
+      if (!parent) return response(404, { error: 'Əsas restoran tapılmadı.' });
+      let pin;
+      do { pin = String(randomBytes(2).readUInt16BE(0) % 9000 + 1000); } while (isWeakPin(pin));
+      const data = {
+        name, slug, address: parent.address || '', parent_restaurant_id: parent.id,
+        is_active: Boolean(parent.is_active), is_paid: Boolean(parent.is_paid), payment_status: parent.payment_status || 'inactive',
+        admin_code: adminCode, pin_code: pin, stamp_goal: parent.stamp_goal || 5,
+        bonus_mode: parent.bonus_mode || 'fixed', bonus_fixed_amount: parent.bonus_fixed_amount || 0,
+        bonus_percent: parent.bonus_percent || 0, reward_text: parent.reward_text || 'Bonus'
+      };
+      for (const field of ['about', 'phone', 'instagram', 'menu_json', 'campaign_default_hours', 'campaign_default_message', 'stamp_card_theme', 'bonus_description']) {
+        if (!parentFields.includes(field)) continue;
+        const fallback = field === 'menu_json' ? [] : field === 'campaign_default_hours' ? 1 : field === 'campaign_default_message' ? 'Sizə xüsusi fürsət!' : field === 'stamp_card_theme' ? 'solar-amber' : '';
+        data[field] = parent[field] ?? fallback;
+      }
+      if (parent.bonus_mode === 'text') data.bonus_mode_text = parent.bonus_mode_text || 'Bonus';
+      const rows = await sbFetch(url, key, 'restaurants?select=id,slug,name,parent_restaurant_id,is_active,is_paid,payment_status,created_at', {
+        method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(data)
+      });
+      if (!rows?.[0]) throw new Error('Filial bazaya yazılmadı.');
+      return response(201, { restaurant: safe(rows[0]), credentials: { admin_code: adminCode, pin_code: pin } });
     }
     if (body.action === 'create') {
       const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -111,12 +158,28 @@ class SuperAdminService {
   } catch (error) {
     console.error('super-admin error:', { code: error.code || null, message: error.message || null, details: error.details || null, hint: error.hint || null });
     const missing = ['42703', 'PGRST204'].includes(error.code);
+    const missingColumn = error.code === 'PGRST204'
+      ? String(error.message || '').match(/Could not find the '([^']+)' column/i)?.[1]
+      : error.code === '42703'
+        ? String(error.message || '').match(/column\s+(?:[\w"]+\.)?"?([\w]+)"?/i)?.[1]
+        : null;
     const bonusModeConstraint = error.code === '23514' && /restaurants_bonus_mode_check/i.test(error.message || '');
     const notNullColumn = error.code === '23502' ? String(error.message || '').match(/column\s+"?([\w]+)"?/i)?.[1] : null;
+    const missingColumnMigration = {
+      parent_restaurant_id: '20261208130000_customer_global_accounts_and_restaurant_branches.sql',
+      is_paid: '20261202100500_restaurant_payment_and_bonus_text.sql',
+      payment_status: '20261202100500_restaurant_payment_and_bonus_text.sql',
+      bonus_mode: '20261125173752_add_bonus_columns.sql',
+      bonus_fixed_amount: '20261125173752_add_bonus_columns.sql',
+      bonus_percent: '20261125173752_add_bonus_columns.sql',
+      bonus_mode_text: '20261202120000_add_bonus_mode_text.sql'
+    }[missingColumn];
     const message = bonusModeConstraint
       ? 'Restoran bazasının bonus rejimi məhdudiyyəti köhnədir. Supabase migration-ını tətbiq etdikdən sonra yenidən cəhd edin.'
       : missing
-      ? 'Restoran cədvəlinin sxemi köhnədir. Lazım olan Supabase migration-ını tətbiq edin.'
+      ? missingColumnMigration
+        ? `Supabase-də “${missingColumn}” sütunu yoxdur. Super Admin-i işlətmək üçün ${missingColumnMigration} migration-ını SQL Editor-də tətbiq edin.`
+        : 'Restoran cədvəlinin sxemi köhnədir. Supabase migration-larını tətbiq edin.'
       : error.code === '23505'
         ? 'Bu slug artıq istifadə olunur.'
         : notNullColumn

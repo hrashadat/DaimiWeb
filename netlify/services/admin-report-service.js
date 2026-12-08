@@ -233,22 +233,43 @@ class AdminReportService {
       return { statusCode: 400, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Restoran və admin kodu tələb olunur.' }) };
     }
     const { url, key } = getSupabaseConfig();
-    const restaurants = await sbFetch(url, key, `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,admin_code,bonus_mode,bonus_percent,bonus_fixed_amount,stamp_goal&limit=1`);
+    const restaurants = await sbFetch(url, key, `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,parent_restaurant_id,admin_code,bonus_mode,bonus_percent,bonus_fixed_amount,stamp_goal&limit=1`);
     const restaurant = restaurants?.[0];
     if (!restaurant || !constantTimeEqual(String(restaurant.admin_code || '').trim(), accessCode)) {
       return { statusCode: 401, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Admin kodu yanlışdır.' }) };
     }
-    const restaurantId = encodeURIComponent(restaurant.id);
-    const [customers, cards, transactions] = await Promise.all([
-      loadAll(url, key, 'customers', `restaurant_id=eq.${restaurantId}&select=id&order=id.asc`, 500, sbFetch),
-      loadAll(url, key, 'loyalty_cards', `restaurant_id=eq.${restaurantId}&select=id,stamps_count&order=id.asc`, 500, sbFetch),
-      loadAll(url, key, 'card_transactions', `restaurant_id=eq.${restaurantId}&select=id,card_id,reverses_transaction_id,customer_id,visitor_token,action,tx_type,amount,bill_amount,bonus_delta,stamp_delta,created_at&order=created_at.asc,id.asc`, 500, sbFetch)
+    const isBranchAdmin = Boolean(restaurant.parent_restaurant_id);
+    const rootId = restaurant.parent_restaurant_id || restaurant.id;
+    const roots = isBranchAdmin
+      ? await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(rootId)}&select=id,slug,name,bonus_mode,bonus_percent,bonus_fixed_amount,stamp_goal&limit=1`)
+      : [restaurant];
+    const root = roots?.[0];
+    if (!root) return { statusCode: 404, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Əsas restoran tapılmadı.' }) };
+    const branches = await sbFetch(url, key, `restaurants?parent_restaurant_id=eq.${encodeURIComponent(root.id)}&select=id,slug,name,parent_restaurant_id&order=name.asc`);
+    const reportRestaurants = [root, ...(branches || [])];
+    const requestedScope = typeof body.report_scope === 'string' ? body.report_scope.trim() : '';
+    let selectedRestaurants;
+    if (isBranchAdmin) {
+      if (requestedScope && requestedScope !== restaurant.id) return { statusCode: 403, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Filial admini yalnız öz filialının hesabatına baxa bilər.' }) };
+      selectedRestaurants = [restaurant];
+    } else if (!requestedScope || requestedScope === 'all') selectedRestaurants = reportRestaurants;
+    else {
+      selectedRestaurants = reportRestaurants.filter(item => item.id === requestedScope);
+      if (!selectedRestaurants.length) return { statusCode: 403, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Bu filial üçün hesabat icazəsi yoxdur.' }) };
+    }
+    const rootRestaurantId = encodeURIComponent(root.id);
+    const transactionRestaurantIds = reportRestaurants.map(item => encodeURIComponent(item.id));
+    const [cards, allTransactions] = await Promise.all([
+      loadAll(url, key, 'loyalty_cards', `restaurant_id=eq.${rootRestaurantId}&select=id,stamps_count&order=id.asc`, 500, sbFetch),
+      loadAll(url, key, 'card_transactions', `restaurant_id=in.(${transactionRestaurantIds.join(',')})&select=id,restaurant_id,card_id,reverses_transaction_id,customer_id,visitor_token,action,tx_type,amount,bill_amount,bonus_delta,stamp_delta,created_at&order=created_at.asc,id.asc`, 500, sbFetch)
     ]);
-    const transactionsWithCustomers = transactions.map(tx => ({
+    const transactionsWithCustomers = allTransactions.map(tx => ({
       ...tx,
       customer_id: tx.customer_id || (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tx.visitor_token || '') ? tx.visitor_token : null)
     }));
-    const normalizedTransactions = deriveMissingBonuses(transactionsWithCustomers, cards, restaurant);
+    const normalizedTransactions = deriveMissingBonuses(transactionsWithCustomers, cards, root);
+    const selectedIds = new Set(selectedRestaurants.map(item => String(item.id)));
+    const transactions = normalizedTransactions.filter(tx => selectedIds.has(String(tx.restaurant_id)));
     const now = new Date();
     const weekStart = periodStart(now, 'week');
     const monthStart = periodStart(now, 'month');
@@ -260,13 +281,18 @@ class AdminReportService {
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
       body: JSON.stringify({
         generated_at: now.toISOString(),
-        customer_count: customers.length,
-        bonus_mode: restaurant.bonus_mode || 'fixed',
-        daily_trend: buildDailyTrend(normalizedTransactions, now),
-        all_time: summarize(normalizedTransactions, new Date(0), now),
-        weekly: summarize(normalizedTransactions, weekStart, now),
-        monthly: summarize(normalizedTransactions, monthStart, now),
-        previous_month: summarize(normalizedTransactions, previousMonthStart, previousMonthEnd)
+        customer_count: selectedRestaurants.length === reportRestaurants.length || selectedRestaurants[0].id === root.id
+          ? cards.length
+          : new Set(transactions.map(tx => tx.customer_id).filter(Boolean).map(String)).size,
+        bonus_mode: root.bonus_mode || 'fixed',
+        report_scope: selectedRestaurants.length === reportRestaurants.length ? 'all' : selectedRestaurants[0].id,
+        report_scope_name: selectedRestaurants.length === reportRestaurants.length ? root.name : selectedRestaurants[0].name,
+        report_restaurants: (isBranchAdmin ? [restaurant] : reportRestaurants).map(({ id, slug, name, parent_restaurant_id }) => ({ id, slug, name, parent_restaurant_id: parent_restaurant_id || null })),
+        daily_trend: buildDailyTrend(transactions, now),
+        all_time: summarize(transactions, new Date(0), now),
+        weekly: summarize(transactions, weekStart, now),
+        monthly: summarize(transactions, monthStart, now),
+        previous_month: summarize(transactions, previousMonthStart, previousMonthEnd)
       })
     };
   } catch (error) {

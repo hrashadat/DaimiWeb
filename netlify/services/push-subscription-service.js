@@ -32,15 +32,16 @@ class PushSubscriptionService {
   try {
     const { url, key } = getSupabaseConfig();
     const restaurants = await sbFetch(url, key,
-      `restaurants?slug=eq.${encodeURIComponent(slug)}${isDelete ? '' : '&is_active=eq.true'}&select=id&limit=1`);
+      `restaurants?slug=eq.${encodeURIComponent(slug)}${isDelete ? '' : '&is_active=eq.true'}&select=id,parent_restaurant_id&limit=1`);
     const restaurant = restaurants?.[0];
     if (!restaurant) return jsonResponse(404, { error: 'Restoran tapılmadı.' });
+    const accountRestaurantId = restaurant.parent_restaurant_id || restaurant.id;
     const cards = await sbFetch(url, key,
-      `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&visitor_token=eq.${encodeURIComponent(customerId)}&select=id&limit=1`);
+      `loyalty_cards?restaurant_id=eq.${encodeURIComponent(accountRestaurantId)}&visitor_token=eq.${encodeURIComponent(customerId)}&select=id&limit=1`);
     if (!cards?.[0] && !isDelete) return jsonResponse(404, { error: 'Müştəri kartı bu restoranda tapılmadı.' });
 
     if (isDelete) {
-      await sbFetch(url, key, `push_subscriptions?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&customer_id=eq.${encodeURIComponent(customerId)}&endpoint=eq.${encodeURIComponent(endpoint)}`, {
+      await sbFetch(url, key, `push_subscriptions?restaurant_id=eq.${encodeURIComponent(accountRestaurantId)}&customer_id=eq.${encodeURIComponent(customerId)}&endpoint=eq.${encodeURIComponent(endpoint)}`, {
         method: 'DELETE',
         headers: { Prefer: 'return=minimal' }
       });
@@ -51,7 +52,7 @@ class PushSubscriptionService {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify([{
-        restaurant_id: restaurant.id,
+        restaurant_id: accountRestaurantId,
         customer_id: customerId,
         endpoint: subscription.endpoint,
         subscription,

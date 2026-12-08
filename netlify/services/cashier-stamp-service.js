@@ -52,7 +52,7 @@ class CashierStampService {
     const rows = await sbFetch(
       url,
       key,
-      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,pin_code,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent`
+      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,parent_restaurant_id,pin_code,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent`
     );
     const restaurant = rows?.[0];
     if (!restaurant) {
@@ -60,6 +60,11 @@ class CashierStampService {
     }
     if (isWeakPin(String(restaurant.pin_code || '').trim()) || !constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'PİN kod yanlışdır.' }) };
+    }
+    if (restaurant.parent_restaurant_id) {
+      const owners = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(restaurant.parent_restaurant_id)}&select=stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1`);
+      if (!owners?.[0]) return { statusCode: 503, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Filialın əsas restoran ayarları tapılmadı.' }) };
+      Object.assign(restaurant, owners[0]);
     }
 
     const rpcPayload = {

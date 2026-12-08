@@ -90,7 +90,7 @@ class CustomerLoginService {
       const { url, key } = this.repository.getConfig();
 
       stage = 'restaurant lookup';
-      const restaurantColumns = ['id', 'stamp_goal', 'bonus_mode', 'bonus_fixed_amount', 'bonus_percent'];
+      const restaurantColumns = ['id', 'parent_restaurant_id', 'stamp_goal', 'bonus_mode', 'bonus_fixed_amount', 'bonus_percent'];
       const restaurants = await fetchWithOptionalColumns(
         this.repository, url, key,
         columns => `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=${columns.join(',')}`,
@@ -99,6 +99,14 @@ class CustomerLoginService {
       );
       const restaurant = restaurants?.[0];
       if (!restaurant) return jsonResponse(404, { error: 'Restoran tapılmadı.' });
+      const cardRestaurantId = restaurant.parent_restaurant_id || restaurant.id;
+      let cardRestaurant = restaurant;
+      if (restaurant.parent_restaurant_id) {
+        const owners = await this.repository.fetch(url, key,
+          `restaurants?id=eq.${encodeURIComponent(cardRestaurantId)}&select=stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1`);
+        if (!owners?.[0]) throw new Error('Filialın əsas restoran ayarları tapılmadı.');
+        cardRestaurant = owners[0];
+      }
 
       stage = 'customer schema lookup';
       const customerColumns = await auth.getCustomerColumns(url, key);
@@ -143,13 +151,13 @@ class CustomerLoginService {
 
       stage = 'customer card preparation';
       await new CustomerCardRepository({ repository: this.repository })
-        .ensure(url, key, restaurant.id, customer.id, legacyToken);
+        .ensure(url, key, cardRestaurantId, customer.id, legacyToken);
 
       stage = 'loyalty card lookup';
       const cardColumns = ['id', 'stamps_count', 'reward_unlocked', 'last_stamped_at', 'total_spent', 'bonus_balance', 'bonus_carryover'];
       const cards = await fetchWithOptionalColumns(
         this.repository, url, key,
-        columns => `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&visitor_token=eq.${encodeURIComponent(customer.id)}&select=${columns.join(',')}`,
+        columns => `loyalty_cards?restaurant_id=eq.${encodeURIComponent(cardRestaurantId)}&visitor_token=eq.${encodeURIComponent(customer.id)}&select=${columns.join(',')}`,
         cardColumns,
         cardColumns.filter(column => !['id', 'stamps_count', 'total_spent'].includes(column))
       );
@@ -165,7 +173,7 @@ class CustomerLoginService {
           last_name: customer.last_name || '',
           phone: customer.phone || null
         },
-        card: normalizeCard(restaurant, card)
+        card: normalizeCard(cardRestaurant, card)
       });
     } catch (error) {
       console.error('customer-login error:', {

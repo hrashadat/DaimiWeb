@@ -27,7 +27,7 @@ class AuthService {
   }
 
   isValidAccessCode(value) {
-    return typeof value === 'string' && value.length >= 4 && value.length <= 32;
+    return typeof value === 'string' && value.length >= 4 && value.length <= 32 && !/\s/u.test(value);
   }
 
   async hashAccessCode(accessCode) {

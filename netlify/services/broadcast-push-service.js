@@ -53,19 +53,20 @@ class BroadcastPushService {
   try {
     const { url, key } = getSupabaseConfig();
     const restaurants = await sbFetch(url, key,
-      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,name,admin_code&limit=1`);
+      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,parent_restaurant_id,slug,name,admin_code&limit=1`);
     const restaurant = restaurants?.[0];
     if (!restaurant || !String(restaurant.admin_code || '').trim() ||
         !constantTimeEqual(String(restaurant.admin_code).trim(), accessCode)) {
       return jsonResponse(401, { error: 'Admin kodu yanlışdır.' });
     }
 
-    const customers = await sbFetch(url, key,
-      `customers?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&id=in.(${customerIds.join(',')})&select=id&limit=500`);
-    const validCustomerIds = [...new Set((customers || []).map(customer => customer.id))];
+    const accountRestaurantId = restaurant.parent_restaurant_id || restaurant.id;
+    const cards = await sbFetch(url, key,
+      `loyalty_cards?restaurant_id=eq.${encodeURIComponent(accountRestaurantId)}&visitor_token=in.(${customerIds.join(',')})&select=visitor_token&limit=500`);
+    const validCustomerIds = [...new Set((cards || []).map(card => card.visitor_token))];
     if (validCustomerIds.length !== customerIds.length) return jsonResponse(400, { error: 'Seçilmiş müştərilər bu restorana aid deyil.' });
 
-    const subscriptions = await loadSubscriptions(url, key, restaurant.id, customerIds);
+    const subscriptions = await loadSubscriptions(url, key, accountRestaurantId, customerIds);
     if (!subscriptions.length) return jsonResponse(200, { ok: true, total: 0, sent: 0, failed: 0, removed: 0 });
 
     webPush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
@@ -104,7 +105,7 @@ class BroadcastPushService {
     if (expiredIds.length) {
       try {
         await sbFetch(url, key,
-          `push_subscriptions?id=in.(${expiredIds.join(',')})&restaurant_id=eq.${encodeURIComponent(restaurant.id)}`,
+          `push_subscriptions?id=in.(${expiredIds.join(',')})&restaurant_id=eq.${encodeURIComponent(accountRestaurantId)}`,
           { method: 'DELETE' });
       } catch (error) {
         console.warn('Expired push subscriptions could not be removed:', error.code || error.message);

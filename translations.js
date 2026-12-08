@@ -4,7 +4,7 @@
     'Personel/Admin girişi': ['Вход персонала/администратора', 'Staff/Admin login'],
     'Möhür vurmaq asandır': ['Поставить печать просто', 'Getting a stamp is easy'],
     'Bu QR kodu möhür əlavə etmək üçün kassirə göstərin.': ['Покажите этот QR-код кассиру, чтобы добавить печать.', 'Show this QR code to the cashier to add a stamp.'],
-    'Bura kliklə, QR kodunu gör': ['Нажмите здесь, чтобы увидеть QR-код', 'Click here to see your QR code'],
+    'Bura kliklə, QR kodunu kassirə göstər': ['Нажмите здесь и покажите QR-код кассиру', 'Click here and show the QR code to the cashier'],
     'Mətn': ['Текст', 'Text'],
     'Bonus mətni': ['Текст бонуса', 'Bonus text'],
     'Məsələn, 1 Kofe': ['Например, 1 кофе', 'For example, 1 coffee'],
@@ -54,6 +54,8 @@
       'The stamp operation was saved, but the updated customer card was not found. Refresh the staff panel.'
     ],
     'Cari bonus': ['Текущий бонус', 'Current bonus'],
+    'Bonusunuz': ['Ваш бонус', 'Your bonus'],
+    'Keçmişdən qalan: {{amount}} AZN': ['Остаток с прошлого периода: {{amount}} AZN', 'Remaining from previous balance: {{amount}} AZN'],
     'Obyektlərim': ['Мои заведения', 'My places'],
     'Məkanları kəşf et': ['Открыть заведения', 'Discover places'],
     'Hesabım': ['Мой аккаунт', 'My account'],
@@ -222,6 +224,8 @@
     'möhür': ['печати', 'stamps'],
     'Bizdə bu qədər bonus var': ['Ваш бонусный баланс', 'Your bonus balance'],
     'Cari bonus': ['Текущий бонус', 'Current bonus'],
+    'Bonusunuz': ['Ваш бонус', 'Your bonus'],
+    'Keçmişdən qalan: {{amount}} AZN': ['Остаток с прошлого периода: {{amount}} AZN', 'Remaining from previous balance: {{amount}} AZN'],
     '+ {{amount}} AZN keçmişdən qalan': [
       '+ {{amount}} AZN с прошлого раза',
       '+ {{amount}} AZN rollover'

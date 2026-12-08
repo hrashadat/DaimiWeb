@@ -129,6 +129,21 @@
       white-space: nowrap;
     }
     .theme-btn.active { background: var(--toggle-active); color: var(--toggle-active-text); box-shadow: 0 3px 9px rgba(32,26,16,.14); }
+    .top-settings-button { display:grid; width:44px; height:44px; place-items:center; padding:0; border:1px solid var(--border); border-radius:14px; background:var(--surface); color:var(--text); cursor:pointer; }
+    .top-settings-button svg { width:21px; height:21px; }
+    .top-settings-button:hover { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 9%,var(--surface)); }
+    .top-settings-overlay { position:fixed; inset:0; z-index:8000; display:grid; place-items:center; padding:18px; background:rgba(5,7,10,.55); backdrop-filter:blur(13px); -webkit-backdrop-filter:blur(13px); }
+    .top-settings-dialog { width:min(100%,440px); padding:22px; border:1px solid var(--border); border-radius:23px; background:var(--surface); color:var(--text); box-shadow:0 24px 70px rgba(0,0,0,.34); }
+    .top-settings-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
+    .top-settings-heading h2 { margin:0; font-size:21px; }
+    .top-settings-close { width:38px; height:38px; border:1px solid var(--border); border-radius:12px; background:var(--soft); color:var(--text); font-size:23px; cursor:pointer; }
+    .top-settings-section { margin:0 0 18px; }
+    .top-settings-section h3 { margin:0 0 9px; font-size:14px; }
+    .top-settings-languages,.top-settings-theme { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding:5px; border:1px solid var(--border); border-radius:15px; background:var(--soft); }
+    .top-settings-theme { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .top-settings-languages .theme-btn,.top-settings-theme .theme-btn { min-height:42px; white-space:normal; }
+    .top-settings-customer-link { display:block; text-align:center; text-decoration:none; }
+    body.settings-menu-open { overflow:hidden; }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand > img { display: block; width: 44px; height: 44px; flex: 0 0 auto; border: 1px solid color-mix(in srgb, var(--border) 70%, var(--accent)); border-radius: 14px; background: var(--surface); object-fit: cover; box-shadow: 0 7px 18px rgba(18,22,28,.13),0 2px 8px color-mix(in srgb,var(--accent) 8%,transparent); }
     .brand strong { display: block; font-size: 19px; letter-spacing: -.45px; }
@@ -291,6 +306,8 @@
     th { position: sticky; top: 0; z-index: 1; background: var(--soft); color: var(--muted); font-size: 11px; letter-spacing: .25px; }
     tbody tr { transition: background .14s ease; }
     tbody tr:hover { background: var(--accent-soft); }
+    #customerRows tr:hover { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); color: var(--text); }
+    #customerRows tr:hover > td { color: var(--text); }
     #adminPanel { padding: 22px; border-radius: 20px; }
     #adminPanel .title { font-size: 18px; }
     #adminPanel .sub { font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
@@ -365,6 +382,12 @@
     .report-period-kpi { min-width:0; padding:11px; border-radius:13px; background:var(--soft); }
     .report-period-kpi span { display:block; color:var(--muted); font-size:10px; }
     .report-period-kpi strong { display:block; margin-top:5px; font-size:15px; overflow-wrap:anywhere; }
+    .report-scope { display:grid; min-width:min(100%,320px); gap:7px; color:var(--muted); font-size:12px; font-weight:750; }
+    .branch-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:12px; margin-top:18px; }
+    .branch-card { display:grid; gap:12px; padding:17px; border:1px solid color-mix(in srgb,#34b184 38%,var(--border)); border-left:4px solid #34b184; border-radius:16px; background:color-mix(in srgb,#34b184 8%,var(--surface)); }
+    .branch-card.is-current { border-color:color-mix(in srgb,var(--accent) 52%,var(--border)); border-left-color:var(--accent); }
+    .branch-card h3 { margin:0; font-size:17px; }
+    .branch-card p { margin:4px 0 0; color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
     #reportGeneratedAt { display:block; margin-top:14px; color:var(--muted); font-size:11px; }
     @media(max-width:1100px) { .report-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media(max-width:900px) { .report-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -643,6 +666,8 @@
     #adminPanel th { padding-top: 13px; padding-bottom: 13px; }
     tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface) 97%, var(--accent)); }
     tbody tr:hover { background: var(--accent-soft); }
+    #customerRows tr:hover { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); color: var(--text); }
+    #customerRows tr:hover > td { color: var(--text); }
 
     #reader {
       min-height: 240px;
@@ -774,18 +799,17 @@
         <div><strong>Daimi</strong><span>PERSONEL VƏ ADMİN</span></div>
       </div>
       <div class="top-actions">
-        <div class="theme-switch" role="group" aria-label="Dil seçimi">
-          <button type="button" class="theme-btn active" data-language="az" aria-pressed="true">AZ</button>
-          <button type="button" class="theme-btn" data-language="ru" aria-pressed="false">RU</button>
-          <button type="button" class="theme-btn" data-language="en" aria-pressed="false">EN</button>
-        </div>
-        <div class="theme-switch" role="group" aria-label="Tema seçimi">
-          <button id="lightThemeBtn" type="button" class="theme-btn" aria-pressed="false">İşıqlı</button>
-          <button id="darkThemeBtn" type="button" class="theme-btn active" aria-pressed="true">Qaranlıq</button>
-        </div>
-        <a id="customerPageLink" class="btn" href="index.html">Müştəri səhifəsi</a>
+        <button id="topSettingsOpenBtn" class="top-settings-button" type="button" aria-label="Ayarları aç" aria-haspopup="dialog" aria-expanded="false" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 2.8h2.8l.6 2.3 1.8.8 2.1-1.1 2 2-1.1 2.1.8 1.8 2.3.6v2.8l-2.3.6-.8 1.8 1.1 2.1-2 2-2.1-1.1-1.8.8-.6 2.3h-2.8L10 20.3l-1.8-.8-2.1 1.1-2-2 1.1-2.1-.8-1.8-2.3-.6v-2.8l2.3-.6.8-1.8-1.1-2.1 2-2 2.1 1.1 1.8-.8.6-2.3Z"></path><circle cx="12" cy="12" r="3.1"></circle></svg></button>
       </div>
     </header>
+    <div id="topSettingsOverlay" class="top-settings-overlay hidden" role="presentation">
+      <section class="top-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="topSettingsTitle" tabindex="-1">
+        <header class="top-settings-heading"><h2 id="topSettingsTitle">Ayarlar</h2><button id="topSettingsCloseBtn" class="top-settings-close" type="button" aria-label="Bağla">×</button></header>
+        <div class="top-settings-section"><h3>Dil</h3><div class="top-settings-languages" role="group" aria-label="Dil seçimi"><button type="button" class="theme-btn" data-language="az">Azərbaycanca</button><button type="button" class="theme-btn" data-language="ru">Русский</button><button type="button" class="theme-btn" data-language="en">English</button></div></div>
+        <div class="top-settings-section"><h3>Tema</h3><div class="top-settings-theme" role="group" aria-label="Tema seçimi"><button id="lightThemeBtn" type="button" class="theme-btn" aria-pressed="false">İşıqlı</button><button id="darkThemeBtn" type="button" class="theme-btn active" aria-pressed="true">Qaranlıq</button></div></div>
+        <a id="customerPageLink" class="btn top-settings-customer-link" href="index.html">Müştəri səhifəsi</a>
+      </section>
+    </div>
 
     <section id="pinScreen" class="card">
       <h1 class="title">Giriş seçimi</h1>
@@ -868,8 +892,8 @@
             </div>
             <button id="adminLogoutBtn" class="btn" type="button">Admin çıxışı</button>
           </div>
-          <nav class="tabs" aria-label="Admin bölmələri"><button class="tab active" data-admin-section="settings" type="button">Admin ayarları</button><button class="tab" data-admin-section="customers" type="button">Müştərilər və mesajlar</button><button class="tab" data-admin-section="reports" type="button">Hesabatlar</button></nav>
-          <section id="adminSettingsSection" class="hidden"><form id="settingsForm" novalidate>
+          <nav class="tabs" aria-label="Admin bölmələri"><button class="tab active" data-admin-section="settings" type="button">Admin ayarları</button><button class="tab" data-admin-section="customers" type="button">Müştərilər və mesajlar</button><button id="adminBranchesTab" class="tab hidden" data-admin-section="branches" type="button">Filiallar</button><button class="tab" data-admin-section="reports" type="button">Hesabatlar</button></nav>
+          <section id="adminSettingsSection" class="hidden"><div id="branchSharedSettingsNotice" class="msg hidden" role="status">Filiallar eyni möhür kartı və bonus qaydalarından istifadə edir. Bu ayarları əsas restoranın admini dəyişə bilər.</div><form id="settingsForm" novalidate>
             <div class="field">
               <label for="stampGoalInput">Möhür sayı (hədəf, 1–16)</label>
               <input id="stampGoalInput" class="input" type="number" min="1" max="16" required aria-describedby="stampGoalInputError" />
@@ -1033,8 +1057,9 @@
             </table>
           </div>
           </section>
+          <section id="adminBranchesSection" class="hidden" aria-labelledby="adminBranchesTitle"><h2 id="adminBranchesTitle" class="title">Filiallar</h2><p id="adminBranchesIntro" class="sub">Restoranınızın filialları və onların iş səhifələri.</p><div id="adminBranchesList" class="branch-list"></div></section>
           <section id="adminReportsSection" class="hidden" aria-labelledby="adminReportsTitle">
-            <header class="report-heading"><div><span class="report-eyebrow">Biznes göstəriciləri</span><h2 id="adminReportsTitle" class="title">Hesabat mərkəzi</h2><p class="sub">İstifadə olunan bonusları, ödənilmiş hesabları və geri dönən müştəriləri izləyin.</p></div><button id="refreshAdminReportBtn" class="btn" type="button">Yenilə</button></header>
+            <header class="report-heading"><div><span class="report-eyebrow">Biznes göstəriciləri</span><h2 id="adminReportsTitle" class="title">Hesabat mərkəzi</h2><p class="sub">İstifadə olunan bonusları, ödənilmiş hesabları və geri dönən müştəriləri izləyin.</p><label id="reportScopeField" class="report-scope" for="reportScopeSelect">Hesabat əhatəsi<select id="reportScopeSelect" class="input"><option value="all">Bütün restoran və filiallar</option></select></label></div><button id="refreshAdminReportBtn" class="btn" type="button">Yenilə</button></header>
             <div id="reportStatus" class="msg" role="status" aria-live="polite">Hesabat yüklənir...</div>
             <div id="reportContent" class="hidden">
               <div class="report-kpis">
@@ -1219,6 +1244,9 @@
       let toastTimer = null;
       const clearedScanners = new WeakSet();
       let adminCode = '';
+      let adminBranches = [];
+      let isBranchAdmin = false;
+      let adminReportRequestId = 0;
       let lastScannedCard = null;
       let stampSubmissionInProgress = false;
       document.getElementById('customerPageLink').href = `index.html?slug=${encodeURIComponent(slug)}`;
@@ -1227,8 +1255,8 @@
         ? 'daimi_admin_display_theme'
         : 'daimi_cashier_display_theme';
       const savedOperationsTheme = (isAdmin = false) => {
-        try { return localStorage.getItem(isAdmin ? 'daimi_admin_display_theme' : 'daimi_cashier_display_theme') || (isAdmin ? 'light' : 'dark'); }
-        catch { return isAdmin ? 'light' : 'dark'; }
+        try { return localStorage.getItem(isAdmin ? 'daimi_admin_display_theme' : 'daimi_cashier_display_theme') || 'dark'; }
+        catch { return 'dark'; }
       };
       const applyTheme = mode => {
         const isLight = mode !== 'dark';
@@ -1249,6 +1277,22 @@
       };
       document.getElementById('lightThemeBtn').addEventListener('click', () => applyTheme('light'));
       document.getElementById('darkThemeBtn').addEventListener('click', () => applyTheme('dark'));
+      const topSettingsOverlay = document.getElementById('topSettingsOverlay');
+      const topSettingsOpenBtn = document.getElementById('topSettingsOpenBtn');
+      const closeTopSettings = () => {
+        topSettingsOverlay.classList.add('hidden');
+        document.body.classList.remove('settings-menu-open');
+        topSettingsOpenBtn.setAttribute('aria-expanded', 'false');
+      };
+      topSettingsOpenBtn.addEventListener('click', () => {
+        topSettingsOverlay.classList.remove('hidden');
+        document.body.classList.add('settings-menu-open');
+        topSettingsOpenBtn.setAttribute('aria-expanded', 'true');
+        document.getElementById('topSettingsCloseBtn').focus();
+      });
+      document.getElementById('topSettingsCloseBtn').addEventListener('click', closeTopSettings);
+      topSettingsOverlay.addEventListener('click', event => { if (event.target === topSettingsOverlay) closeTopSettings(); });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && !topSettingsOverlay.classList.contains('hidden')) closeTopSettings(); });
       applyTheme(savedOperationsTheme());
       requestJson(`/.netlify/functions/get-card?slug=${encodeURIComponent(slug)}`, {}, false)
         .then(data => { if (data.restaurant && !restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme); })
@@ -1591,12 +1635,58 @@
       const adminSectionPanels = {
         settings: document.getElementById('adminSettingsSection'),
         customers: document.getElementById('adminCustomersSection'),
+        branches: document.getElementById('adminBranchesSection'),
         reports: document.getElementById('adminReportsSection')
       };
       let adminCustomersLoaded = false;
       let adminCampaignsLoading = false;
       let adminCampaigns = [];
       let campaignExpiryTimer = null;
+      function renderAdminBranches() {
+        const list = document.getElementById('adminBranchesList');
+        list.replaceChildren();
+        document.getElementById('adminBranchesIntro').textContent = isBranchAdmin
+          ? `Bu filial ${restaurant?.parent_restaurant_name || 'əsas restoran'} ilə eyni möhür kartından istifadə edir.`
+          : 'Filialların ayrıca iş səhifələri var; möhür əməliyyatları əsas restoranın müştəri kartında birləşir.';
+        for (const branch of adminBranches) {
+          const card = document.createElement('article'); card.className = `branch-card${branch.id === restaurant?.id ? ' is-current' : ''}`;
+          const heading = document.createElement('div');
+          const title = document.createElement('h3'); title.textContent = branch.name || 'Filial';
+          const slugLine = document.createElement('p'); slugLine.textContent = `/${branch.slug || ''}`;
+          heading.append(title, slugLine);
+          const state = document.createElement('p'); state.textContent = branch.is_active === false ? 'Xidmət dayandırılıb' : 'Filial aktivdir';
+          const open = document.createElement('a'); open.className = 'btn'; open.href = `./kassir.html?slug=${encodeURIComponent(branch.slug || '')}`; open.textContent = branch.id === restaurant?.id ? 'Bu filialın paneli' : 'Filial panelini aç';
+          if (branch.is_active === false) { open.removeAttribute('href'); open.setAttribute('aria-disabled', 'true'); open.textContent = 'Filial dayandırılıb'; }
+          card.append(heading, state, open); list.append(card);
+        }
+        if (!adminBranches.length) {
+          const empty = document.createElement('p'); empty.className = 'msg'; empty.textContent = 'Bu restorana hələ filial əlavə edilməyib.'; list.append(empty);
+        }
+      }
+      function populateReportScopes() {
+        const select = document.getElementById('reportScopeSelect');
+        document.getElementById('reportScopeField').classList.toggle('hidden', !isBranchAdmin && !adminBranches.length);
+        select.replaceChildren();
+        if (!isBranchAdmin) {
+          const all = document.createElement('option'); all.value = 'all'; all.textContent = adminBranches.length ? 'Bütün restoran və filiallar' : (restaurant.name || 'Bu restoran'); select.append(all);
+          if (adminBranches.length) {
+            const main = document.createElement('option'); main.value = restaurant.id; main.textContent = `${restaurant.name || 'Əsas restoran'} · əsas`; select.append(main);
+          }
+        }
+        const visibleBranches = isBranchAdmin ? adminBranches.filter(branch => branch.id === restaurant.id) : adminBranches;
+        for (const branch of visibleBranches) {
+          const option = document.createElement('option'); option.value = branch.id; option.textContent = `${branch.name || 'Filial'} · filial`; select.append(option);
+        }
+        if (isBranchAdmin) select.disabled = true;
+        else select.disabled = false;
+        if (!isBranchAdmin) select.value = 'all';
+      }
+      function lockSharedBranchSettings(locked) {
+        ['stampGoalInput', 'bonusModeInput', 'bonusValueInput', 'bonusModeTextInput', 'rewardTextInput', 'bonusDescriptionInput']
+          .forEach(id => { const field = document.getElementById(id); if (field) field.disabled = locked; });
+        document.querySelectorAll('input[name="stamp_card_theme"]').forEach(field => { field.disabled = locked; });
+        document.getElementById('branchSharedSettingsNotice').classList.toggle('hidden', !locked);
+      }
       function showAdminSection(name) {
         Object.entries(adminSectionPanels).forEach(([sectionName, section]) => {
           section.classList.toggle('hidden', sectionName !== name);
@@ -1669,6 +1759,9 @@
           const recipients = document.createElement('span');
           recipients.textContent = t('{{count}} müştəri', { count: campaign.recipient_count || 0 });
           meta.append(recipients);
+          if (campaign.restaurant_name && campaign.restaurant_id !== restaurant?.id) {
+            const branchSource = document.createElement('span'); branchSource.textContent = `Filial: ${campaign.restaurant_name}`; meta.append(branchSource);
+          }
           if (hasExpiry) {
             const expiry = document.createElement('span');
             expiry.textContent = ended
@@ -1716,17 +1809,16 @@
         if (document.visibilityState === 'visible' && adminCampaigns.length) renderCampaignHistory();
       });
 
-      let adminReportLoading = false;
       async function loadAdminReport() {
-        if (adminReportLoading) return;
-        adminReportLoading = true;
+        const requestId = ++adminReportRequestId;
         const status = document.getElementById('reportStatus');
         showMessage(status, 'Hesabat yüklənir...', false);
         try {
           const data = await requestJson('/.netlify/functions/admin-report', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ slug, accessCode: adminCode })
+            body: JSON.stringify({ slug, accessCode: adminCode, report_scope: document.getElementById('reportScopeSelect').value || 'all' })
           });
+          if (requestId !== adminReportRequestId) return;
           const money = value => `${Number(value || 0).toLocaleString('az-AZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AZN`;
           const renderTrend = days => {
             const svg = document.getElementById('reportTrendChart');
@@ -1784,16 +1876,17 @@
           document.getElementById('reportPeriodMonthStamps').textContent = String(data.monthly.stamps || 0);
           document.getElementById('reportPeriodMonthReturning').textContent = String(data.monthly.returning_customers || 0);
           renderTrend(data.daily_trend || []);
-          document.getElementById('reportGeneratedAt').textContent = `Yenilənib: ${new Date(data.generated_at).toLocaleString('az-AZ')}`;
+          const scopeName = data.report_scope === 'all' ? 'Bütün restoran və filiallar' : (data.report_scope_name || 'Seçilmiş filial');
+          document.getElementById('reportGeneratedAt').textContent = `${scopeName} · Yenilənib: ${new Date(data.generated_at).toLocaleString('az-AZ')}`;
           document.getElementById('reportContent').classList.remove('hidden');
           showMessage(status, '', false);
-          adminReportLoading = false;
         } catch (error) {
-          adminReportLoading = false;
+          if (requestId !== adminReportRequestId) return;
           showMessage(status, error.message || 'Hesabat yüklənmədi.', true);
         }
       }
       document.getElementById('refreshAdminReportBtn').addEventListener('click', loadAdminReport);
+      document.getElementById('reportScopeSelect').addEventListener('change', loadAdminReport);
       window.setInterval(() => {
         const reportsVisible = !document.getElementById('adminReportsSection').classList.contains('hidden');
         const adminVisible = !document.getElementById('adminContent').classList.contains('hidden');
@@ -2540,6 +2633,12 @@
             throw new Error(data?.error || 'Admin panelinə giriş alınmadı.');
           }
           restaurant = { ...restaurant, ...data.restaurant };
+          adminBranches = Array.isArray(data.branches) ? data.branches : [];
+          isBranchAdmin = Boolean(restaurant.parent_restaurant_id);
+          document.getElementById('adminBranchesTab').classList.toggle('hidden', adminBranches.length === 0);
+          renderAdminBranches();
+          populateReportScopes();
+          lockSharedBranchSettings(isBranchAdmin);
           fillSettings(restaurant);
           if (data.warning) showMessage(document.getElementById('settingsMsg'), data.warning, true);
           document.getElementById('adminLogin').classList.add('hidden');
@@ -2554,6 +2653,11 @@
 
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
         adminCode = '';
+        adminReportRequestId += 1;
+        adminBranches = [];
+        isBranchAdmin = false;
+        document.getElementById('adminBranchesTab').classList.add('hidden');
+        lockSharedBranchSettings(false);
         document.body.classList.remove('admin-mode');
         applyTheme(savedOperationsTheme());
         document.getElementById('adminCodeInput').value = '';

@@ -26,7 +26,7 @@ class CustomerAccountManageService {
   const currentCode = typeof body?.current_code === 'string' ? body.current_code : '';
   const action = body?.action;
   if (!isValidUuid(customerId) || !isValidAccessCode(currentCode) || !['change_code', 'delete_account'].includes(action)) return response(400, { error: 'Sorğu məlumatı yanlışdır.' });
-  if (action === 'change_code' && !isValidAccessCode(body?.new_code)) return response(400, { error: 'Yeni kod 4–32 simvol olmalıdır.' });
+  if (action === 'change_code' && !isValidAccessCode(body?.new_code)) return response(400, { error: 'Yeni kod 4–32 simvol olmalı və boşluq daşımamalıdır.' });
 
   try {
     const { url, key } = getSupabaseConfig();

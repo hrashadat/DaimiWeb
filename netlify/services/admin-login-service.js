@@ -106,13 +106,41 @@ class AdminLoginService {
       safeRestaurant.campaign_default_message = 'Sizə xüsusi fürsət!';
     }
     if (!stampThemeAvailable) safeRestaurant.stamp_card_theme = 'amber';
+    let branches = [];
+    try {
+      const relations = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(restaurant.id)}&select=parent_restaurant_id&limit=1`);
+      const parentId = relations?.[0]?.parent_restaurant_id || null;
+      safeRestaurant.parent_restaurant_id = parentId;
+      const ownerId = parentId || restaurant.id;
+      branches = await sbFetch(url, key, `restaurants?parent_restaurant_id=eq.${encodeURIComponent(ownerId)}&select=id,slug,name,is_active,parent_restaurant_id&order=name.asc`);
+      if (parentId) {
+        branches = (branches || []).filter(branch => branch.id === restaurant.id);
+        let owners;
+        try {
+          owners = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(parentId)}&select=id,name,stamp_goal,stamp_card_theme,reward_text,bonus_mode_text,bonus_description,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1`);
+        } catch (optionalSettingsError) {
+          if (!['42703', 'PGRST204'].includes(optionalSettingsError.code)) throw optionalSettingsError;
+          owners = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(parentId)}&select=id,name,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1`);
+        }
+        const owner = owners?.[0];
+        if (!owner) throw new Error('Əsas restoran tapılmadı.');
+        for (const field of ['stamp_goal', 'stamp_card_theme', 'reward_text', 'bonus_mode_text', 'bonus_description', 'bonus_mode', 'bonus_fixed_amount', 'bonus_percent']) {
+          if (owner[field] !== undefined) safeRestaurant[field] = owner[field];
+        }
+        safeRestaurant.parent_restaurant_name = owner.name;
+      }
+    } catch (branchError) {
+      if (!['42703', 'PGRST204'].includes(branchError.code)) throw branchError;
+      branches = [];
+      safeRestaurant.parent_restaurant_id = null;
+    }
     const warnings = [];
     if (!campaignDefaultsAvailable) warnings.push('Kampaniya standartları üçün 20261128200000_customer_phones_campaigns.sql migration-ını Supabase-də tətbiq edin.');
     if (!stampThemeAvailable) warnings.push('Kart dizaynı üçün 20261201110000_card_design_and_qr_color.sql migration-ını Supabase-də tətbiq edin.');
     return {
       statusCode: 200,
       headers: JSON_HEADERS,
-      body: JSON.stringify({ ok: true, restaurant: safeRestaurant, warning: warnings.join(' ') || null })
+      body: JSON.stringify({ ok: true, restaurant: safeRestaurant, branches: branches || [], warning: warnings.join(' ') || null })
     };
   } catch (err) {
     console.error('admin-login error:', err);

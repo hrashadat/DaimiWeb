@@ -39,7 +39,7 @@ class AdminCustomersService {
     const restaurants = await sbFetch(
       url,
       key,
-      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,admin_code,pin_code,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent`
+      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,parent_restaurant_id,admin_code,pin_code,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent`
     );
     const restaurant = restaurants?.[0];
     if (!restaurant) {
@@ -51,11 +51,27 @@ class AdminCustomersService {
     if (!constantTimeEqual(String(restaurant.admin_code || '').trim(), accessCode)) {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Admin giriş kodu yanlışdır.' }) };
     }
+    const accountRestaurantId = restaurant.parent_restaurant_id || restaurant.id;
+    let accountRestaurant = restaurant;
+    if (restaurant.parent_restaurant_id) {
+      const owners = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(accountRestaurantId)}&select=stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1`);
+      if (!owners?.[0]) return { statusCode: 503, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Filialın əsas restoran ayarları tapılmadı.' }) };
+      accountRestaurant = owners[0];
+    }
 
-    const [customers, cards] = await Promise.all([
-      loadAll(url, key, 'customers', `restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=id,account_name,first_name,last_name,phone,created_at&order=created_at.desc,id.desc`, 500, sbFetch),
-      loadAll(url, key, 'loyalty_cards', `restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=visitor_token,stamps_count,reward_unlocked,bonus_balance,bonus_carryover,total_spent,last_stamped_at&order=id.asc`, 500, sbFetch)
+    const [restaurantCustomers, cards] = await Promise.all([
+      loadAll(url, key, 'customers', `restaurant_id=eq.${encodeURIComponent(accountRestaurantId)}&select=id,account_name,first_name,last_name,phone,created_at&order=created_at.desc,id.desc`, 500, sbFetch),
+      loadAll(url, key, 'loyalty_cards', `restaurant_id=eq.${encodeURIComponent(accountRestaurantId)}&select=visitor_token,stamps_count,reward_unlocked,bonus_balance,bonus_carryover,total_spent,last_stamped_at&order=id.asc`, 500, sbFetch)
     ]);
+    const customersById = new Map((restaurantCustomers || []).map(customer => [customer.id, customer]));
+    const cardCustomerIds = [...new Set((cards || []).map(card => card.visitor_token).filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(id || ''))))];
+    for (let offset = 0; offset < cardCustomerIds.length; offset += 200) {
+      const batch = cardCustomerIds.slice(offset, offset + 200);
+      const linkedCustomers = await sbFetch(url, key,
+        `customers?id=in.(${batch.map(encodeURIComponent).join(',')})&select=id,account_name,first_name,last_name,phone,created_at&order=created_at.desc,id.desc&limit=200`);
+      for (const customer of linkedCustomers || []) customersById.set(customer.id, customer);
+    }
+    const customers = [...customersById.values()].sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0));
     const customerIds = (customers || []).map(customer => customer.id).filter(Boolean);
     let subscribedCustomerIds = new Set();
     if (customerIds.length) {
@@ -63,7 +79,7 @@ class AdminCustomersService {
         for (let offset = 0; offset < customerIds.length; offset += 200) {
           const batch = customerIds.slice(offset, offset + 200);
           const subscriptions = await sbFetch(url, key,
-            `push_subscriptions?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&customer_id=in.(${batch.join(',')})&select=customer_id&limit=5000`);
+            `push_subscriptions?restaurant_id=eq.${encodeURIComponent(accountRestaurantId)}&customer_id=in.(${batch.join(',')})&select=customer_id&limit=5000`);
           for (const subscription of subscriptions || []) if (subscription.customer_id) subscribedCustomerIds.add(subscription.customer_id);
         }
       } catch (pushStatusError) {
@@ -80,7 +96,7 @@ class AdminCustomersService {
           full_name: [customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name || '—',
           push_subscribed: subscribedCustomerIds.has(customer.id),
           card: normalizeCard(
-            restaurant,
+            accountRestaurant,
             cardsByCustomerId.get(customer.id) || {
               stamps_count: 0,
               reward_unlocked: false,

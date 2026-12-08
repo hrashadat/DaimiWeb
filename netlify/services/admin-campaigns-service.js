@@ -19,7 +19,7 @@ function firstValue(row, keys) {
   return null;
 }
 
-function groupCampaigns(rows) {
+function groupCampaigns(rows, restaurantNames = new Map()) {
   const groups = new Map();
   for (const row of rows) {
     const code = String(firstValue(row, ['offer_code', 'campaign_code']) || '').trim();
@@ -40,6 +40,8 @@ function groupCampaigns(rows) {
       const messageCode = message.match(/(?:kampaniya|campaign)\s+(?:kodu|code)\s*:\s*(\d{4})/i)?.[1];
       groups.set(key, {
         id: String(campaignId || row.id || key),
+        restaurant_id: row.restaurant_id || null,
+        restaurant_name: restaurantNames.get(String(row.restaurant_id || '')) || '',
         campaign_id: campaignId ? String(campaignId) : '',
         log_ids: [],
         code: code || messageCode || '',
@@ -91,18 +93,23 @@ class AdminCampaignsService {
       return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Restoran və admin kodu tələb olunur.' }) };
     }
     const { url, key } = getSupabaseConfig();
-    const restaurants = await sbFetch(url, key, `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,admin_code&limit=1`);
+    const restaurants = await sbFetch(url, key, `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,name,parent_restaurant_id,admin_code&limit=1`);
     const restaurant = restaurants?.[0];
     if (!restaurant || !constantTimeEqual(String(restaurant.admin_code || '').trim(), accessCode)) {
       return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Admin kodu yanlışdır.' }) };
     }
-    const rows = await loadAll(url, key, 'campaign_logs', `restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=*&order=created_at.desc`, 500, sbFetch);
-    const campaigns = groupCampaigns(rows);
+    const branches = restaurant.parent_restaurant_id
+      ? []
+      : await sbFetch(url, key, `restaurants?parent_restaurant_id=eq.${encodeURIComponent(restaurant.id)}&select=id,name`);
+    const allowedRestaurants = restaurant.parent_restaurant_id ? [restaurant] : [restaurant, ...(branches || [])];
+    const allowedRestaurantIds = allowedRestaurants.map(item => item.id);
+    const rows = await loadAll(url, key, 'campaign_logs', `restaurant_id=in.(${allowedRestaurantIds.map(encodeURIComponent).join(',')})&select=*&order=created_at.desc`, 500, sbFetch);
+    const campaigns = groupCampaigns(rows, new Map(allowedRestaurants.map(item => [String(item.id), item.name || 'Restoran'])));
     if (body.action === 'delete') {
       const requestedId = typeof body.campaignId === 'string' ? body.campaignId.trim() : '';
       const campaign = campaigns.find(item => item.id === requestedId || item.campaign_id === requestedId);
       if (!campaign) return { statusCode: 404, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Kampaniya tapılmadı.' }) };
-      await deleteCampaign(url, key, restaurant.id, campaign, sbFetch);
+      await deleteCampaign(url, key, campaign.restaurant_id || restaurant.id, campaign, sbFetch);
       return { statusCode: 200, headers: JSON_HEADERS, body: JSON.stringify({ deleted: true }) };
     }
     if (body.action && body.action !== 'list') return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Əməliyyat tanınmadı.' }) };
@@ -111,7 +118,7 @@ class AdminCampaignsService {
       const expiry = Date.parse(campaign.expires_at || '');
       return Number.isFinite(expiry) && expiry <= now;
     });
-    for (const campaign of expired) await deleteCampaign(url, key, restaurant.id, campaign, sbFetch);
+    for (const campaign of expired) await deleteCampaign(url, key, campaign.restaurant_id || restaurant.id, campaign, sbFetch);
     return { statusCode: 200, headers: JSON_HEADERS, body: JSON.stringify({ campaigns: campaigns.filter(campaign => !expired.includes(campaign)) }) };
   } catch (error) {
     console.error('admin-campaigns error:', { code: error.code || null, message: error.message || null });

@@ -179,12 +179,13 @@ class CreateCampaignService {
     if (!offerName || offerName.length > 120) return jsonResponse(400, { error: 'Təklif növünü seçin və özəl təklifə 120 simvoldan qısa ad yazın.' });
 
     const { url, key } = getSupabaseConfig();
-    const restaurants = await sbFetch(url, key, `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,admin_code`);
+    const restaurants = await sbFetch(url, key, `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,parent_restaurant_id,admin_code`);
     const restaurant = restaurants?.[0];
     if (!restaurant || !constantTimeEqual(String(restaurant.admin_code || '').trim(), code)) return jsonResponse(401, { error: 'Admin kodu yanlışdır.' });
 
-    const ownedCustomers = await sbFetch(url, key, `customers?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&id=in.(${customerIds.join(',')})&select=id`);
-    const ownedIds = new Set((ownedCustomers || []).map(customer => customer.id));
+    const accountRestaurantId = restaurant.parent_restaurant_id || restaurant.id;
+    const ownedCards = await sbFetch(url, key, `loyalty_cards?restaurant_id=eq.${encodeURIComponent(accountRestaurantId)}&visitor_token=in.(${customerIds.join(',')})&select=visitor_token`);
+    const ownedIds = new Set((ownedCards || []).map(card => card.visitor_token));
     const validIds = customerIds.filter(id => ownedIds.has(id));
     if (!validIds.length) return jsonResponse(400, { error: 'Seçilmiş müştərilər tapılmadı.' });
 

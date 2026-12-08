@@ -129,11 +129,21 @@ class UpdateRestaurantService {
     }
 
     const { url, key } = getSupabaseConfig();
-    const rows = await sbFetch(
-      url,
-      key,
-      `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,admin_code,pin_code,bonus_fixed_amount,bonus_percent`
-    );
+    let rows;
+    try {
+      rows = await sbFetch(
+        url,
+        key,
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,parent_restaurant_id,admin_code,pin_code,bonus_fixed_amount,bonus_percent`
+      );
+    } catch (schemaError) {
+      if (!['42703', 'PGRST204'].includes(schemaError.code)) throw schemaError;
+      rows = await sbFetch(
+        url,
+        key,
+        `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,slug,admin_code,pin_code,bonus_fixed_amount,bonus_percent`
+      );
+    }
 
     const existing = rows?.[0];
     if (!existing) {
@@ -162,6 +172,11 @@ class UpdateRestaurantService {
       campaign_default_message: campaignMessage,
       stamp_card_theme: stampCardTheme
     };
+    if (existing.parent_restaurant_id) {
+      for (const field of ['stamp_goal', 'bonus_mode', 'bonus_mode_text', 'reward_text', 'bonus_description', 'stamp_card_theme', 'bonus_fixed_amount', 'bonus_percent']) {
+        delete patchPayload[field];
+      }
+    }
     if (body.menu_json !== undefined) patchPayload.menu_json = body.menu_json;
     if (cashierPin) patchPayload.pin_code = cashierPin;
 
