@@ -314,6 +314,9 @@
     .manual-customer-lookup-row .field { min-width:0; margin:0; }
     .manual-customer-lookup-row .btn { min-height:44px; }
     .manual-customer-lookup-help { margin:0; color:var(--muted); font-size:12px; line-height:1.45; }
+    .manual-customer-search-results { display:grid; gap:8px; margin:-8px 0 16px; }
+    .manual-customer-search-result { display:grid; gap:3px; width:100%; padding:11px 13px; text-align:left; }
+    .manual-customer-search-result small { color:var(--muted); font-size:12px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
     th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -695,8 +698,8 @@
     }
     #reader video { width: 100%; max-height: 52vh; object-fit: cover; border-radius: 16px; }
     #reader button { border-radius: 12px; }
-    html, body { width:100%; max-width:100%; }
-    body:not(.daimi-customer) { overflow-x:clip; }
+    html, body { width:100%; max-width:100%; overflow-x:hidden; }
+    body:not(.daimi-customer) { overflow-x:hidden; }
     body:not(.daimi-customer) .app,
     body:not(.daimi-customer) .topbar,
     body:not(.daimi-customer) .card,
@@ -704,11 +707,13 @@
     body:not(.daimi-customer) #adminPanel,
     body:not(.daimi-customer) #reader { min-width:0; max-width:100%; }
     #reader video { object-fit:contain; background:#090b0e; }
-    body.cashier-mode .app { width:min(100%,520px); max-width:520px; }
-    body.cashier-mode #cashierPanel { width:100%; min-width:0; overflow:hidden; }
-    body.cashier-mode #reader { display:grid; min-height:0; aspect-ratio:1 / 1; place-items:center; padding:clamp(8px,2.5vw,14px); }
-    body.cashier-mode #reader__scan_region { display:grid; width:100%; height:100%; min-width:0; min-height:0; place-items:center; overflow:hidden; }
-    body.cashier-mode #reader__scan_region video { display:block; width:100% !important; height:100% !important; max-width:100%; max-height:min(70svh,520px); object-fit:contain; }
+    body.cashier-mode { width:100%; max-width:100%; overflow-x:hidden; }
+    body.cashier-mode .app { box-sizing:border-box; width:100%; max-width:520px; min-width:0; margin-left:auto; margin-right:auto; }
+    body.cashier-mode #cashierPanel { box-sizing:border-box; width:100%; min-width:0; overflow:hidden; }
+    body.cashier-mode #reader { box-sizing:border-box; display:grid; width:100%; min-width:0; min-height:0; aspect-ratio:1 / 1; place-items:center; padding:clamp(8px,2.5vw,14px); overflow:hidden; }
+    body.cashier-mode #reader * { box-sizing:border-box; max-width:100% !important; }
+    body.cashier-mode #reader__scan_region { display:grid; width:100% !important; height:100%; min-width:0; min-height:0; place-items:center; overflow:hidden; }
+    body.cashier-mode #reader__scan_region video { display:block; width:100% !important; height:auto !important; max-width:100% !important; max-height:min(70svh,520px); object-fit:contain; }
     #adminCustomersSection > .customer-list-section { order:10; margin-top:30px; padding-top:24px; border-top:1px solid var(--border); }
     .customer-list-section > .title { margin:0 0 14px; font-size:20px; }
 
@@ -870,11 +875,12 @@
         <div id="reader" class="hidden"></div>
         <form id="manualCustomerLookupForm" class="manual-customer-lookup">
           <div class="manual-customer-lookup-row">
-            <div class="field"><label for="manualCustomerCode">Müştəri QR kodu və ya ID-si</label><input id="manualCustomerCode" class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Müştəri ID-sini və ya QR mətnini daxil edin" /></div>
+            <div class="field"><label for="manualCustomerCode">QR kod, qısa ID və ya ad / soyad</label><input id="manualCustomerCode" class="input" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ID-nin əvvəlini və ya ad, soyadı yazın" /></div>
             <button id="manualCustomerLookupBtn" class="btn" type="submit">Müştərini tap</button>
           </div>
-          <p class="manual-customer-lookup-help">Kamera işləmirsə, QR kodunun mətnini və ya müştəri ID-sini daxil edin.</p>
+          <p class="manual-customer-lookup-help">Kamera işləmirsə, QR kodunu, ID-nin ilk rəqəmlərini və ya müştərinin adını yazın.</p>
         </form>
+        <div id="manualCustomerSearchResults" class="manual-customer-search-results hidden" role="listbox" aria-label="Müştəri axtarış nəticələri"></div>
         <div id="scannedCustomer" class="customer hidden">
           <h3 id="customerName"></h3>
           <p id="customerPhone"></p>
@@ -1217,13 +1223,13 @@
       function getCameraErrorMessage(error) {
         const name = String(error?.name || '');
         const detail = String(error?.message || '').toLowerCase();
-        if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || /permission denied|permission dismissed/.test(detail)) return t('Kamera icazəsi verilmədi. Brauzerin ünvan sətrindəki kamera icazəsini aktiv edin və ya müştəri ID-sini daxil edin.');
-        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return t('Bu cihazda kamera tapılmadı. Müştəri ID-sini daxil edərək davam edin.');
-        if (name === 'NotReadableError' || name === 'TrackStartError') return t('Kamera başqa tətbiqdə istifadə olunur və ya açıla bilmir. Digər tətbiqi bağlayın və ya müştəri ID-sini daxil edin.');
-        if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') return t('Uyğun kamera tapılmadı. Kameranı yoxlayın və ya müştəri ID-sini daxil edin.');
-        if (name === 'AbortError') return t('Kamera başladılmadı. Yenidən cəhd edin və ya müştəri ID-sini daxil edin.');
-        if (name === 'SecurityError' || name === 'TypeError' || !isSecureCameraContext()) return t('Kamera üçün səhifəni HTTPS və ya localhost ünvanında açın; alternativ olaraq müştəri ID-sini daxil edin.');
-        return t('Kamera açıla bilmədi. Səhifəni yeniləyib yenidən cəhd edin və ya müştəri ID-sini daxil edin.');
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || /permission denied|permission dismissed/.test(detail)) return t('Kamera icazəsi verilmədi. Brauzerin kamera icazəsini aktiv edin və ya qısa ID/adla müştərini axtarın.');
+        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return t('Bu cihazda kamera tapılmadı. Qısa ID və ya adla müştərini axtarın.');
+        if (name === 'NotReadableError' || name === 'TrackStartError') return t('Kamera başqa tətbiqdə istifadə olunur və ya açıla bilmir. Digər tətbiqi bağlayın, yaxud qısa ID/adla axtarın.');
+        if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') return t('Uyğun kamera tapılmadı. Kameranı yoxlayın və ya qısa ID/adla axtarın.');
+        if (name === 'AbortError') return t('Kamera başladılmadı. Yenidən cəhd edin və ya qısa ID/adla axtarın.');
+        if (name === 'SecurityError' || name === 'TypeError' || !isSecureCameraContext()) return t('Kamera üçün səhifəni HTTPS və ya localhost ünvanında açın; alternativ olaraq qısa ID/adla axtarın.');
+        return t('Kamera açıla bilmədi. Səhifəni yeniləyin və ya qısa ID/adla axtarın.');
       }
       function showWrongRestaurantWarning(message, scannedSlug = '') {
         const customerPage = new URL('index.html', window.location.href);
@@ -2005,14 +2011,57 @@
         showMessage(document.getElementById('scannerMsg'), '', false);
       }
 
+      async function searchCashierCustomers(query) {
+        const results = document.getElementById('manualCustomerSearchResults');
+        results.replaceChildren();
+        showMessage(document.getElementById('scannerMsg'), 'Müştəri axtarılır...', false);
+        const data = await requestJson('/.netlify/functions/cashier-customer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, pin: cashierPin, customer_query: query })
+        });
+        const matches = Array.isArray(data.matches) ? data.matches : [];
+        if (!matches.length) throw new Error('Bu ID və ya adla müştəri tapılmadı.');
+        if (matches.length === 1) {
+          selectCashierSearchMatch(matches[0]);
+          return;
+        }
+        for (const match of matches) {
+          const customer = match.customer || {};
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'btn manual-customer-search-result';
+          button.setAttribute('role', 'option');
+          const name = document.createElement('strong');
+          name.textContent = formatDisplayName([customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name) || 'Müştəri';
+          const details = document.createElement('small');
+          details.textContent = [customer.phone, `ID: ${String(customer.id || '').slice(0, 8).toUpperCase()}`].filter(Boolean).join(' · ');
+          button.append(name, details);
+          button.addEventListener('click', () => selectCashierSearchMatch(match));
+          results.append(button);
+        }
+        results.classList.remove('hidden');
+        showMessage(document.getElementById('scannerMsg'), 'Bir neçə uyğun müştəri tapıldı. Siyahıdan düzgün müştərini seçin.', false);
+      }
+
+      function selectCashierSearchMatch(match) {
+        selectedCustomer = match.customer;
+        document.getElementById('campaignCodeInput').value = '';
+        document.getElementById('campaignCodeStatus').textContent = '';
+        document.getElementById('manualCustomerSearchResults').classList.add('hidden');
+        renderScannedCustomer(match.card);
+        showMessage(document.getElementById('scannerMsg'), '', false);
+      }
+
       document.getElementById('manualCustomerLookupForm').addEventListener('submit', async event => {
         event.preventDefault();
         const input = document.getElementById('manualCustomerCode');
         const button = document.getElementById('manualCustomerLookupBtn');
         const message = document.getElementById('scannerMsg');
-        const parsed = parseCustomerQr(input.value);
-        if (!parsed) {
-          showMessage(message, t('Daxil edilən kod düzgün deyil. Müştəri ID-sini və ya QR kodunun tam mətnini daxil edin.'), true);
+        const query = input.value.trim();
+        const parsed = parseCustomerQr(query);
+        if (!query) {
+          showMessage(message, 'QR kodunu, qısa ID-ni və ya müştərinin adını daxil edin.', true);
           input.focus();
           return;
         }
@@ -2025,14 +2074,19 @@
         button.disabled = true;
         try {
           await stopScanner();
-          await lookupCustomer(parsed.id);
-          input.value = '';
+          if (parsed) await lookupCustomer(parsed.id);
+          else await searchCashierCustomers(query);
+          if (selectedCustomer) input.value = '';
         } catch (error) {
           if (error?.code === 'WRONG_RESTAURANT_QR') showWrongRestaurantWarning(message);
           else showMessage(message, error?.message || t('Müştəri kartı tapılmadı.'), true);
         } finally {
           scanLookupInProgress = false;
           button.disabled = false;
+          const results = document.getElementById('manualCustomerSearchResults');
+          if (!selectedCustomer && results.classList.contains('hidden')) {
+            try { await startScanner(); } catch {}
+          }
         }
       });
 
@@ -2069,12 +2123,13 @@
         lastScannedCard = card;
         document.getElementById('scannedCustomer').dataset.customerId = selectedCustomer.id;
         document.getElementById('manualCustomerLookupForm').classList.add('hidden');
+        document.getElementById('manualCustomerSearchResults').classList.add('hidden');
         document.getElementById('customerName').textContent =
           formatDisplayName([selectedCustomer.first_name, selectedCustomer.last_name].filter(Boolean).join(' ') || selectedCustomer.account_name) || 'Müştəri';
         const phoneElement = document.getElementById('customerPhone');
         phoneElement.textContent = selectedCustomer.phone ? t('Telefon: {{phone}}', { phone: formatPhone(selectedCustomer.phone) }) : '';
         phoneElement.classList.toggle('hidden', !selectedCustomer.phone);
-        document.getElementById('customerId').textContent = t('ID: {{id}}', { id: selectedCustomer.id });
+        document.getElementById('customerId').textContent = t('ID: {{id}}', { id: selectedCustomer.id.slice(0, 8).toUpperCase() });
         const stamps = Number(card.stamps_count || 0);
         const goal = Number(restaurant.stamp_goal || 5);
         document.getElementById('stampCount').textContent = t('{{current}} / {{goal}} möhür', {
@@ -2132,11 +2187,11 @@
           message.classList.remove('wrong-restaurant-qr', 'scanner-warning-card');
           message.setAttribute('role', 'status');
           if (!isSecureCameraContext()) {
-            showMessage(message, t('Kamera üçün səhifəni HTTPS və ya localhost ünvanında açın; alternativ olaraq müştəri ID-sini daxil edin.'), true);
+            showMessage(message, t('Kamera üçün səhifəni HTTPS və ya localhost ünvanında açın; alternativ olaraq qısa ID və ya adla müştərini axtarın.'), true);
             return;
           }
           if (typeof navigator.mediaDevices?.getUserMedia !== 'function') {
-            showMessage(message, t('Bu brauzerdə kamera əlçatan deyil. Müştəri ID-sini daxil edərək davam edin.'), true);
+            showMessage(message, t('Bu brauzerdə kamera əlçatan deyil. Qısa ID və ya adla müştərini axtarın.'), true);
             return;
           }
           if (typeof Html5Qrcode !== 'function') {
@@ -2576,7 +2631,7 @@
         try {
           const result = await requestJson('/.netlify/functions/verify-campaign-code', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ slug, accessCode: adminCode, customer_id: customerId, offer_code: offerCode })
+            body: JSON.stringify({ slug, pin: cashierPin, customer_id: customerId, offer_code: offerCode })
           });
           const offerDetails = String(result.message || '')
             .replace(/\s*Kampaniya kodu:\s*\d{4}/i, '')

@@ -1,5 +1,5 @@
 const { SupabaseRepository } = require('../repositories/supabase-repository');
-const { constantTimeEqual, isBoundedString, isValidRestaurantSlug, isValidUuid, parseJsonObject } = require('../lib/request');
+const { constantTimeEqual, isWeakPin, isValidRestaurantSlug, isValidUuid, parseJsonObject } = require('../lib/request');
 const { getSupabaseConfig, getSupabaseErrorMessage, sbFetch } = require('../lib/supabase');
 const { secureHandler } = require('../lib/security');
 
@@ -13,17 +13,17 @@ class VerifyCampaignCodeService {
   try {
     const body = parseJsonObject(event.body);
     const slug = typeof body?.slug === 'string' ? body.slug.trim().toLowerCase() : '';
-    const accessCode = typeof body?.accessCode === 'string' ? body.accessCode.trim() : '';
+    const pin = typeof body?.pin === 'string' ? body.pin.trim() : '';
     const offerCode = typeof body?.offer_code === 'string' ? body.offer_code.trim() : '';
     const customerId = typeof body?.customer_id === 'string' ? body.customer_id.trim() : '';
-    if (!isValidRestaurantSlug(slug) || !accessCode || !isBoundedString(accessCode, 256) || !/^\d{4}$/.test(offerCode) || !isValidUuid(customerId)) {
+    if (!isValidRestaurantSlug(slug) || !/^\d{4}$/.test(pin) || !/^\d{4}$/.test(offerCode) || !isValidUuid(customerId)) {
       return { statusCode: 400, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: '4 rəqəmli kampaniya kodu və müştəri tələb olunur.' }) };
     }
     const { url, key } = getSupabaseConfig();
-    const restaurants = await sbFetch(url, key, `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,admin_code&limit=1`);
+    const restaurants = await sbFetch(url, key, `restaurants?slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&select=id,pin_code&limit=1`);
     const restaurant = restaurants?.[0];
-    if (!restaurant || !constantTimeEqual(String(restaurant.admin_code || '').trim(), accessCode)) {
-      return { statusCode: 401, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Admin kodu yanlışdır.' }) };
+    if (!restaurant || isWeakPin(String(restaurant.pin_code || '').trim()) || !constantTimeEqual(String(restaurant.pin_code || '').trim(), pin)) {
+      return { statusCode: 401, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'PİN kod yanlışdır.' }) };
     }
     const matches = await sbFetch(url, key,
       `campaign_logs?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&customer_id=eq.${encodeURIComponent(customerId)}&offer_code=eq.${encodeURIComponent(offerCode)}&select=offer_name,offer_type,message,created_at,expires_at,status&order=expires_at.desc&limit=10`);

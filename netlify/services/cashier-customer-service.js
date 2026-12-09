@@ -5,6 +5,44 @@ const { constantTimeEqual, isValidRestaurantSlug, isValidUuid, isWeakPin, parseJ
 const { getSupabaseConfig, sbFetch } = require('../lib/supabase');
 const { secureHandler } = require('../lib/security');
 
+async function findCustomersForCashier(url, key, restaurant, query, fetcher) {
+  const restaurantId = restaurant.id;
+  const term = String(query || '').trim().replace(/[(),*]/g, ' ').replace(/\s+/g, ' ').slice(0, 80);
+  const tokens = term.split(' ').filter(Boolean);
+  if (term.length < 3 || !tokens.length) return [];
+
+  const candidateIds = new Set();
+  if (/^[0-9a-f-]{3,36}$/i.test(term)) {
+    const idCards = await fetcher(url, key,
+      `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurantId)}&visitor_token=ilike.${encodeURIComponent(`${term}%`)}&select=visitor_token&limit=50`);
+    for (const card of idCards || []) if (isValidUuid(card.visitor_token)) candidateIds.add(card.visitor_token);
+  }
+
+  let nameMatches = null;
+  for (const token of tokens) {
+    const filter = encodeURIComponent(`(first_name.ilike.*${token}*,last_name.ilike.*${token}*,account_name.ilike.*${token}*)`);
+    const customers = await fetcher(url, key,
+      `customers?or=${filter}&select=id&limit=100`);
+    const ids = new Set((customers || []).map(customer => customer.id).filter(isValidUuid));
+    nameMatches = nameMatches === null ? ids : new Set([...nameMatches].filter(id => ids.has(id)));
+  }
+  for (const id of nameMatches || []) candidateIds.add(id);
+  if (!candidateIds.size) return [];
+
+  const ids = [...candidateIds].slice(0, 50);
+  const [customers, cards] = await Promise.all([
+    fetcher(url, key, `customers?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,account_name,first_name,last_name,phone`),
+    fetcher(url, key, `loyalty_cards?restaurant_id=eq.${encodeURIComponent(restaurantId)}&visitor_token=in.(${ids.map(encodeURIComponent).join(',')})&select=id,stamps_count,reward_unlocked,total_spent,bonus_balance,bonus_carryover,visitor_token`)
+  ]);
+  const customerById = new Map((customers || []).map(customer => [customer.id, customer]));
+  return (cards || []).flatMap(card => {
+    const customer = customerById.get(card.visitor_token);
+    if (!customer) return [];
+    const { visitor_token: _visitorToken, ...publicCard } = card;
+    return [{ customer, card: normalizeCard(restaurant, publicCard) }];
+  });
+}
+
 class CashierCustomerService {
   constructor({ repository = new SupabaseRepository() } = {}) { this.repository = repository; }
 
@@ -22,8 +60,9 @@ class CashierCustomerService {
     const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
     const pin = typeof body.pin === 'string' ? body.pin.trim() : '';
     const customerId = typeof body.customer_id === 'string' ? body.customer_id.trim() : '';
+    const customerQuery = typeof body.customer_query === 'string' ? body.customer_query.trim() : '';
     const cardId = typeof body.card_id === 'string' ? body.card_id.trim() : '';
-    if (!isValidRestaurantSlug(slug) || !isValidUuid(customerId)) {
+    if (!isValidRestaurantSlug(slug) || (!customerQuery && !isValidUuid(customerId))) {
       return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: 'QR kod etibarsızdır.' }) };
     }
     if (body.card_id !== undefined && !isValidUuid(cardId)) {
@@ -32,7 +71,7 @@ class CashierCustomerService {
     if (!/^\d{4}$/.test(pin)) {
       return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: 'PİN kod 4 rəqəm olmalıdır.' }) };
     }
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(customerId)) {
+    if (!customerQuery && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(customerId)) {
       return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: 'QR kod etibarsızdır.' }) };
     }
     const { url, key } = getSupabaseConfig();
@@ -52,9 +91,17 @@ class CashierCustomerService {
     let cardRestaurant = restaurant;
     if (restaurant.parent_restaurant_id) {
       const owners = await sbFetch(url, key,
-        `restaurants?id=eq.${encodeURIComponent(cardRestaurantId)}&select=stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1`);
+        `restaurants?id=eq.${encodeURIComponent(cardRestaurantId)}&select=id,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1`);
       if (!owners?.[0]) return { statusCode: 503, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Filialın əsas restoran ayarları tapılmadı.' }) };
       cardRestaurant = owners[0];
+    }
+    if (customerQuery) {
+      const matches = await findCustomersForCashier(url, key, cardRestaurant, customerQuery, sbFetch);
+      return {
+        statusCode: 200,
+        headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store' },
+        body: JSON.stringify({ matches })
+      };
     }
     const customers = await sbFetch(
       url,
@@ -99,3 +146,4 @@ exports.handler = event => service.execute(event);
 exports.handler = secureHandler('cashier-customer', { limit: 60 }, exports.handler);
 
 exports.Service = CashierCustomerService;
+exports.findCustomersForCashier = findCustomersForCashier;
