@@ -426,6 +426,9 @@ body.daimi-customer #pushOptInBtn:hover:not(:disabled) { border-color: var(--tex
 .account-offers-heading .directory-kicker { font-size: 10px; }
 .account-offers-heading h1 { margin: 0; color: var(--accent); font-size: clamp(19px, 4vw, 23px); letter-spacing: -.035em; }
 .account-offers-list { display: grid; gap: 11px; }
+.account-offers-loading { display:flex; align-items:center; gap:11px; min-height:70px; padding:15px 16px; border:1px solid var(--daimi-line); border-radius:14px; background:var(--daimi-surface-2); color:var(--daimi-muted); font-size:13px; font-weight:700; }
+.account-offers-spinner { display:block; flex:0 0 20px; width:20px; height:20px; border:2px solid color-mix(in srgb,var(--daimi-accent) 24%,var(--daimi-line)); border-top-color:var(--daimi-accent); border-radius:50%; animation:account-offers-spin .72s linear infinite; }
+@keyframes account-offers-spin { to { transform:rotate(360deg); } }
 .account-offer-card { min-width: 0; padding: 15px 16px; border: 1px solid var(--daimi-line); border-inline-start: 3px solid var(--daimi-accent); border-radius: 15px; background: color-mix(in srgb, var(--daimi-surface-2) 66%, var(--daimi-surface)); }
 .account-offer-card h3 { margin: 0; color: var(--daimi-ink); font-size: 15px; font-weight: 850; line-height: 1.4; overflow-wrap: anywhere; }
 .account-offer-name { margin-top: 4px; color: var(--daimi-accent-strong); font-size: 12px; font-weight: 800; }

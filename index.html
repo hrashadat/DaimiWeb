@@ -2071,12 +2071,25 @@
         });
       }
       let accountOfferItems = [];
+      let accountOffersLoading = false;
+      let accountOffersLoadError = '';
       function renderAccountOffers(offers = accountOfferItems) {
         accountOfferItems = Array.isArray(offers) ? offers : [];
         const list = document.getElementById('accountOffersList');
         const empty = document.getElementById('accountOffersEmpty');
         if (!list || !empty) return;
         list.replaceChildren();
+        if (accountOffersLoading) {
+          empty.classList.add('hidden');
+          const loading = document.createElement('div'); loading.className = 'account-offers-loading'; loading.setAttribute('role', 'status'); loading.setAttribute('aria-live', 'polite');
+          const spinner = document.createElement('span'); spinner.className = 'account-offers-spinner'; spinner.setAttribute('aria-hidden', 'true');
+          const text = document.createElement('span'); text.textContent = window.DaimiI18n?.t('Mesajlar yüklənir…') || 'Mesajlar yüklənir…';
+          loading.append(spinner, text); list.append(loading); return;
+        }
+        if (accountOffersLoadError) {
+          empty.classList.add('hidden');
+          const error = document.createElement('p'); error.className = 'account-offers-empty'; error.setAttribute('role', 'alert'); error.textContent = accountOffersLoadError; list.append(error); return;
+        }
         const items = accountOfferItems.filter(offer => offer && typeof offer.message === 'string' && offer.message.trim());
         empty.classList.toggle('hidden', items.length > 0);
         const language = window.DaimiI18n?.getLanguage?.() || 'az';
@@ -2225,11 +2238,11 @@
         };
         document.getElementById('discoverPlacesBtn').onclick = () => showAccountPage('discover');
         const showAccount = async profile => {
-          setSettingsAccountAvailable(true); localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren(); const initialLoading = document.createElement('p'); initialLoading.className = 'account-list-loading'; initialLoading.setAttribute('role', 'status'); initialLoading.textContent = 'Obyektlər yüklənir…'; accountList.append(initialLoading); accountOffers = []; renderAccountOffers(accountOffers); renderAccountProfileInfo(profile); updatePushOptInLabel();
+          setSettingsAccountAvailable(true); localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren(); const initialLoading = document.createElement('p'); initialLoading.className = 'account-list-loading'; initialLoading.setAttribute('role', 'status'); initialLoading.textContent = 'Obyektlər yüklənir…'; accountList.append(initialLoading); accountOffers = []; accountOffersLoading = true; accountOffersLoadError = ''; renderAccountOffers(accountOffers); renderAccountProfileInfo(profile); updatePushOptInLabel();
           try {
             const response = await fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1`, { cache: 'no-store' });
             const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Restoranlar yüklənmədi.');
-            accountOffers = data.offers || []; renderAccountOffers(accountOffers);
+            accountOffers = data.offers || []; accountOffersLoading = false; accountOffersLoadError = ''; renderAccountOffers(accountOffers);
             const accountPlaces = data.restaurant_refs || [];
             accountRestaurantSlugs = accountPlaces.map(item => item.slug).filter(Boolean);
             accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])];
@@ -2274,7 +2287,7 @@
               if (index < accountPlaces.length - 1) { loadingMore.textContent = `Yüklənib ${index + 1}/${accountPlaces.length} · növbəti obyekt yüklənir…`; accountList.append(loadingMore); await new Promise(resolve => requestAnimationFrame(resolve)); }
             }
             loadingMore.remove();
-          } catch (error) { initialLoading.remove(); const message = document.createElement('p'); message.textContent = error.message; accountList.append(message); }
+          } catch (error) { accountOffersLoading = false; accountOffersLoadError = 'Mesajlar yüklənmədi. Bir az sonra yenidən yoxlayın.'; renderAccountOffers([]); initialLoading.remove(); const message = document.createElement('p'); message.textContent = error.message; accountList.append(message); }
         };
         fetch('/.netlify/functions/public-restaurants').then(response => response.json()).then(async data => {
           restaurants = data.restaurants || [];
@@ -2374,11 +2387,13 @@
         document.getElementById('customerAccountTab').toggleAttribute('aria-current', showAccount);
         if (showAccount) {
           renderAccountProfileInfo(customer);
+          accountOffersLoading = true;
+          accountOffersLoadError = '';
           renderAccountOffers([]);
           updatePushOptInLabel();
           fetch(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(customer?.id || '')}&summary=1&offersOnly=1`, { cache:'no-store' })
-            .then(response => response.json()).then(data => { accountRestaurantSlugs = data.restaurant_refs?.map(item => item.slug).filter(Boolean) || [slug]; accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])]; renderAccountOffers(data.offers || []); })
-            .catch(() => {});
+            .then(response => response.json().then(data => ({ response, data }))).then(({ response, data }) => { if (!response.ok) throw new Error(data.error || 'Mesajlar yüklənmədi.'); accountRestaurantSlugs = data.restaurant_refs?.map(item => item.slug).filter(Boolean) || [slug]; accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])]; accountOffersLoading = false; accountOffersLoadError = ''; renderAccountOffers(data.offers || []); })
+            .catch(() => { accountOffersLoading = false; accountOffersLoadError = 'Mesajlar yüklənmədi. Bir az sonra yenidən yoxlayın.'; renderAccountOffers([]); });
         }
       };
       document.getElementById('customerCardTab').addEventListener('click', () => setCustomerPage(false));

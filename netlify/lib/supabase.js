@@ -55,8 +55,15 @@ class SupabaseHttpClient {
 
 class SupabaseErrorMapper {
   static message(error) {
-    if (['42703', 'PGRST204'].includes(error?.code)) return 'Supabase sxemində tələb olunan sütun yoxdur. 20261128200000_customer_phones_campaigns.sql migration-ını tətbiq edin.';
-    if (error?.code === '42P01') return 'Supabase-də tələb olunan kampaniya cədvəli yoxdur. 20261128200000_customer_phones_campaigns.sql migration-ını tətbiq edin.';
+    if (['42703', 'PGRST204'].includes(error?.code)) {
+      const detail = `${error.message || ''} ${error.details || ''} ${error.hint || ''}`.toLowerCase();
+      if (detail.includes('offer_code')) return 'Kampaniya kodu sütunu Supabase sxemində yoxdur. 20261203120000_campaign_offer_code.sql migration-ını tətbiq edin.';
+      if (detail.includes('offer_name') || detail.includes('offer_type')) return 'Kampaniya təklif sahələri Supabase sxemində yoxdur. 20261128220000_campaign_offer_details.sql migration-ını tətbiq edin.';
+      if (detail.includes('campaign_logs') || detail.includes('bonus_boosts') || detail.includes('campaign_default_hours')) return 'Kampaniya cədvəlləri Supabase sxemində yoxdur. 20261128200000_customer_phones_campaigns.sql və sonrakı kampaniya migration-larını tətbiq edin.';
+      if (detail.includes('phone')) return 'Müştəri telefon sahələrinin migration-ı Supabase-də tətbiq olunmayıb. 20261128200000_customer_phones_campaigns.sql migration-ını tətbiq edin.';
+      return 'Supabase sxemində tələb olunan kampaniya sütunu yoxdur. Müvafiq campaign migration-ını tətbiq edib sxem keşini yeniləyin.';
+    }
+    if (['42P01', 'PGRST205'].includes(error?.code)) return 'Supabase-də kampaniya cədvəli yoxdur. 20261128200000_customer_phones_campaigns.sql və sonrakı kampaniya migration-larını tətbiq edin.';
     if (error?.code === '42501') return 'Supabase cədvəl icazəsi yoxdur. service_role GRANT migration-ını Supabase SQL Editor-də tətbiq edin.';
     return `Server xətası: ${error?.message || 'Naməlum xəta.'}`;
   }

@@ -712,7 +712,8 @@
     body.cashier-mode #cashierPanel { box-sizing:border-box; width:100%; min-width:0; overflow:hidden; }
     body.cashier-mode #reader { box-sizing:border-box; display:grid; width:100%; min-width:0; min-height:0; aspect-ratio:1 / 1; place-items:center; padding:clamp(8px,2.5vw,14px); overflow:hidden; }
     body.cashier-mode #reader * { box-sizing:border-box; max-width:100% !important; }
-    body.cashier-mode #reader__scan_region { display:grid; width:100% !important; height:100%; min-width:0; min-height:0; place-items:center; overflow:hidden; }
+    body.cashier-mode #reader__scan_region { position:relative; display:grid; width:100% !important; height:100%; min-width:0; min-height:0; aspect-ratio:1 / 1; place-items:center; overflow:hidden; }
+    body.cashier-mode #reader__scan_region::after { content:""; position:absolute; z-index:10; top:50%; left:50%; width:72%; aspect-ratio:1 / 1; transform:translate(-50%,-50%); border:2px solid rgba(255,255,255,.92); border-radius:18px; box-shadow:0 0 0 1px rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.24); pointer-events:none; }
     body.cashier-mode #reader__scan_region video { display:block; width:100% !important; height:auto !important; max-width:100% !important; max-height:min(70svh,520px); object-fit:contain; }
     #adminCustomersSection > .customer-list-section { order:10; margin-top:30px; padding-top:24px; border-top:1px solid var(--border); }
     .customer-list-section > .title { margin:0 0 14px; font-size:20px; }
