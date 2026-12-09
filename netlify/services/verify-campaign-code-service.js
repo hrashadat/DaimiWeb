@@ -26,9 +26,31 @@ class VerifyCampaignCodeService {
       return { statusCode: 401, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Admin kodu yanlışdır.' }) };
     }
     const matches = await sbFetch(url, key,
-      `campaign_logs?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&customer_id=eq.${encodeURIComponent(customerId)}&offer_code=eq.${encodeURIComponent(offerCode)}&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=offer_name,offer_type,expires_at&order=expires_at.desc&limit=1`);
-    if (!matches?.length) return { statusCode: 404, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ valid: false, error: 'Bu müştəri üçün aktiv kampaniya kodu tapılmadı.' }) };
-    return { statusCode: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify({ valid: true, offer_name: matches[0].offer_name, expires_at: matches[0].expires_at }) };
+      `campaign_logs?restaurant_id=eq.${encodeURIComponent(restaurant.id)}&customer_id=eq.${encodeURIComponent(customerId)}&offer_code=eq.${encodeURIComponent(offerCode)}&select=offer_name,offer_type,message,created_at,expires_at,status&order=expires_at.desc&limit=10`);
+    const jsonHeaders = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+    if (!matches?.length) {
+      return { statusCode: 404, headers: jsonHeaders, body: JSON.stringify({ valid: false, code: 'INVALID_CAMPAIGN_CODE', error: 'Kampaniya kodu yanlışdır.' }) };
+    }
+    const now = Date.now();
+    const expiryTime = row => {
+      const storedExpiry = Date.parse(row.expires_at || '');
+      if (Number.isFinite(storedExpiry)) return storedExpiry;
+      const hours = Number(String(row.message || '').match(/(?:etibarlıdır|valid for)\s*:?\s*(\d+)\s*(?:saat|hours?)/i)?.[1]);
+      const createdAt = Date.parse(row.created_at || '');
+      return Number.isInteger(hours) && hours > 0 && hours <= 720 && Number.isFinite(createdAt)
+        ? createdAt + hours * 3600000
+        : null;
+    };
+    const activeStatuses = new Set(['prepared', 'active', 'sent']);
+    const active = matches.find(row => activeStatuses.has(String(row.status || '').toLowerCase()) && (expiryTime(row) === null || expiryTime(row) > now));
+    const expired = matches.find(row => expiryTime(row) !== null && expiryTime(row) <= now);
+    if (!active && expired) {
+      return { statusCode: 410, headers: jsonHeaders, body: JSON.stringify({ valid: false, code: 'CAMPAIGN_EXPIRED', error: 'Kampaniya kodunun vaxtı bitib.' }) };
+    }
+    if (!active) {
+      return { statusCode: 409, headers: jsonHeaders, body: JSON.stringify({ valid: false, code: 'CAMPAIGN_INACTIVE', error: 'Kampaniya artıq aktiv deyil.' }) };
+    }
+    return { statusCode: 200, headers: jsonHeaders, body: JSON.stringify({ valid: true, offer_name: active.offer_name, offer_type: active.offer_type, message: active.message, expires_at: active.expires_at }) };
   } catch (error) {
     return { statusCode: ['42703', '42P01', 'PGRST204'].includes(error.code) ? 503 : 500, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: getSupabaseErrorMessage(error), code: error.code || 'SERVER_ERROR' }) };
   }

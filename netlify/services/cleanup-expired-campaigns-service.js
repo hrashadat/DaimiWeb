@@ -13,12 +13,11 @@ class CleanupExpiredCampaignsService {
     const sbFetch = (...args) => this.repository.fetch(...args);
   const { url, key } = getSupabaseConfig();
   const now = new Date().toISOString();
-  let deletedCampaigns = 0;
-  let deletedLogs = 0;
+  let archivedCampaigns = 0;
 
   for (let batch = 0; batch < MAX_BATCHES; batch += 1) {
     const expired = await sbFetch(url, key,
-      `campaign_logs?expires_at=lt.${encodeURIComponent(now)}&select=id,restaurant_id,campaign_id&limit=${PAGE_SIZE}`);
+      `campaign_logs?expires_at=lt.${encodeURIComponent(now)}&status=neq.expired&select=id,restaurant_id,campaign_id&limit=${PAGE_SIZE}`);
     if (!expired?.length) break;
 
     const campaigns = new Map();
@@ -34,19 +33,23 @@ class CleanupExpiredCampaignsService {
 
     for (const campaign of campaigns.values()) {
       const restaurantFilter = `restaurant_id=eq.${encodeURIComponent(campaign.restaurantId)}`;
-      await sbFetch(url, key, `campaign_logs?${restaurantFilter}&campaign_id=eq.${encodeURIComponent(campaign.campaignId)}`, { method: 'DELETE' });
+      await sbFetch(url, key, `campaign_logs?${restaurantFilter}&campaign_id=eq.${encodeURIComponent(campaign.campaignId)}`, {
+        method: 'PATCH', body: JSON.stringify({ status: 'expired' })
+      });
       try {
         await sbFetch(url, key, `bonus_boosts?${restaurantFilter}&campaign_id=eq.${encodeURIComponent(campaign.campaignId)}`, { method: 'DELETE' });
       } catch (error) {
         if (!missingBonusTable(error)) throw error;
       }
-      deletedCampaigns += 1;
+      archivedCampaigns += 1;
     }
 
     for (const row of legacyRows) {
       await sbFetch(url, key,
-        `campaign_logs?restaurant_id=eq.${encodeURIComponent(row.restaurant_id)}&id=eq.${encodeURIComponent(row.id)}`, { method: 'DELETE' });
-      deletedLogs += 1;
+        `campaign_logs?restaurant_id=eq.${encodeURIComponent(row.restaurant_id)}&id=eq.${encodeURIComponent(row.id)}`, {
+          method: 'PATCH', body: JSON.stringify({ status: 'expired' })
+        });
+      archivedCampaigns += 1;
     }
     if (expired.length < PAGE_SIZE) break;
   }
@@ -66,8 +69,8 @@ class CleanupExpiredCampaignsService {
     if (!missingBonusTable(error)) throw error;
   }
 
-  console.info('Expired campaigns cleaned:', { deletedCampaigns, deletedLogs });
-  return { statusCode: 200, body: JSON.stringify({ deletedCampaigns, deletedLogs }) };
+  console.info('Expired campaigns archived:', { archivedCampaigns });
+  return { statusCode: 200, body: JSON.stringify({ archivedCampaigns }) };
 
   }
 }

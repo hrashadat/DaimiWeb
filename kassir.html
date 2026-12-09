@@ -704,6 +704,13 @@
     body:not(.daimi-customer) #adminPanel,
     body:not(.daimi-customer) #reader { min-width:0; max-width:100%; }
     #reader video { object-fit:contain; background:#090b0e; }
+    body.cashier-mode .app { width:min(100%,520px); max-width:520px; }
+    body.cashier-mode #cashierPanel { width:100%; min-width:0; overflow:hidden; }
+    body.cashier-mode #reader { display:grid; min-height:0; aspect-ratio:1 / 1; place-items:center; padding:clamp(8px,2.5vw,14px); }
+    body.cashier-mode #reader__scan_region { display:grid; width:100%; height:100%; min-width:0; min-height:0; place-items:center; overflow:hidden; }
+    body.cashier-mode #reader__scan_region video { display:block; width:100% !important; height:100% !important; max-width:100%; max-height:min(70svh,520px); object-fit:contain; }
+    .customer-list-section { margin-top:30px; padding-top:24px; border-top:1px solid var(--border); }
+    .customer-list-section > .title { margin:0 0 14px; font-size:20px; }
 
     #adminPanel { padding: clamp(24px, 4vw, 40px); }
     #adminPanel #adminLogin { max-width: 620px; margin: 0 auto; }
@@ -888,7 +895,7 @@
             <button id="openBonusRedeemBtn" class="btn btn-primary" type="button">Bonus istifadə et</button>
             <small id="bonusRedeemHint"></small>
           </section>
-          <form id="campaignCodeForm" class="field">
+          <form id="campaignCodeForm" class="field" novalidate>
             <label for="campaignCodeInput">Müştərinin kampaniya kodu</label>
             <input id="campaignCodeInput" class="input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 rəqəmli kod" required />
             <button class="btn" type="submit">Kodu yoxla</button>
@@ -1081,13 +1088,16 @@
             <div id="campaignHistoryStatus" class="msg" role="status" aria-live="polite">Kampaniyalar yüklənir...</div>
             <div id="campaignHistoryList" class="campaign-history-list"></div>
           </section>
-          <div id="customerListMsg" class="msg"></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Seçim / ad və soyad</th><th>Telefon</th><th>Möhür</th><th>Xərcləmə</th><th>Bonus / qalıq</th><th>Bonusa qalan</th><th>Qeydiyyat</th><th>Son aktivlik</th><th>Bildirişlər</th></tr></thead>
-              <tbody id="customerRows"></tbody>
-            </table>
-          </div>
+          <section class="customer-list-section" aria-labelledby="customerListTitle">
+            <h3 id="customerListTitle" class="title">Müştəri siyahısı</h3>
+            <div id="customerListMsg" class="msg"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Seçim / ad və soyad</th><th>Telefon</th><th>Möhür</th><th>Xərcləmə</th><th>Bonus / qalıq</th><th>Bonusa qalan</th><th>Qeydiyyat</th><th>Son aktivlik</th><th>Bildirişlər</th></tr></thead>
+                <tbody id="customerRows"></tbody>
+              </table>
+            </div>
+          </section>
           </section>
           <section id="adminBranchesSection" class="hidden" aria-labelledby="adminBranchesTitle"><h2 id="adminBranchesTitle" class="title">Filiallar</h2><p id="adminBranchesIntro" class="sub">Restoranınızın filialları və onların iş səhifələri.</p><div id="adminBranchesList" class="branch-list"></div></section>
           <section id="adminReportsSection" class="hidden" aria-labelledby="adminReportsTitle">
@@ -2057,6 +2067,7 @@
 
       function renderScannedCustomer(card, resetInputs = true) {
         lastScannedCard = card;
+        document.getElementById('scannedCustomer').dataset.customerId = selectedCustomer.id;
         document.getElementById('manualCustomerLookupForm').classList.add('hidden');
         document.getElementById('customerName').textContent =
           formatDisplayName([selectedCustomer.first_name, selectedCustomer.last_name].filter(Boolean).join(' ') || selectedCustomer.account_name) || 'Müştəri';
@@ -2136,7 +2147,10 @@
           try {
             document.getElementById('scannedCustomer').classList.add('hidden');
             document.getElementById('reader').classList.remove('hidden');
-            const scanConfig = { fps: 10, qrbox: { width: 240, height: 240 } };
+            const scanConfig = { fps: 10, qrbox: (width, height) => {
+              const edge = Math.min(280, Math.max(160, Math.floor(Math.min(width, height) * 0.72)));
+              return { width: edge, height: edge };
+            } };
             const onQrDecoded = async decodedText => {
                 if (generation !== scannerGeneration) return;
                 const parsed = parseCustomerQr(decodedText);
@@ -2233,7 +2247,9 @@
 
       async function prepareForNextCustomer() {
         selectedCustomer = null;
-        document.getElementById('scannedCustomer').classList.add('hidden');
+        const scannedCustomer = document.getElementById('scannedCustomer');
+        scannedCustomer.classList.add('hidden');
+        delete scannedCustomer.dataset.customerId;
         document.getElementById('manualCustomerLookupForm').classList.remove('hidden');
         showMessage(document.getElementById('scannerMsg'), '', false);
         await startScanner();
@@ -2543,12 +2559,30 @@
       document.getElementById('campaignCodeForm').addEventListener('submit', async event => {
         event.preventDefault();
         const status = document.getElementById('campaignCodeStatus');
+        status.textContent = '';
+        status.classList.remove('ok', 'err');
+        const offerCode = document.getElementById('campaignCodeInput').value.trim();
+        if (!/^\d{4}$/.test(offerCode)) {
+          status.textContent = 'Kampaniya kodu 4 rəqəm olmalıdır.';
+          status.classList.add('err');
+          return;
+        }
+        const customerId = selectedCustomer?.id || document.getElementById('scannedCustomer').dataset.customerId;
+        if (!customerId) {
+          status.textContent = 'Əvvəlcə müştərinin QR kodunu skan edin.';
+          status.classList.add('err');
+          return;
+        }
         try {
           const result = await requestJson('/.netlify/functions/verify-campaign-code', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ slug, accessCode: adminCode, customer_id: selectedCustomer?.id, offer_code: document.getElementById('campaignCodeInput').value })
+            body: JSON.stringify({ slug, accessCode: adminCode, customer_id: customerId, offer_code: offerCode })
           });
-          status.textContent = `Kod aktivdir: ${result.offer_name || 'Xüsusi təklif'}.`;
+          const offerDetails = String(result.message || '')
+            .replace(/\s*Kampaniya kodu:\s*\d{4}/i, '')
+            .replace(/\s*Etibarlıdır:\s*\d+\s*saat/i, '')
+            .trim();
+          status.textContent = `Aktivdir: ${offerDetails || result.offer_name || (result.offer_type === 'double' ? '2 qat bonus' : 'Xüsusi təklif')}.`;
           status.classList.add('ok');
           status.classList.remove('err');
         } catch (error) {
