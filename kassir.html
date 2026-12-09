@@ -2584,7 +2584,6 @@
         showMessage(status, '', false);
         let campaignSaved = false;
         try {
-          const deliveries = [];
           let campaignWarning = null;
           const chunks = [];
           for (let offset = 0; offset < selected.length; offset += 500) {
@@ -2598,26 +2597,15 @@
             campaignWarning = campaign.warning || campaignWarning;
           }
           for (const customer_ids of chunks) {
-            deliveries.push(await requestJson('/.netlify/functions/broadcast-push', {
+            await requestJson('/.netlify/functions/broadcast-push', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ slug, accessCode: adminCode, customer_ids, title: offerName, message: notificationMessage })
-            }));
+            });
           }
-          const delivery = deliveries.reduce((sum, result) => ({
-            total: sum.total + Number(result.total || 0), sent: sum.sent + Number(result.sent || 0), failed: sum.failed + Number(result.failed || 0)
-          }), { total: 0, sent: 0, failed: 0 });
-          const failed = Number(delivery.failed) || 0;
-          const noSubscribers = delivery.total === 0;
           const hasWarning = Boolean(campaignWarning);
-          const state = failed > 0 || noSubscribers ? 'warning' : 'success';
-          const title = failed > 0
-            ? t('Mesaj qismən çatdırıldı')
-            : noSubscribers ? t('Kampaniya yaradıldı') : t('Mesaj göndərildi');
-          const detail = noSubscribers
-            ? t('Seçilmiş müştərilərin aktiv bildiriş abunəsi yoxdur.')
-            : t('Mesaj çatdırıldı: {{sent}} / {{total}} cihaz. Təklif {{hours}} saat aktivdir. Kod: {{code}}.', { sent: delivery.sent, total: delivery.total, hours, code: offerCode });
-          const note = [failed > 0 ? t('Çatdırılmadı: {{count}}', { count: failed }) : '', hasWarning ? t('Bəzi əlavə kampaniya detalları yadda saxlanmadı.') : ''].filter(Boolean).join(' ');
-          showCampaignResult(status, { title, detail, note, state });
+          const detail = t('Təklif {{hours}} saat aktivdir. Kod: {{code}}.', { hours, code: offerCode });
+          const note = hasWarning ? t('Bəzi əlavə kampaniya detalları yadda saxlanmadı.') : '';
+          showCampaignResult(status, { title: t('Kampaniya yaradıldı'), detail, note, state: hasWarning ? 'warning' : 'success' });
           await loadCampaigns();
         } catch (error) {
           const prefix = campaignSaved ? t('Kampaniya qeydə alındı, ancaq mesaj göndərilmədi: ') : '';
