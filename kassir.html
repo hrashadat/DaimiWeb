@@ -20,6 +20,15 @@
   <meta name="apple-mobile-web-app-title" content="Daimi" />
   <script>
     (() => {
+      const host = window.location.hostname.toLowerCase();
+      const isLocalHost = host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]';
+      if (window.location.protocol === 'http:' && !isLocalHost) {
+        const secureUrl = new URL(window.location.href);
+        secureUrl.protocol = 'https:';
+        secureUrl.port = '';
+        window.location.replace(secureUrl.toString());
+        return;
+      }
       const validSlug = value => typeof value === 'string' && /^[a-z0-9-]{1,80}$/.test(value);
       const params = new URLSearchParams(window.location.search);
       let slug = params.get('slug');
@@ -300,6 +309,11 @@
     .btn-danger-secondary:hover { opacity: 1; }
     #reader { width: 100%; overflow: hidden; border-radius: 14px; }
     #reader video { border-radius: 12px; }
+    .manual-customer-lookup { display:grid; gap:9px; margin:14px 0 18px; padding:14px; border:1px solid var(--border); border-radius:15px; background:var(--surface); }
+    .manual-customer-lookup-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:9px; }
+    .manual-customer-lookup-row .field { min-width:0; margin:0; }
+    .manual-customer-lookup-row .btn { min-height:44px; }
+    .manual-customer-lookup-help { margin:0; color:var(--muted); font-size:12px; line-height:1.45; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
     th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -524,6 +538,8 @@
       body { padding: 16px 12px 34px; }
       .card { padding: 17px; }
       .app.admin-expanded { width: 100%; }
+      .manual-customer-lookup-row { grid-template-columns:minmax(0,1fr); }
+      .manual-customer-lookup-row .btn { width:100%; }
       #adminPanel .input { font-size: 16px; }
       .campaign-panel { padding: 15px; }
       .customer-filters { padding: 13px 12px 2px; }
@@ -833,9 +849,16 @@
     <main id="workspace" class="hidden">
       <section id="cashierPanel" class="card">
         <h1 class="title">Personel skaner paneli</h1>
-        <p class="sub">Müştərinin QR kodunu kameraya göstərin. Kamera icazəsi üçün sayt HTTPS üzərindən açılmalıdır.</p>
+        <p class="sub">Müştərinin QR kodunu kameraya göstərin. Kamera üçün HTTPS və ya localhost ünvanından istifadə edin.</p>
         <div id="scannerMsg" class="msg" role="status"></div>
         <div id="reader" class="hidden"></div>
+        <form id="manualCustomerLookupForm" class="manual-customer-lookup">
+          <div class="manual-customer-lookup-row">
+            <div class="field"><label for="manualCustomerCode">Müştəri QR kodu və ya ID-si</label><input id="manualCustomerCode" class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Müştəri ID-sini və ya QR mətnini daxil edin" /></div>
+            <button id="manualCustomerLookupBtn" class="btn" type="submit">Müştərini tap</button>
+          </div>
+          <p class="manual-customer-lookup-help">Kamera işləmirsə, QR kodunun mətnini və ya müştəri ID-sini daxil edin.</p>
+        </form>
         <div id="scannedCustomer" class="customer hidden">
           <h3 id="customerName"></h3>
           <p id="customerPhone"></p>
@@ -1158,6 +1181,31 @@
       const stampLockHint = document.getElementById('stampLockHint');
       const t = (text, replacements) => window.DaimiI18n.t(text, replacements);
       const customerQrPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const scopedCustomerQrPattern = /^DAIMI-CUSTOMER\|([a-z0-9-]{1,80})\|([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
+      function parseCustomerQr(value) {
+        const raw = String(value || '').trim();
+        const scoped = scopedCustomerQrPattern.exec(raw);
+        if (scoped) return { id: scoped[2], slug: scoped[1].toLowerCase() };
+        return customerQrPattern.test(raw) ? { id: raw, slug: '' } : null;
+      }
+      function isSecureCameraContext() {
+        const host = window.location.hostname.toLowerCase();
+        const isLocalHost = host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]';
+        if (window.isSecureContext === true) return true;
+        if (window.isSecureContext === false) return false;
+        return window.location.protocol === 'https:' || isLocalHost;
+      }
+      function getCameraErrorMessage(error) {
+        const name = String(error?.name || '');
+        const detail = String(error?.message || '').toLowerCase();
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || /permission denied|permission dismissed/.test(detail)) return t('Kamera icazəsi verilmədi. Brauzerin ünvan sətrindəki kamera icazəsini aktiv edin və ya müştəri ID-sini daxil edin.');
+        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return t('Bu cihazda kamera tapılmadı. Müştəri ID-sini daxil edərək davam edin.');
+        if (name === 'NotReadableError' || name === 'TrackStartError') return t('Kamera başqa tətbiqdə istifadə olunur və ya açıla bilmir. Digər tətbiqi bağlayın və ya müştəri ID-sini daxil edin.');
+        if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') return t('Uyğun kamera tapılmadı. Kameranı yoxlayın və ya müştəri ID-sini daxil edin.');
+        if (name === 'AbortError') return t('Kamera başladılmadı. Yenidən cəhd edin və ya müştəri ID-sini daxil edin.');
+        if (name === 'SecurityError' || name === 'TypeError' || !isSecureCameraContext()) return t('Kamera üçün səhifəni HTTPS və ya localhost ünvanında açın; alternativ olaraq müştəri ID-sini daxil edin.');
+        return t('Kamera açıla bilmədi. Səhifəni yeniləyib yenidən cəhd edin və ya müştəri ID-sini daxil edin.');
+      }
       function showWrongRestaurantWarning(message, scannedSlug = '') {
         const customerPage = new URL('index.html', window.location.href);
         customerPage.searchParams.set('slug', slug);
@@ -1938,6 +1986,37 @@
         showMessage(document.getElementById('scannerMsg'), '', false);
       }
 
+      document.getElementById('manualCustomerLookupForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const input = document.getElementById('manualCustomerCode');
+        const button = document.getElementById('manualCustomerLookupBtn');
+        const message = document.getElementById('scannerMsg');
+        const parsed = parseCustomerQr(input.value);
+        if (!parsed) {
+          showMessage(message, t('Daxil edilən kod düzgün deyil. Müştəri ID-sini və ya QR kodunun tam mətnini daxil edin.'), true);
+          input.focus();
+          return;
+        }
+        if (parsed.slug && parsed.slug !== slug) {
+          showWrongRestaurantWarning(message, parsed.slug);
+          return;
+        }
+        if (scanLookupInProgress) return;
+        scanLookupInProgress = true;
+        button.disabled = true;
+        try {
+          await stopScanner();
+          await lookupCustomer(parsed.id);
+          input.value = '';
+        } catch (error) {
+          if (error?.code === 'WRONG_RESTAURANT_QR') showWrongRestaurantWarning(message);
+          else showMessage(message, error?.message || t('Müştəri kartı tapılmadı.'), true);
+        } finally {
+          scanLookupInProgress = false;
+          button.disabled = false;
+        }
+      });
+
       function getBonusRedemptionAmounts(card) {
         const rawCycle = card?.bonus_cycle_balance;
         const cardBonus = rawCycle !== undefined && rawCycle !== null
@@ -2031,6 +2110,14 @@
           const message = document.getElementById('scannerMsg');
           message.classList.remove('wrong-restaurant-qr', 'scanner-warning-card');
           message.setAttribute('role', 'status');
+          if (!isSecureCameraContext()) {
+            showMessage(message, t('Kamera üçün səhifəni HTTPS və ya localhost ünvanında açın; alternativ olaraq müştəri ID-sini daxil edin.'), true);
+            return;
+          }
+          if (typeof navigator.mediaDevices?.getUserMedia !== 'function') {
+            showMessage(message, t('Bu brauzerdə kamera əlçatan deyil. Müştəri ID-sini daxil edərək davam edin.'), true);
+            return;
+          }
           if (typeof Html5Qrcode !== 'function') {
             showMessage(message, 'QR skaner kitabxanası yüklənmədi. İnternet bağlantısını yoxlayın.', true);
             return;
@@ -2042,10 +2129,8 @@
             const scanConfig = { fps: 10, qrbox: { width: 240, height: 240 } };
             const onQrDecoded = async decodedText => {
                 if (generation !== scannerGeneration) return;
-                const rawQr = decodedText.trim();
-                const scopedQrMatch = /^DAIMI-CUSTOMER\|([a-z0-9-]{1,80})\|([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(rawQr);
-                const id = scopedQrMatch ? scopedQrMatch[2] : rawQr;
-                if (!customerQrPattern.test(id)) {
+                const parsed = parseCustomerQr(decodedText);
+                if (!parsed) {
                   await stopScanner();
                   showUnrecognizedCustomerQrWarning(message);
                   return;
@@ -2054,11 +2139,11 @@
                 scanLookupInProgress = true;
                 try {
                   await stopScanner();
-                  if (scopedQrMatch && scopedQrMatch[1].toLowerCase() !== slug) {
-                    showWrongRestaurantWarning(message, scopedQrMatch[1].toLowerCase());
+                  if (parsed.slug && parsed.slug !== slug) {
+                    showWrongRestaurantWarning(message, parsed.slug);
                     return;
                   }
-                  await lookupCustomer(id);
+                  await lookupCustomer(parsed.id);
                 } catch (error) {
                   if (error.code === 'WRONG_RESTAURANT_QR') {
                     showWrongRestaurantWarning(message);
@@ -2106,14 +2191,8 @@
             }
             document.getElementById('reader').classList.add('hidden');
             if (generation === scannerGeneration) {
-              const cameraError = error?.name === 'NotAllowedError'
-                ? 'Kamera icazəsi verilməyib. Brauzer ayarlarından kameraya icazə verin.'
-                : error?.name === 'NotReadableError'
-                  ? 'Kamera hazırda başqa tətbiqdə istifadə olunur. Digər kamera tətbiqini bağlayıb yenidən sınayın.'
-                  : error?.name === 'NotFoundError'
-                    ? 'Bu cihazda istifadə edilə bilən kamera tapılmadı.'
-                    : error?.message || 'Kameranı başlatmaq mümkün olmadı.';
-              showMessage(message, cameraError, true);
+              console.warn('Kamera skaneri başlatmaq alınmadı:', error);
+              showMessage(message, getCameraErrorMessage(error), true);
             }
           }
         })();

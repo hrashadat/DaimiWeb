@@ -20,6 +20,15 @@
   <meta name="apple-mobile-web-app-title" content="Daimi" />
   <script>
     (() => {
+      const host = window.location.hostname.toLowerCase();
+      const isLocalHost = host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]';
+      if (window.location.protocol === 'http:' && !isLocalHost) {
+        const secureUrl = new URL(window.location.href);
+        secureUrl.protocol = 'https:';
+        secureUrl.port = '';
+        window.location.replace(secureUrl.toString());
+        return;
+      }
       const validSlug = value => typeof value === 'string' && /^[a-z0-9-]{1,80}$/.test(value);
       const params = new URLSearchParams(window.location.search);
       let slug = params.get('slug');
