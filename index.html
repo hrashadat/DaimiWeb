@@ -35,6 +35,10 @@
       try {
         if (validSlug(slug)) {
           localStorage.setItem('daimi_pwa_last_slug', slug);
+          const savedCustomer = JSON.parse(localStorage.getItem(`daimi_customer_${slug}`) || localStorage.getItem('daimi_customer_account') || 'null');
+          if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(savedCustomer?.id || '')) {
+            document.documentElement.classList.add('customer-card-pending');
+          }
           if (params.get('slug') !== slug) {
             params.set('slug', slug);
             window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params}${window.location.hash}`);
@@ -1004,6 +1008,7 @@
     .auth-modes { width: 100%; margin-bottom: 18px; }
     .auth-mode-btn { flex: 1; }
     .hidden { display: none !important; }
+    html.customer-card-pending #authCard { display:none !important; }
     .theme-language-switch, .theme-appearance-switch { display:none !important; }
     .settings-open-btn { display:grid; width:44px; height:44px; flex:0 0 auto; place-items:center; border:1px solid var(--border); border-radius:14px; background:var(--surface); color:var(--text-main); cursor:pointer; }
     .settings-open-btn svg { display:block; width:22px; height:22px; margin:auto; }
@@ -2530,7 +2535,7 @@
             window.clearTimeout(loadingDelay);
             loadingDelay = null;
           }
-          loadingOverlay.classList.add('hidden');
+          if (!document.documentElement.classList.contains('customer-card-pending')) loadingOverlay.classList.add('hidden');
           window.setTimeout(requestAutomaticNotifications, 0);
         }
       }
@@ -2734,6 +2739,17 @@
             meta.appendChild(line);
           });
         document.getElementById('aboutBox').classList.remove('hidden');
+        document.documentElement.classList.remove('customer-card-pending');
+        loadingOverlay.classList.add('hidden');
+      }
+
+      function showStoredCustomerLoadFailure(error) {
+        customer = null;
+        document.documentElement.classList.remove('customer-card-pending');
+        customerCard.classList.add('hidden');
+        authCard.classList.remove('hidden');
+        loadingOverlay.classList.add('hidden');
+        showMessage(authMsg, error?.message || 'Müştəri kartı yüklənmədi.', true);
       }
 
       function getCardSnapshot(restaurant, card) {
@@ -3020,8 +3036,10 @@
           if (parsed && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parsed.id)) {
             if (scopedStored) {
               customer = parsed;
-              loadCustomerCard().catch(error => showMessage(authMsg, error.message, true));
+              authCard.classList.add('hidden');
+              loadCustomerCard().catch(showStoredCustomerLoadFailure);
             } else {
+              authCard.classList.add('hidden');
               beginLoading();
               requestJson('/.netlify/functions/customer-join-restaurant', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -3031,7 +3049,7 @@
                 localStorage.setItem(localKey, JSON.stringify(parsed));
                 await loadCustomerCard({ withLoading: false });
                 window.DaimiPush?.syncCustomer();
-              }).catch(error => showMessage(authMsg, error.message || 'Restoran kartına qoşulmaq alınmadı.', true))
+              }).catch(showStoredCustomerLoadFailure)
                 .finally(endLoading);
             }
           } else {
@@ -3047,13 +3065,13 @@
           if (data.restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme);
           else if (!document.body.dataset.restaurantTheme) applyRestaurantTheme('slate-minimal');
           document.body.classList.add('theme-ready');
-          document.getElementById('loadingOverlay').classList.add('hidden');
+          if (!document.documentElement.classList.contains('customer-card-pending')) loadingOverlay.classList.add('hidden');
         })
         .catch(error => {
           console.warn('Restoran rəng mövzusu yüklənmədi:', error);
           if (!document.body.dataset.restaurantTheme) applyRestaurantTheme('slate-minimal');
           document.body.classList.add('theme-ready');
-          document.getElementById('loadingOverlay').classList.add('hidden');
+          if (!document.documentElement.classList.contains('customer-card-pending')) loadingOverlay.classList.add('hidden');
         });
 
       window.addEventListener('pagehide', () => {
