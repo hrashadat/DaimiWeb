@@ -847,7 +847,6 @@
       box-shadow: none !important;
     }
 
-    .qr-name-label { margin: 0 0 2px; color: var(--text-muted); font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
     .member-qr-card #customerName { margin: 0 0 7px; color: var(--text-main); font-size: 17px; font-weight: 750; }
 
     .qr-frame {
@@ -1259,7 +1258,7 @@
     .loyalty-card-top[data-card-theme="plum"] .reward-banner { background:#62417f;color:#fff6eb;border-color:#62417f; }
     .member-qr-card[data-card-theme="amber"] { background:linear-gradient(145deg,#fffaf0,#f4ead5); }
     .member-qr-card[data-card-theme="midnight"] { background:linear-gradient(145deg,#282437,#1c1a28); border-color:rgba(214,186,255,.28); }
-    .member-qr-card[data-card-theme="midnight"], .member-qr-card[data-card-theme="midnight"] .about-title, .member-qr-card[data-card-theme="midnight"] #customerName, .member-qr-card[data-card-theme="midnight"] .qr-name-label, .member-qr-card[data-card-theme="midnight"] .customer-id { color:#faf6ff; }
+    .member-qr-card[data-card-theme="midnight"], .member-qr-card[data-card-theme="midnight"] .about-title, .member-qr-card[data-card-theme="midnight"] #customerName, .member-qr-card[data-card-theme="midnight"] .customer-id { color:#faf6ff; }
     .member-qr-card[data-card-theme="citrus"] { background:linear-gradient(145deg,#f5f5df,#e6edda); }
     .member-qr-card[data-card-theme="terracotta"] { background:linear-gradient(145deg,#fff3e8,#f1ded2); }
     .member-qr-card[data-card-theme="forest"] { background:linear-gradient(145deg,#f0f3e8,#dfe9d9); }
@@ -1665,7 +1664,6 @@
         </button>
         <div id="customerQrDetails" class="qr-details hidden">
           <button id="customerRestaurantSlug" class="customer-restaurant-slug" type="button" disabled></button>
-          <div class="qr-name-label">Ad və soyad</div>
           <div id="customerName" class="about-desc"></div>
           <div class="qr-frame" aria-label="Şəxsi QR kod">
             <span class="qr-corner tl" aria-hidden="true"></span><span class="qr-corner tr" aria-hidden="true"></span>
@@ -1776,7 +1774,7 @@
       document.getElementById('darkThemeBtn').addEventListener('click', syncSettingsTheme);
       syncSettingsTheme();
       const customerRestaurantSlug = document.getElementById('customerRestaurantSlug');
-      if (customerRestaurantSlug) customerRestaurantSlug.textContent = `RESTORAN: ${slug}`;
+      if (customerRestaurantSlug) customerRestaurantSlug.textContent = `MƏKAN: ${slug}`;
       const restaurantMismatchNotice = document.getElementById('restaurantMismatchNotice');
       if (restaurantMismatchNotice && params.get('corrected') === '1') {
         const previousSlug = params.get('fromSlug');
@@ -2608,7 +2606,7 @@
         pageNav.classList.remove('hidden');
         cashierLink.classList.add('hidden');
         const venueName = restaurant.name || formatSlug(slug);
-        document.getElementById('customerRestaurantSlug').textContent = `RESTORAN: ${venueName}`;
+        document.getElementById('customerRestaurantSlug').textContent = `MƏKAN: ${venueName}`;
         document.getElementById('restName').textContent = venueName;
         document.getElementById('venueBadgeName').textContent = venueName || t('Məkan');
         document.getElementById('venueBadge').classList.remove('hidden');
