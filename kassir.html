@@ -472,9 +472,9 @@
     .campaign-history-state.is-ended { background:color-mix(in srgb,var(--muted) 13%,var(--surface)); color:var(--muted); }
     .campaign-history-delete { flex:0 0 auto; min-height:32px; padding:6px 10px; border:1px solid color-mix(in srgb,var(--danger) 42%,var(--border)); border-radius:9px; background:color-mix(in srgb,var(--danger) 8%,var(--surface)); color:var(--danger); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
     .campaign-history-delete:disabled { opacity:.6; cursor:wait; }
-    .campaign-history-code { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:12px 0; padding:10px 12px; border-radius:12px; background:color-mix(in srgb,var(--accent) 9%,var(--surface)); }
+    .campaign-history-code { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; padding:12px 14px; border-radius:12px; background:color-mix(in srgb,var(--accent) 9%,var(--surface)); }
     .campaign-history-code span { color:var(--muted); font-size:11px; font-weight:700; }
-    .campaign-history-code strong { font-size:20px; letter-spacing:.12em; }
+    .campaign-history-code strong { flex:0 0 auto; font-size:clamp(30px,8vw,38px); line-height:1; font-weight:900; letter-spacing:.16em; }
     .campaign-history-meta { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--muted); font-size:12px; }
     .campaign-history-message { margin:10px 0 0; color:var(--muted); font-size:12px; line-height:1.45; white-space:pre-line; }
     @media(max-width:760px) { .campaign-history-list { grid-template-columns:1fr; } .campaign-history { padding:14px; } }
