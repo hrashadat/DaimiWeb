@@ -49,10 +49,10 @@ class BonusService {
     const storedBonus = this.getStoredBonusBalance(card);
     const mode = String(restaurant?.bonus_mode || 'fixed').trim().toLowerCase();
     if (mode === 'text') return 0;
-    if (mode === 'percent') {
-      const percentBonus = this.calculateBonusAmount(restaurant, this.getTotalSpent(card));
-      return this.roundMoney(Math.max(storedBonus, percentBonus));
-    }
+    // Percentage bonuses are accrued and rounded per transaction by the database.
+    // Recomputing from total_spent can differ by cents and show more than the RPC
+    // will allow staff to redeem. The stored balance is the authoritative amount.
+    if (mode === 'percent') return storedBonus;
     const unlocked = this.getStampCount(card) >= this.getStampGoal(restaurant);
     const wasUnlocked = card?.reward_unlocked === true;
     const pendingFixedBonus = unlocked && !wasUnlocked ? this.calculateBonusAmount(restaurant, 0) : 0;

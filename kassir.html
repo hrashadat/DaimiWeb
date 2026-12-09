@@ -150,7 +150,7 @@
     .top-settings-section h3 { margin:0 0 9px; font-size:14px; }
     .top-settings-languages,.top-settings-theme { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding:5px; border:1px solid var(--border); border-radius:15px; background:var(--soft); }
     .top-settings-theme { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .top-settings-languages .theme-btn,.top-settings-theme .theme-btn { min-height:42px; white-space:normal; }
+    .top-settings-languages .theme-btn,.top-settings-theme .theme-btn { min-width:0; min-height:46px; padding:6px 4px; white-space:normal; overflow-wrap:anywhere; hyphens:auto; line-height:1.2; }
     .top-settings-customer-link { display:block; text-align:center; text-decoration:none; }
     body.settings-menu-open { overflow:hidden; }
     .brand { display: flex; align-items: center; gap: 11px; }
@@ -695,6 +695,15 @@
     }
     #reader video { width: 100%; max-height: 52vh; object-fit: cover; border-radius: 16px; }
     #reader button { border-radius: 12px; }
+    html, body { width:100%; max-width:100%; }
+    body:not(.daimi-customer) { overflow-x:clip; }
+    body:not(.daimi-customer) .app,
+    body:not(.daimi-customer) .topbar,
+    body:not(.daimi-customer) .card,
+    body:not(.daimi-customer) #cashierPanel,
+    body:not(.daimi-customer) #adminPanel,
+    body:not(.daimi-customer) #reader { min-width:0; max-width:100%; }
+    #reader video { object-fit:contain; background:#090b0e; }
 
     #adminPanel { padding: clamp(24px, 4vw, 40px); }
     #adminPanel #adminLogin { max-width: 620px; margin: 0 auto; }
@@ -2048,6 +2057,7 @@
 
       function renderScannedCustomer(card, resetInputs = true) {
         lastScannedCard = card;
+        document.getElementById('manualCustomerLookupForm').classList.add('hidden');
         document.getElementById('customerName').textContent =
           formatDisplayName([selectedCustomer.first_name, selectedCustomer.last_name].filter(Boolean).join(' ') || selectedCustomer.account_name) || 'Müştəri';
         const phoneElement = document.getElementById('customerPhone');
@@ -2224,6 +2234,7 @@
       async function prepareForNextCustomer() {
         selectedCustomer = null;
         document.getElementById('scannedCustomer').classList.add('hidden');
+        document.getElementById('manualCustomerLookupForm').classList.remove('hidden');
         showMessage(document.getElementById('scannerMsg'), '', false);
         await startScanner();
       }

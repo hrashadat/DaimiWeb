@@ -2705,7 +2705,7 @@
 
         document.getElementById('customerName').textContent =
           normalizeFullName([customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name) || 'Müştəri';
-        document.getElementById('customerId').textContent = '';
+        document.getElementById('customerId').textContent = t('ID: {{id}}', { id: customer.id });
         customerQr.replaceChildren();
         customerQr.dataset.customerId = customer.id;
         window.qrCodeLibraryReady.then(loaded => {
