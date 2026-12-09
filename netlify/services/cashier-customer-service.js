@@ -7,9 +7,9 @@ const { secureHandler } = require('../lib/security');
 
 async function findCustomersForCashier(url, key, restaurant, query, fetcher) {
   const restaurantId = restaurant.id;
-  const term = String(query || '').trim().replace(/[(),*]/g, ' ').replace(/\s+/g, ' ').slice(0, 80);
-  const tokens = term.split(' ').filter(Boolean);
-  if (term.length < 3 || !tokens.length) return [];
+  const term = String(query || '').normalize('NFKC').trim().replace(/\s+/g, ' ').slice(0, 80);
+  const tokens = term.match(/[\p{L}\p{N}]+/gu) || [];
+  if (tokens.join('').length < 2 || !tokens.length) return [];
 
   const candidateIds = new Set();
   if (/^[0-9a-f-]{3,36}$/i.test(term)) {
@@ -18,15 +18,11 @@ async function findCustomersForCashier(url, key, restaurant, query, fetcher) {
     for (const card of idCards || []) if (isValidUuid(card.visitor_token)) candidateIds.add(card.visitor_token);
   }
 
-  let nameMatches = null;
-  for (const token of tokens) {
-    const filter = encodeURIComponent(`(first_name.ilike.*${token}*,last_name.ilike.*${token}*,account_name.ilike.*${token}*)`);
-    const customers = await fetcher(url, key,
-      `customers?or=${filter}&select=id&limit=100`);
-    const ids = new Set((customers || []).map(customer => customer.id).filter(isValidUuid));
-    nameMatches = nameMatches === null ? ids : new Set([...nameMatches].filter(id => ids.has(id)));
-  }
-  for (const id of nameMatches || []) candidateIds.add(id);
+  const tokenFilters = tokens.map(token => `or(first_name.ilike.*${token}*,last_name.ilike.*${token}*,account_name.ilike.*${token}*)`);
+  const filter = encodeURIComponent(`(${tokenFilters.join(',')})`);
+  const nameMatches = await fetcher(url, key,
+    `customers?and=${filter}&select=id&limit=500`);
+  for (const customer of nameMatches || []) if (isValidUuid(customer.id)) candidateIds.add(customer.id);
   if (!candidateIds.size) return [];
 
   const ids = [...candidateIds].slice(0, 50);
