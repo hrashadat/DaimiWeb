@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
@@ -10,11 +10,11 @@
   <meta property="og:title" content="Daimi — Rəqəmsal Sadiqlik Kartı" />
   <meta property="og:description" content="Rəqəmsal möhür kartı, bonuslar və restoran idarəetməsi." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=2" />
-  <link rel="manifest" href="./manifest.json?v=2" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=4" />
+  <link rel="manifest" href="./manifest.json?v=4" />
   <link rel="stylesheet" href="./pwa.css" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2" />
-  <meta name="theme-color" content="#090b0e" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=4" />
+  <meta name="theme-color" content="#12130f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Daimi" />
@@ -58,7 +58,7 @@
       --border: #E9DFC9;
       --text-main: #18181B;
       --text-muted: #6B6255;
-      --accent: #F59E0B;
+      --accent: #91BD25;
       --accent-text: #18181B;
       --accent-shadow: color-mix(in srgb, var(--accent) 18%, transparent);
       --accent-shadow-soft: color-mix(in srgb, var(--accent) 9%, transparent);
@@ -87,18 +87,18 @@
       --border: #373B45;
       --text-main: #F6F3EC;
       --text-muted: #B9B5AC;
-      --accent: #FBBF24;
-      --accent-text: #211808;
+      --accent: #B7D943;
+      --accent-text: #202510;
       --metallic: linear-gradient(155deg, #302A1E 0%, #24221D 52%, #332A19 100%);
       --loyalty-panel: linear-gradient(145deg, #F9F4E8 0%, #F2E8D2 56%, #F8F2E5 100%);
       --loyalty-ink: #2B2923;
       --loyalty-border: rgba(174, 144, 83, .28);
       --loyalty-shadow: 0 10px 24px rgba(0, 0, 0, .24), 0 3px 10px color-mix(in srgb, var(--accent) 10%, transparent);
-      --bonus-ink: #FBBF24;
+      --bonus-ink: #B7D943;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
       --leaf: color-mix(in srgb, var(--accent) 11%, transparent);
-      --toggle-active: #FBBF24;
-      --toggle-active-text: #211808;
+      --toggle-active: #B7D943;
+      --toggle-active-text: #202510;
       --stamp-empty: #29251D;
       --stamp-empty-border: #725C2E;
       --stamp-empty-ink: #F8D98A;
@@ -365,7 +365,7 @@
       max-width: 65%;
       min-height: 27px;
       background: #18181B;
-      color: #F59E0B;
+      color: #91BD25;
       border: 1px solid rgba(24, 24, 27, .75);
       border-radius: 999px;
       padding: 6px 12px;
@@ -495,7 +495,7 @@
     }
 
     #totalSpentText {
-      font-size: clamp(1.1rem, 4.2vw, 1.35rem);
+      font-size: clamp(1rem, 3.8vw, 1.2rem);
       font-weight: 850;
       line-height: 1.2;
     }
@@ -612,15 +612,15 @@
     }
 
     body:not(.light-mode) .btn-redeem {
-      background: #FBBF24;
-      color: #211808;
-      border-color: #FBBF24;
+      background: #B7D943;
+      color: #202510;
+      border-color: #B7D943;
       box-shadow: 0 6px 16px var(--accent-shadow);
     }
 
     body:not(.light-mode) .btn-redeem:hover:not(:disabled) {
-      background: #FCD34D;
-      border-color: #FCD34D;
+      background: #C8ED56;
+      border-color: #C8ED56;
     }
 
     .btn-danger-ghost {
@@ -1355,7 +1355,7 @@
       border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
       border-radius: 34px;
       background:
-        linear-gradient(105deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #ea580c)) top / 100% 6px no-repeat,
+        linear-gradient(105deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #8eae2c)) top / 100% 6px no-repeat,
         linear-gradient(150deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 93%, var(--accent)) 100%);
       box-shadow: 0 30px 78px rgba(18, 22, 28, .13), 0 5px 18px var(--accent-shadow-soft), inset 0 1px 0 rgba(255,255,255,.7);
     }
@@ -1407,7 +1407,7 @@
       margin-top: 5px;
       border: 0;
       border-radius: 17px;
-      background: linear-gradient(110deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ea580c));
+      background: linear-gradient(110deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #8eae2c));
       font-size: 16px;
       box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 34%, transparent), inset 0 1px 0 rgba(255,255,255,.42);
     }
@@ -1435,7 +1435,7 @@
     body:not(.light-mode) #authCard {
       border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
       background:
-        linear-gradient(105deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ea580c)) top / 100% 6px no-repeat,
+        linear-gradient(105deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #8eae2c)) top / 100% 6px no-repeat,
         linear-gradient(150deg, color-mix(in srgb, var(--surface) 94%, var(--accent)) 0%, var(--surface) 78%);
       box-shadow: 0 30px 78px rgba(0,0,0,.42), 0 5px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.04);
     }
@@ -1513,7 +1513,7 @@
     @media (max-width:420px) { .sa-header { flex-direction:column; } .sa-actions { width:100%; flex-direction:row; } .sa-actions .sa-button { flex:1; } .sa-create-form { grid-template-columns:1fr; } }
 
   </style>
-  <link rel="stylesheet" href="./brand-system.css?v=11" />
+  <link rel="stylesheet" href="./brand-system.css?v=24" />
 </head>
 <body class="daimi-customer">
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Görünüş yüklənir">
@@ -1558,7 +1558,7 @@
   <div class="app">
     <div class="top-bar">
       <div class="brand-pill">
-        <span class="brand-logo-frame"><img src="logo/erasebg-transformed.png" alt="" aria-hidden="true"></span>
+        <span class="brand-logo-frame"><img src="logo/daimi-logo.png?v=1" alt="" aria-hidden="true"></span>
         <div>
           <strong>Daimi</strong>
           <span>MÜŞTƏRİ KARTI</span>
@@ -1653,7 +1653,7 @@
           <div id="progressText" class="progress-text">0 / 5 möhür</div>
         </div>
         <div id="stampsGrid" class="stamps-grid"></div>
-        <div class="stamp-progress-track" role="progressbar" aria-label="Möhür hədəfi" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="stampProgressFill"></span></div>
+        <div class="stamp-progress-track" role="progressbar" aria-label="Möhür hədəfi" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="stampProgressFill"></span></div><div class="customer-card-name" aria-label="Kart sahibi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"></circle><path d="M5.5 20c.6-3.5 2.8-5.3 6.5-5.3s5.9 1.8 6.5 5.3"></path></svg><strong id="cardCustomerName">Müştəri</strong></div>
       </div>
       <div class="stats-row">
         <div class="stat-box stat-box-spent">
@@ -1661,7 +1661,7 @@
           <strong id="totalSpentText">0.00 AZN</strong>
         </div>
         <div class="stat-box bonus-stat-box">
-          <small><svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.3 1.7 2.9-.1.1 2.9L19 10l-1.7 2.5-.1 2.9-2.9-.1L12 17l-2.3-1.7-2.9.1-.1-2.9L5 10l1.7-2.5.1-2.9 2.9.1L12 3Z"></path><path d="m12 7.1 1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3 1-2.1Z"></path></svg>Bonusunuz</small>
+          <small><svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM2 7h20v4H2zM12 7v14"/><path d="M12 7H8.8a2.3 2.3 0 1 1 2.3-2.3V7Zm0 0h3.2a2.3 2.3 0 1 0-2.3-2.3V7Z"/></svg>Bonusunuz</small>
           <strong id="bonusBalanceText">
             <span id="bonusMainAmount">0.00 AZN</span>
             <span id="bonusCarryoverText">+ 0.00 AZN keçmişdən qalan</span>
@@ -2718,8 +2718,9 @@
         document.getElementById('bonusMainAmount').classList.toggle('hidden', textBonusMode);
         document.getElementById('bonusCarryoverText').classList.toggle('hidden', textBonusMode);
 
-        document.getElementById('customerName').textContent =
-          normalizeFullName([customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name) || 'Müştəri';
+        const customerDisplayName = normalizeFullName([customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name) || 'Müştəri';
+        document.getElementById('customerName').textContent = customerDisplayName;
+        document.getElementById('cardCustomerName').textContent = customerDisplayName;
         document.getElementById('customerId').textContent = t('ID: {{id}}', { id: customer.id });
         customerQr.replaceChildren();
         customerQr.dataset.customerId = customer.id;

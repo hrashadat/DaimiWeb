@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
@@ -10,11 +10,11 @@
   <meta property="og:title" content="Daimi — Personel və Admin" />
   <meta property="og:description" content="Müştəri skanı, loyallıq kartı ayarları və kampaniya idarəetməsi." />
   <meta property="og:type" content="website" />
-  <link rel="manifest" href="./manifest.json?v=2" />
+  <link rel="manifest" href="./manifest.json?v=4" />
   <link rel="stylesheet" href="./pwa.css" />
-  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=2" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2" />
-  <meta name="theme-color" content="#090b0e" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=4" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=4" />
+  <meta name="theme-color" content="#12130f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Daimi" />
@@ -61,7 +61,7 @@
       --danger: #a33d32;
       --success: #3d6b4e;
       --bonus-gold: #b45309;
-      --gold: #F59E0B;
+      --gold: #91BD25;
       --accent-soft: #fff1cc;
       --toggle-active: #18181b;
       --toggle-active-text: #fff9ec;
@@ -76,12 +76,12 @@
       --text: #f6f3ec;
       --muted: #b9b5ac;
       --accent: #fbbf24;
-      --accent-text: #211808;
+      --accent-text: #202510;
       --bonus-gold: #fbbf24;
-      --gold: #FBBF24;
+      --gold: #B7D943;
       --accent-soft: #3b321f;
       --toggle-active: #fbbf24;
-      --toggle-active-text: #211808;
+      --toggle-active-text: #202510;
       --shadow: 0 14px 34px rgba(0, 0, 0, .34);
     }
     * { box-sizing: border-box; }
@@ -492,11 +492,11 @@
       --border: #E9DFC9;
       --text: #18181B;
       --muted: #6B6255;
-      --accent: #F59E0B;
+      --accent: #91BD25;
       --accent-text: #18181B;
       --accent-soft: #FFF1CC;
       --bonus-gold: #B45309;
-      --gold: #F59E0B;
+      --gold: #91BD25;
       --toggle-active: #18181B;
       --toggle-active-text: #FFF9EC;
       --shadow: 0 12px 30px rgba(17,22,29,.08), 0 4px 12px color-mix(in srgb,var(--accent) 8%,transparent);
@@ -511,13 +511,13 @@
       --border: #373B45;
       --text: #F6F3EC;
       --muted: #B9B5AC;
-      --accent: #FBBF24;
-      --accent-text: #211808;
+      --accent: #B7D943;
+      --accent-text: #202510;
       --accent-soft: #3B321F;
-      --bonus-gold: #FBBF24;
-      --gold: #FBBF24;
-      --toggle-active: #FBBF24;
-      --toggle-active-text: #211808;
+      --bonus-gold: #B7D943;
+      --gold: #B7D943;
+      --toggle-active: #B7D943;
+      --toggle-active-text: #202510;
       --shadow: 0 14px 34px rgba(0, 0, 0, .34);
     }
     body.cashier-mode .topbar { padding: 0 2px; border-color: transparent; background: transparent; box-shadow: none; }
@@ -647,7 +647,7 @@
       min-height: 54px;
       border: 0;
       border-radius: 16px;
-      background: linear-gradient(110deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ea580c));
+      background: linear-gradient(110deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #8eae2c));
       box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 32%, transparent), inset 0 1px 0 rgba(255,255,255,.38);
     }
 
@@ -788,7 +788,7 @@
     #campaignMessageForm { display: block; }
     #campaignMessageForm .campaign-fields { margin-top: 14px; }
     #campaignMessageForm #campaignText { min-height: 115px; border-radius: 16px; font-family: inherit; }
-    #sendCampaignMessageBtn { min-height: 50px; background: linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent) 74%,#ea580c)); }
+    #sendCampaignMessageBtn { min-height: 50px; background: linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent) 74%,#8eae2c)); }
     #campaignMessageStatus { margin-top: 13px; padding: 0 4px; }
     body:not(.light-mode) #adminPanel .settings-theme-field { background: color-mix(in srgb,var(--surface) 86%,var(--accent)); }
     body:not(.light-mode) #adminPanel .campaign-panel-heading .sub { color: var(--muted); }
@@ -820,7 +820,7 @@
       .campaign-panel-heading { align-items: center; }
     }
   </style>
-  <link rel="stylesheet" href="./brand-system.css?v=3" />
+  <link rel="stylesheet" href="./brand-system.css?v=24" />
 </head>
 <body class="daimi-operations">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
@@ -836,7 +836,7 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-logo-frame"><img src="logo/erasebg-transformed.png" alt="Daimi loqosu" /></span>
+        <span class="brand-logo-frame"><img src="logo/daimi-logo.png?v=1" alt="Daimi loqosu" /></span>
         <div><strong>Daimi</strong><span>PERSONEL VƏ ADMİN</span></div>
       </div>
       <div class="top-actions">
