@@ -1238,3 +1238,105 @@ body.daimi-customer #customerCard #rewardBanner {
   font-size: 11px;
 }
 
+
+
+/* Let the loyalty card breathe on phones and keep the paid metrics aligned. */
+@media (max-width: 680px) {
+  body.daimi-customer #customerCard {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  body.daimi-customer #customerCard .loyalty-card-top {
+    aspect-ratio: 1.5 / 1;
+    min-height: 220px;
+    padding: 14px 16px 12px;
+  }
+  body.daimi-customer #customerCard > .stats-row {
+    gap: 9px;
+    margin: 0 0 14px;
+  }
+  body.daimi-customer #customerCard .stat-box {
+    min-height: 104px;
+    padding: 11px 9px;
+  }
+  body.daimi-customer #customerCard .stat-box-spent > small,
+  body.daimi-customer #customerCard .bonus-stat-box > small {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 36px;
+    margin-bottom: 6px;
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+  body.daimi-customer #customerCard .stat-box-spent > small .stat-icon,
+  body.daimi-customer #customerCard .bonus-stat-box > small .stat-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+  }
+  body.daimi-customer #customerCard .stat-box-spent > strong,
+  body.daimi-customer #customerCard .bonus-stat-box #bonusMainAmount {
+    font-size: 18px !important;
+    line-height: 1.15;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box #bonusCarryoverText {
+    font-size: 10px !important;
+    line-height: 1.25;
+  }
+}
+
+
+
+/* Promote the bonus balance on small screens. */
+@media (max-width: 680px) {
+  body.daimi-customer #customerCard > .stats-row {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 9px;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box {
+    order: -1;
+    min-height: 120px;
+    padding: 14px 16px;
+    border-width: 2px !important;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box > small {
+    min-height: 0;
+    margin-bottom: 8px;
+    font-size: 15px !important;
+    line-height: 1.25 !important;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box > small .stat-icon {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box #bonusMainAmount,
+  body.daimi-customer #customerCard .bonus-stat-box #bonusModeTextValue {
+    font-size: 24px !important;
+    line-height: 1.15;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box #bonusCarryoverText {
+    margin-top: 2px;
+    font-size: 11px !important;
+    line-height: 1.3;
+  }
+}
+
+
+
+/* Keep the total-paid label on two intentional, bold lines. */
+body.daimi-customer #customerCard .stat-box-spent > small {
+  font-weight: 850 !important;
+}
+body.daimi-customer #customerCard .stat-box-spent .spent-label-copy {
+  display: block;
+  min-width: 0;
+  font-size: inherit;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
