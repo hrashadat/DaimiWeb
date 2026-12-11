@@ -8,6 +8,7 @@ const { normalizeCard } = require('../lib/loyalty');
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const RESTAURANT_REQUIRED_FIELDS = ['id', 'slug', 'name'];
 const RESTAURANT_OPTIONAL_FIELDS = ['address', 'lat', 'lng', 'about', 'stamp_goal', 'stamp_card_theme', 'reward_text', 'bonus_description', 'bonus_mode', 'bonus_mode_text', 'bonus_fixed_amount', 'bonus_percent', 'phone', 'instagram'];
+const RESTAURANT_SUMMARY_FIELDS = ['address', 'lat', 'lng', 'stamp_goal', 'reward_text', 'bonus_mode', 'bonus_mode_text', 'bonus_fixed_amount', 'bonus_percent'];
 const CARD_REQUIRED_FIELDS = ['id', 'stamps_count'];
 const CARD_OPTIONAL_FIELDS = ['reward_unlocked', 'last_stamped_at', 'total_spent', 'bonus_balance', 'bonus_carryover'];
 
@@ -37,7 +38,10 @@ class CustomerRestaurantsService {
 
     const [linked, cards] = await Promise.all([
       fetch(url, key, `customers?phone=eq.${encodeQueryValue(profile.phone)}&select=id,restaurant_id`),
-      fetch(url, key, `loyalty_cards?visitor_token=eq.${encodeQueryValue(customerId)}&select=restaurant_id`)
+      fetchWithOptionalFields(this.repository, url, key,
+        fields => `loyalty_cards?visitor_token=eq.${encodeQueryValue(customerId)}&select=restaurant_id,${fields}`,
+        CARD_REQUIRED_FIELDS,
+        CARD_OPTIONAL_FIELDS)
     ]);
     const ids = [...new Set([...(linked || []).map(row => row.restaurant_id), ...(cards || []).map(row => row.restaurant_id)].filter(Boolean))];
     let registeredRestaurants = [];
@@ -51,7 +55,7 @@ class CustomerRestaurantsService {
     }
     const rootsById = new Map((registeredRestaurants || []).map(row => [row.id, row.parent_restaurant_id || row.id]));
     const restaurantIds = [...new Set(ids.map(id => rootsById.get(id) || id))];
-    return { profile, ids, restaurantIds, registeredRestaurants };
+    return { profile, ids, restaurantIds, registeredRestaurants, cards: cards || [] };
   }
 
   async loadOffers(url, key, customerId, restaurantRefs, registeredRestaurants) {
@@ -101,7 +105,7 @@ class CustomerRestaurantsService {
       const { url, key } = this.repository.getConfig();
       const context = await this.resolveCustomerRestaurants(url, key, customerId);
       if (context.error) return { statusCode: context.error.statusCode, headers: JSON_HEADERS, body: JSON.stringify(context.error.body) };
-      const { restaurantIds, registeredRestaurants } = context;
+      const { restaurantIds, registeredRestaurants, cards: customerCards } = context;
 
       if (restaurantId) {
         if (!restaurantIds.includes(restaurantId)) return { statusCode: 404, headers: JSON_HEADERS, body: JSON.stringify({ error: 'Restoran hesabınızda tapılmadı.' }) };
@@ -117,9 +121,17 @@ class CustomerRestaurantsService {
       if (summaryOnly) {
         const offersOnly = event.queryStringParameters?.offersOnly === '1';
         const refs = restaurantIds.length
-          ? await fetchWithOptionalFields(this.repository, url, key, fields => `restaurants?id=in.(${restaurantIds.map(encodeQueryValue).join(',')})&is_active=eq.true&is_paid=eq.true&payment_status=eq.active&select=${fields}&order=name.asc`, RESTAURANT_REQUIRED_FIELDS, ['address', 'lat', 'lng'])
+          ? await fetchWithOptionalFields(this.repository, url, key, fields => `restaurants?id=in.(${restaurantIds.map(encodeQueryValue).join(',')})&is_active=eq.true&is_paid=eq.true&payment_status=eq.active&select=${fields}&order=name.asc`, RESTAURANT_REQUIRED_FIELDS, RESTAURANT_SUMMARY_FIELDS)
           : [];
         const offers = offersOnly ? await this.loadOffers(url, key, customerId, refs || [], registeredRestaurants) : undefined;
+        if (!offersOnly) {
+          const cardsByRestaurant = new Map((customerCards || []).map(card => [card.restaurant_id, card]));
+          const restaurantsWithCards = (refs || []).map(restaurant => ({
+            ...restaurant,
+            card: normalizeCard(restaurant, cardsByRestaurant.get(restaurant.id) || {})
+          })).filter(item => item.card.stamps_count > 0);
+          return { statusCode: 200, headers: JSON_HEADERS, body: JSON.stringify({ restaurant_refs: restaurantsWithCards, registered_slugs: (registeredRestaurants || []).map(row => row.slug).filter(Boolean) }) };
+        }
         const body = offersOnly
           ? { offers, registered_slugs: (registeredRestaurants || []).map(row => row.slug).filter(Boolean) }
           : { restaurant_refs: refs || [], registered_slugs: (registeredRestaurants || []).map(row => row.slug).filter(Boolean) };

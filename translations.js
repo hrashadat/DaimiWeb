@@ -67,6 +67,7 @@
     'Bonusunuz': ['Ваш бонус', 'Your bonus'],
     'Dolu xana': ['Заполнено', 'Filled'],
     'Bonusadək qalıb': ['Осталось до бонуса', 'Stamps until bonus'],
+    'Hələ möhür qazanılmış obyekt yoxdur.': ['Пока нет заведений, где вы получили печати.', 'No places with earned stamps yet.'],
     '{{count}} xana': ['{{count}} ячеек', '{{count}} stamps'],
     'Restoranın bonusu': ['Бонус ресторана', 'Restaurant bonus'],
     'Bonus səhifəsinə keç': ['Перейти к бонусной карте', 'Go to bonus page'],

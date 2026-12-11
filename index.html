@@ -1718,7 +1718,7 @@
   </div>
 
   <script src="bonus-text.js?v=1"></script>
-  <script src="translations.js?v=6"></script>
+  <script src="translations.js?v=7"></script>
   <script src="pwa.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -2307,6 +2307,7 @@
         let accountRestaurantSlugs = [];
         let accountSubscriptionSlugs = [];
         let accountOffers = [];
+        let accountOffersLoaded = false;
         const accountKey = 'daimi_customer_account';
         initAccountCodeEditor(() => { try { return JSON.parse(localStorage.getItem(accountKey) || 'null'); } catch { return null; } });
         let restaurants = [];
@@ -2354,6 +2355,7 @@
           globalHomeContent.classList.remove('hidden'); accountPageNav.classList.remove('hidden');
           accountSection.classList.add('hidden'); directory.classList.add('hidden'); accountDetails.classList.remove('hidden');
           document.querySelectorAll('#accountPageNav .account-nav-button').forEach(button => { button.classList.toggle('active', button.id === 'accountDetailsBtn'); button.toggleAttribute('aria-current', button.id === 'accountDetailsBtn'); });
+          loadAccountOffersForProfile(profile);
           renderAccountOffers(accountOffers);
         };
         document.getElementById('registeredPlacesBtn').onclick = () => {
@@ -2364,35 +2366,29 @@
         };
         document.getElementById('discoverPlacesBtn').onclick = () => showAccountPage('discover');
         const showAccount = async profile => {
-          setSettingsAccountAvailable(true); localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren(); const initialLoading = document.createElement('p'); initialLoading.className = 'account-list-loading'; initialLoading.setAttribute('role', 'status'); initialLoading.textContent = 'Obyektlər yüklənir…'; accountList.append(initialLoading); accountOffers = []; accountOffersLoading = true; accountOffersLoadError = ''; renderAccountOffers(accountOffers); renderAccountProfileInfo(profile); updatePushOptInLabel();
+          setSettingsAccountAvailable(true); localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren(); const initialLoading = document.createElement('p'); initialLoading.className = 'account-list-loading'; initialLoading.setAttribute('role', 'status'); initialLoading.textContent = 'Obyektlər yüklənir…'; accountList.append(initialLoading); accountOffers = []; accountOffersLoaded = false; accountOffersLoading = false; accountOffersLoadError = ''; renderAccountOffers(accountOffers); renderAccountProfileInfo(profile); updatePushOptInLabel();
           try {
             const response = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1`), { cache: 'no-store' });
             const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Restoranlar yüklənmədi.');
-            accountOffers = data.offers || []; accountOffersLoading = false; accountOffersLoadError = ''; renderAccountOffers(accountOffers);
-            const accountPlaces = data.restaurant_refs || [];
+            const accountPlaces = (data.restaurant_refs || []).filter(place => Number(place.card?.stamps_count) > 0);
             accountRestaurantSlugs = accountPlaces.map(item => item.slug).filter(Boolean);
             accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])];
-            fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1&offersOnly=1`), { cache: 'no-store' })
-              .then(response => response.json()).then(offersData => { if (offersData.offers) { accountOffers = offersData.offers; renderAccountOffers(accountOffers); } })
-              .catch(() => {});
             initialLoading.remove();
-            if (!accountPlaces.length) { const empty = document.createElement('p'); empty.textContent = 'Hesabınızda restoran kartı yoxdur.'; accountList.append(empty); }
-            const loadingMore = document.createElement('p'); loadingMore.className = 'account-list-loading'; loadingMore.setAttribute('role', 'status');
-            for (const [index, restaurantRef] of accountPlaces.entries()) {
+            if (!accountPlaces.length) { const empty = document.createElement('p'); empty.textContent = t('Hələ möhür qazanılmış obyekt yoxdur.'); accountList.append(empty); }
+            for (const restaurantRef of accountPlaces) {
               let restaurant = restaurantRef;
-              loadingMore.textContent = `Obyekt yüklənir… ${index + 1}/${accountPlaces.length}`;
-              if (!loadingMore.isConnected) accountList.append(loadingMore);
-              let card;
-              try {
-                const cardResponse = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&restaurantId=${encodeURIComponent(restaurant.id)}`), { cache: 'no-store' });
-                const cardData = await cardResponse.json();
-                if (!cardResponse.ok) throw new Error(cardData.error || 'Kart yüklənmədi.');
-                restaurant = cardData.restaurant || restaurantRef;
-                card = cardData.card || {};
-                loadingMore.remove();
-              } catch (error) {
-                const failed = document.createElement('p'); failed.className = 'account-list-loading'; failed.textContent = `${restaurant.name || 'Restoran'}: ${error.message}`; accountList.insertBefore(failed, loadingMore);
-                continue;
+              let card = restaurantRef.card || null;
+              if (!card) {
+                try {
+                  const cardResponse = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&restaurantId=${encodeURIComponent(restaurant.id)}`), { cache: 'no-store' });
+                  const cardData = await cardResponse.json();
+                  if (!cardResponse.ok) throw new Error(cardData.error || 'Kart yüklənmədi.');
+                  restaurant = cardData.restaurant || restaurantRef;
+                  card = cardData.card || {};
+                } catch (error) {
+                  const failed = document.createElement('p'); failed.className = 'account-list-loading'; failed.textContent = `${restaurant.name || 'Restoran'}: ${error.message}`; accountList.append(failed);
+                  continue;
+                }
               }
               const row = document.createElement('article'); row.className = 'account-restaurant-item';
               const heading = document.createElement('h2'); const enter = document.createElement('a'); enter.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enter.textContent = restaurant.name || 'Restoran'; heading.append(enter);
@@ -2417,10 +2413,24 @@
               [[`${stamps} / ${goal}`, t('Dolu xana')], [t('{{count}} xana', { count: Math.max(0, goal - stamps) }), t('Bonusadək qalıb')], [displayedBonus, t('Bonusunuz')], [restaurantBonus, t('Restoranın bonusu')]].forEach(([value, label]) => { const metric = document.createElement('div'); metric.className = 'account-metric'; const caption = document.createElement('span'); caption.textContent = label; const strong = document.createElement('strong'); strong.textContent = value; metric.append(caption, strong); metrics.append(metric); });
               const enterButton = document.createElement('a'); enterButton.className = 'btn-secondary account-bonus-link'; enterButton.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enterButton.textContent = t('Bonus səhifəsinə keç');
               row.append(heading, metrics, enterButton); if (restaurant.address) { const address = document.createElement('p'); address.className = 'account-restaurant-place'; address.textContent = restaurant.address; row.append(address); } const map = mapLink(restaurant); if (map) { map.style.cssText = 'display:inline-block;margin-top:10px'; row.append(map); } accountList.append(row);
-              if (index < accountPlaces.length - 1) { loadingMore.textContent = `Yüklənib ${index + 1}/${accountPlaces.length} · növbəti obyekt yüklənir…`; accountList.append(loadingMore); await new Promise(resolve => requestAnimationFrame(resolve)); }
             }
-            loadingMore.remove();
           } catch (error) { accountOffersLoading = false; accountOffersLoadError = 'Mesajlar yüklənmədi. Bir az sonra yenidən yoxlayın.'; renderAccountOffers([]); initialLoading.remove(); const message = document.createElement('p'); message.textContent = error.message; accountList.append(message); }
+        };
+        const loadAccountOffersForProfile = async profile => {
+          if (!profile?.id || accountOffersLoaded || accountOffersLoading) return;
+          accountOffersLoading = true; accountOffersLoadError = ''; renderAccountOffers([]);
+          try {
+            const response = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1&offersOnly=1`), { cache: 'no-store' });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Mesajlar yüklənmədi.');
+            accountOffers = data.offers || [];
+            accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])];
+            accountOffersLoaded = true;
+          } catch {
+            accountOffersLoadError = 'Mesajlar yüklənmədi. Bir az sonra yenidən yoxlayın.';
+          } finally {
+            accountOffersLoading = false; renderAccountOffers(accountOffers);
+          }
         };
         fetch(window.apiUrl('/.netlify/functions/public-restaurants')).then(response => response.json()).then(async data => {
           restaurants = data.restaurants || [];
