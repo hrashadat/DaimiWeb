@@ -67,8 +67,16 @@ class MobileLoginService {
     if (!matchedCustomers.length) return jsonResponse(401, { error: 'Telefon nömrəsi və ya şifrə yanlışdır.' });
 
     const restaurantIds = [...new Set(matchedCustomers.map(customer => customer.restaurant_id))];
-    const restaurants = await sbFetch(url, key,
-      `restaurants?id=in.(${restaurantIds.map(id => encodeQueryValue(id)).join(',')})&select=id,slug,name,stamp_goal,reward_text,bonus_mode_text,bonus_mode,bonus_fixed_amount,bonus_percent,address,lat,lng`);
+    const restaurantIdsQuery = restaurantIds.map(id => encodeQueryValue(id)).join(',');
+    let restaurants;
+    try {
+      restaurants = await sbFetch(url, key,
+        `restaurants?id=in.(${restaurantIdsQuery})&select=id,slug,name,stamp_goal,reward_text,bonus_mode_text,bonus_mode,bonus_fixed_amount,bonus_percent,address,lat,lng`);
+    } catch (error) {
+      if (!['42703', 'PGRST204'].includes(error.code) || !/bonus_mode_text/i.test(error.message || '')) throw error;
+      restaurants = await sbFetch(url, key,
+        `restaurants?id=in.(${restaurantIdsQuery})&select=id,slug,name,stamp_goal,reward_text,bonus_mode,bonus_fixed_amount,bonus_percent,address,lat,lng`);
+    }
     const restaurantsById = new Map((restaurants || []).map(restaurant => [restaurant.id, restaurant]));
 
     const customerCards = await Promise.all(matchedCustomers.map(async customer => {

@@ -11,7 +11,22 @@ class PublicRestaurantsService {
   if (event.httpMethod !== 'GET') return { statusCode: 405, body: '' };
   try {
     const { url, key } = getSupabaseConfig();
-    const rows = await sbFetch(url, key, 'restaurants?is_active=eq.true&is_paid=eq.true&payment_status=eq.active&select=id,slug,name,about,address,lat,lng,phone,instagram,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent,reward_text,bonus_mode_text&order=name.asc');
+    const fields = ['id', 'slug', 'name', 'about', 'address', 'lat', 'lng', 'phone', 'instagram', 'stamp_goal', 'bonus_mode', 'bonus_fixed_amount', 'bonus_percent', 'reward_text', 'bonus_mode_text'];
+    let rows;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        rows = await sbFetch(url, key, `restaurants?is_active=eq.true&is_paid=eq.true&payment_status=eq.active&select=${fields.join(',')}&order=name.asc`);
+        break;
+      } catch (error) {
+        const missingColumn = error.code === 'PGRST204'
+          ? String(error.message || '').match(/Could not find the '([^']+)' column/i)?.[1]
+          : error.code === '42703'
+            ? String(error.message || '').match(/column\s+(?:[\w"]+\.)?"?([\w]+)"?/i)?.[1]
+            : null;
+        if (!['reward_text', 'bonus_mode_text'].includes(missingColumn) || !fields.includes(missingColumn)) throw error;
+        fields.splice(fields.indexOf(missingColumn), 1);
+      }
+    }
     return { statusCode: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, body: JSON.stringify({ restaurants: rows || [] }) };
   } catch (error) {
     console.error('public-restaurants error:', error.code || error.message);

@@ -1744,6 +1744,7 @@
   </script>
   <script>
     (function () {
+      const t = (text, replacements) => window.DaimiI18n.t(text, replacements);
       const params = new URLSearchParams(window.location.search);
       const requestedSlug = params.get('slug');
       const slug = typeof requestedSlug === 'string' ? requestedSlug.trim().toLowerCase() : '';
@@ -2562,7 +2563,6 @@
       const venueAboutToggle = document.getElementById('venueAboutToggle');
       const venueDetails = document.getElementById('venueDetails');
       const loadingOverlay = document.getElementById('loadingOverlay');
-      const t = (text, replacements) => window.DaimiI18n.t(text, replacements);
       function requestAutomaticNotifications() {
         if (pendingLoadingRequests > 0 || !customer || customerCard.classList.contains('hidden') || customer.id === autoPushRequestForCustomer || !window.DaimiPush) return;
         autoPushRequestForCustomer = customer.id;
