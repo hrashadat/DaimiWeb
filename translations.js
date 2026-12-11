@@ -71,6 +71,7 @@
     'Bonus səhifəsinə keç': ['Перейти к бонусной карте', 'Go to bonus page'],
     'BONUS': ['БОНУС', 'BONUS'],
     'ÜMUMİ HESABIN {{percent}} FAİZİ BONUS': ['БОНУС {{percent}}% ОТ ОБЩЕГО СЧЁТА', '{{percent}}% OF THE BILL AS BONUS'],
+    '{{percent}} FAIZ BONUS': ['{{percent}}% БОНУС', '{{percent}}% BONUS'],
     '{{percent}}% bonus': ['{{percent}}% бонуса', '{{percent}}% bonus'],
     '{{amount}} AZN bonus': ['{{amount}} AZN бонуса', '{{amount}} AZN bonus'],
     'Keçmişdən qalan: {{amount}} AZN': ['Остаток с прошлого периода: {{amount}} AZN', 'Remaining from previous balance: {{amount}} AZN'],
@@ -437,11 +438,13 @@
         }
         if (output === text) {
           const percentBonus = text.match(/^(\d+(?:[.,]\d+)?)%\s*bonus$/i);
+          const faizBonus = text.match(/^(\d+(?:[.,]\d+)?)\s+FA[Iİ]Z\s+BONUS$/i);
           const billBonus = text.match(/^ÜMUMİ HESABIN\s+(\d+(?:[.,]\d+)?)\s+FAİZİ\s+BONUS$/i);
-          const localizedPercentBonus = text.match(/^(\d+(?:[.,]\d+)?)%\s*(?:bonus|бонуса)$/i);
+          const localizedPercentBonus = text.match(/^(\d+(?:[.,]\d+)?)%\s*(?:bonus|бонус(?:а)?)$/i);
           const localizedStampCount = text.match(/^(\d+)\s+(?:stamps|ячеек)$/i);
           const localizedFixedBonus = text.match(/^(\d+(?:[.,]\d+)?)\s+AZN\s+(?:bonus|бонуса)$/i);
           if (percentBonus || localizedPercentBonus) output = translations['{{percent}}% bonus'][languageIndex].replace('{{percent}}', (percentBonus || localizedPercentBonus)[1]);
+          else if (faizBonus) output = translations['{{percent}} FAIZ BONUS'][languageIndex].replace('{{percent}}', faizBonus[1]);
           else if (billBonus) output = translations['ÜMUMİ HESABIN {{percent}} FAİZİ BONUS'][languageIndex].replace('{{percent}}', billBonus[1]);
           else if (localizedStampCount) output = translations['{{count}} xana'][languageIndex].replace('{{count}}', localizedStampCount[1]);
           else if (localizedFixedBonus) output = translations['{{amount}} AZN bonus'][languageIndex].replace('{{amount}}', localizedFixedBonus[1]);
