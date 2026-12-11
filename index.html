@@ -1478,6 +1478,7 @@
     .sa-create-form { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:10px; margin:0 0 14px; padding:15px; border:1px solid var(--border); border-radius:16px; background:color-mix(in srgb,var(--surface-soft) 66%,transparent); }
     .sa-create-field, .sa-credentials label { display:grid; min-width:0; gap:7px; color:var(--text-muted); font-size:13px; font-weight:700; }
     .sa-create-field input { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:transparent; color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .sa-create-field input::placeholder { color:var(--text-muted); opacity:.82; }
     .sa-create-field select { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:transparent; color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
     .sa-notice { margin:0 0 14px; padding:12px 14px; border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border)); border-radius:12px; background:var(--surface-soft); color:var(--text-main); font-size:14px; }
     .sa-list { display:grid; gap:10px; }
@@ -1840,12 +1841,12 @@
             const lngField = makeField('Uzunluq (longitude)', 'lng', '49.8671', 30); lngField.input.type = 'number'; lngField.input.step = 'any'; lngField.input.required = false;
             const locate = document.createElement('button'); locate.type = 'button'; locate.className = 'sa-button'; locate.textContent = 'Konumumu götür'; locate.onclick = () => { if (!navigator.geolocation) { alert('Konum əlçatan deyil.'); return; } locate.disabled = true; navigator.geolocation.getCurrentPosition(p => { latField.input.value = p.coords.latitude.toFixed(6); lngField.input.value = p.coords.longitude.toFixed(6); locate.disabled = false; }, () => { locate.disabled = false; alert('Konumu almaq mümkün olmadı. Koordinatları əl ilə daxil edin.'); }, { enableHighAccuracy: true, timeout: 12000 }); };
             const adminField = makeField('Admin kodu', 'admin_code', 'Öz admin kodunuzu daxil edin', 256);
-            const rewardField = makeField('Qazanılacaq bonus', 'reward_text', 'Məsələn, 1 kofe və ya 10%', 80);
+            const rewardField = makeField('Qazanılacaq bonus mətni', 'reward_text', 'Məsələn, 1 kofe və ya 10%', 80);
             const bonusModeLabel = document.createElement('label'); bonusModeLabel.className = 'sa-create-field'; bonusModeLabel.append('Bonus rejimi');
             const bonusModeSelect = document.createElement('select'); bonusModeSelect.name = 'bonus_mode';
             [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; bonusModeSelect.append(option); });
             bonusModeSelect.value = 'percent'; bonusModeLabel.append(bonusModeSelect);
-            const bonusValueField = makeField('Bonus faizi (%)', 'bonus_value', '10', 16); bonusValueField.input.type = 'number'; bonusValueField.input.min = '0'; bonusValueField.input.max = '100'; bonusValueField.input.step = '0.01'; bonusValueField.input.value = '10';
+            const bonusValueField = makeField('Bonus faizi (%)', 'bonus_value', 'Məsələn, 10', 16); bonusValueField.input.type = 'number'; bonusValueField.input.min = '0'; bonusValueField.input.max = '100'; bonusValueField.input.step = '0.01';
             bonusModeSelect.addEventListener('change', () => {
               const isText = bonusModeSelect.value === 'text';
               bonusValueField.label.firstChild.textContent = bonusModeSelect.value === 'fixed' ? 'Bonus məbləği (AZN)' : isText ? 'Bonus mətni' : 'Bonus faizi (%)';
@@ -1855,8 +1856,8 @@
               bonusValueField.input.step = isText ? '' : '0.01';
               if (isText) bonusValueField.input.maxLength = 120;
               else bonusValueField.input.removeAttribute('maxlength');
-              bonusValueField.input.value = isText ? 'BONUS' : '10';
-              bonusValueField.input.placeholder = isText ? 'Bonus mətni' : '10';
+              bonusValueField.input.value = '';
+              bonusValueField.input.placeholder = isText ? 'Məsələn, 1 kofe' : bonusModeSelect.value === 'fixed' ? 'Məsələn, 5' : 'Məsələn, 10';
             });
             const submit = document.createElement('button'); submit.className = 'sa-button sa-button-primary'; submit.type = 'submit'; submit.textContent = 'Yarat';
             const cancel = document.createElement('button'); cancel.className = 'sa-button'; cancel.type = 'button'; cancel.textContent = 'Ləğv et'; cancel.onclick = () => { form.remove(); add.setAttribute('aria-expanded', 'false'); };
