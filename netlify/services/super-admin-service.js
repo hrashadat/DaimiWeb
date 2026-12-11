@@ -2,7 +2,7 @@ const { SupabaseRepository } = require('../repositories/supabase-repository');
 const { randomBytes } = require('crypto');
 const { getSupabaseConfig, sbFetch } = require('../lib/supabase');
 const { secureHandler } = require('../lib/security');
-const { parseJsonObject, isValidRestaurantSlug, constantTimeEqual, isWeakPin } = require('../lib/request');
+const { parseJsonObject, isValidRestaurantSlug, isValidUuid, constantTimeEqual, isWeakPin } = require('../lib/request');
 
 const response = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 const safe = row => { const { admin_code, pin_code, ...visible } = row; return visible; };
@@ -23,6 +23,18 @@ class SuperAdminService {
     if (body.action === 'list') {
       const rows = await sbFetch(url, key, 'restaurants?select=id,slug,name,parent_restaurant_id,is_active,is_paid,payment_status,created_at&order=name.asc');
       return response(200, { restaurants: (rows || []).map(safe) });
+    }
+    if (body.action === 'settings') {
+      if (!isValidUuid(body.id)) return response(400, { error: 'Restoran ID-si yanlışdır.' });
+      const fields = 'id,name,address,about,phone,instagram,stamp_goal,reward_text,bonus_description,bonus_mode,bonus_mode_text,bonus_fixed_amount,bonus_percent,stamp_card_theme,campaign_default_hours,campaign_default_message,parent_restaurant_id';
+      const rows = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(body.id)}&select=${fields}&limit=1`);
+      const restaurant = rows?.[0];
+      if (!restaurant) return response(404, { error: 'Restoran tapılmadı.' });
+      if (restaurant.parent_restaurant_id) {
+        const parent = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(restaurant.parent_restaurant_id)}&select=stamp_goal,reward_text,bonus_description,bonus_mode,bonus_mode_text,bonus_fixed_amount,bonus_percent,stamp_card_theme&limit=1`);
+        if (parent?.[0]) Object.assign(restaurant, parent[0]);
+      }
+      return response(200, { restaurant: safe(restaurant) });
     }
     if (body.action === 'create-branch') {
       const parentId = typeof body.parent_restaurant_id === 'string' ? body.parent_restaurant_id.trim() : '';
@@ -144,13 +156,91 @@ class SuperAdminService {
       const rows = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(body.id)}&select=id`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(patch) });
       return rows?.[0] ? response(200, { ok: true }) : response(404, { error: 'Restoran tapılmadı.' });
     }
+    if (body.action === 'update-settings') {
+      if (!isValidUuid(body.id)) return response(400, { error: 'Restoran ID-si yanlışdır.' });
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      const address = typeof body.address === 'string' ? body.address.trim() : '';
+      const about = typeof body.about === 'string' ? body.about.trim() : '';
+      const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+      const instagram = typeof body.instagram === 'string' ? body.instagram.trim() : '';
+      const rewardText = typeof body.reward_text === 'string' ? body.reward_text.trim() : '';
+      const bonusDescription = typeof body.bonus_description === 'string' ? body.bonus_description.trim() : '';
+      const bonusModeText = typeof body.bonus_mode_text === 'string' ? body.bonus_mode_text.trim() : '';
+      const bonusMode = typeof body.bonus_mode === 'string' ? body.bonus_mode.trim().toLowerCase() : '';
+      const stampCardTheme = typeof body.stamp_card_theme === 'string' ? body.stamp_card_theme.trim() : '';
+      const campaignDefaultHours = Number(body.campaign_default_hours);
+      const campaignDefaultMessage = typeof body.campaign_default_message === 'string' ? body.campaign_default_message.trim() : '';
+      const stampGoal = Number(body.stamp_goal);
+      const bonusValue = Number(body.bonus_value);
+      const validThemes = ['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum', 'sunset-ember', 'midnight-carbon', 'emerald-matcha', 'royal-cobalt', 'berry-velvet', 'espresso-roast', 'ocean-teal', 'solar-amber', 'slate-minimal', 'neon-violet'];
+      const bonusValueInvalid = bonusMode === 'text'
+        ? !bonusModeText || Array.from(bonusModeText).length > 120
+        : !Number.isFinite(bonusValue) || bonusValue < 0 || Math.round(bonusValue * 100) !== bonusValue * 100 || (bonusMode === 'percent' && bonusValue > 100) || (bonusMode === 'fixed' && bonusValue > 99999999.99);
+      if (name.length < 2 || name.length > 200 || address.length > 500 || about.length > 3000 || phone.length > 40 || instagram.length > 200 || rewardText.length > 80 || bonusDescription.length > 1000 || !Number.isInteger(stampGoal) || stampGoal < 1 || stampGoal > 16 || !validThemes.includes(stampCardTheme) || !Number.isInteger(campaignDefaultHours) || campaignDefaultHours < 1 || campaignDefaultHours > 720 || campaignDefaultMessage.length > 2000) {
+        return response(400, { error: 'Restoran məlumatlarını yoxlayın. Möhür hədəfi 1–16 arasında olmalıdır.' });
+      }
+      if (!['fixed', 'percent', 'text'].includes(bonusMode) || bonusValueInvalid) return response(400, { error: 'Bonus rejimini və dəyərini düzgün daxil edin.' });
+      const current = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(body.id)}&select=id,parent_restaurant_id&limit=1`);
+      if (!current?.[0]) return response(404, { error: 'Restoran tapılmadı.' });
+      const detailsPatch = { name, address, about, phone, instagram };
+      const loyaltyPatch = {
+        stamp_goal: stampGoal,
+        reward_text: rewardText || 'Bonus',
+        bonus_description: bonusDescription,
+        bonus_mode: bonusMode,
+        bonus_mode_text: bonusMode === 'text' ? bonusModeText : '',
+        bonus_fixed_amount: bonusMode === 'fixed' ? bonusValue : 10,
+        bonus_percent: bonusMode === 'percent' ? bonusValue : 0,
+        stamp_card_theme: stampCardTheme
+      };
+      detailsPatch.campaign_default_hours = campaignDefaultHours;
+      detailsPatch.campaign_default_message = campaignDefaultMessage;
+      const details = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(body.id)}&select=id`, {
+        method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(current[0].parent_restaurant_id ? detailsPatch : { ...detailsPatch, ...loyaltyPatch })
+      });
+      if (!details?.[0]) return response(404, { error: 'Restoran tapılmadı.' });
+      if (current[0].parent_restaurant_id) {
+        const parent = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(current[0].parent_restaurant_id)}&select=id`, {
+          method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(loyaltyPatch)
+        });
+        if (!parent?.[0]) return response(404, { error: 'Əsas restoran tapılmadı.' });
+      }
+      return response(200, { ok: true });
+    }
     if (body.action === 'payment') {
       if (typeof body.id !== 'string' || !['active', 'inactive', 'suspended'].includes(body.payment_status)) return response(400, { error: 'Restoran və ödəniş statusu düzgün göstərilməyib.' });
       const rows = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(body.id)}&select=id,slug,name,is_active,is_paid,payment_status,created_at`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ is_active: body.payment_status === 'active', is_paid: body.payment_status === 'active', payment_status: body.payment_status }) });
       return rows?.[0] ? response(200, { restaurant: safe(rows[0]) }) : response(404, { error: 'Restoran tapılmadı.' });
     }
+    if (body.action === 'clear-customer-data') {
+      if (!isValidUuid(body.id)) return response(400, { error: 'Restoran ID-si yanlışdır.' });
+      const rootRows = await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(body.id)}&select=id&limit=1`);
+      if (!rootRows?.[0]) return response(404, { error: 'Restoran tapılmadı.' });
+      const restaurantIds = [body.id];
+      let parentIds = [body.id];
+      while (parentIds.length) {
+        const parentFilter = `in.(${parentIds.map(value => encodeURIComponent(value)).join(',')})`;
+        const branches = await sbFetch(url, key, `restaurants?parent_restaurant_id=${parentFilter}&select=id`);
+        const descendants = (branches || []).map(branch => branch.id).filter(id => !restaurantIds.includes(id));
+        restaurantIds.push(...descendants);
+        parentIds = descendants;
+      }
+      const restaurantFilter = `in.(${restaurantIds.map(value => encodeURIComponent(value)).join(',')})`;
+      const removeRows = async (table, filter) => {
+        const removed = await sbFetch(url, key, `${table}?${filter}&select=id`, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+        return Array.isArray(removed) ? removed.length : 0;
+      };
+      const counts = {};
+      counts.transactions = await removeRows('card_transactions', `restaurant_id=${restaurantFilter}`);
+      counts.cards = await removeRows('loyalty_cards', `restaurant_id=${restaurantFilter}`);
+      counts.campaignLogs = await removeRows('campaign_logs', `restaurant_id=${restaurantFilter}`);
+      counts.bonusBoosts = await removeRows('bonus_boosts', `restaurant_id=${restaurantFilter}`);
+      counts.pushSubscriptions = await removeRows('push_subscriptions', `restaurant_id=${restaurantFilter}`);
+      counts.customers = await removeRows('customers', `restaurant_id=${restaurantFilter}`);
+      return response(200, { ok: true, restaurants: restaurantIds.length, deleted: counts });
+    }
     if (body.action === 'delete') {
-      if (typeof body.id !== 'string') return response(400, { error: 'Restoran ID-si yanlışdır.' });
+      if (!isValidUuid(body.id)) return response(400, { error: 'Restoran ID-si yanlışdır.' });
       await sbFetch(url, key, `restaurants?id=eq.${encodeURIComponent(body.id)}`, { method: 'DELETE' });
       return response(200, { ok: true });
     }

@@ -1473,12 +1473,12 @@
     .sa-button-danger { border-color:#a33d32; background:#a33d32; color:#fff; }
     .sa-button-danger:hover:not(:disabled) { background:#872e26; }
     .sa-button:disabled { cursor:wait; opacity:.6; }
-    .sa-search { display:block; width:100%; min-height:48px; margin:0 0 14px; padding:11px 14px; border:1px solid var(--border); border-radius:13px; outline:none; background:var(--surface-soft); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .sa-search { display:block; width:100%; min-height:48px; margin:0 0 14px; padding:11px 14px; border:1px solid var(--border); border-radius:13px; outline:none; background:color-mix(in srgb,var(--surface-soft) 66%,transparent); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
     .sa-search:focus, .sa-create-field input:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
-    .sa-create-form { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:10px; margin:0 0 14px; padding:15px; border:1px solid var(--border); border-radius:16px; background:var(--surface-soft); }
+    .sa-create-form { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:10px; margin:0 0 14px; padding:15px; border:1px solid var(--border); border-radius:16px; background:color-mix(in srgb,var(--surface-soft) 66%,transparent); }
     .sa-create-field, .sa-credentials label { display:grid; min-width:0; gap:7px; color:var(--text-muted); font-size:13px; font-weight:700; }
-    .sa-create-field input { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:var(--surface); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
-    .sa-create-field select { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:var(--surface); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .sa-create-field input { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:color-mix(in srgb,var(--surface) 58%,transparent); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .sa-create-field select { width:100%; min-width:0; min-height:43px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:color-mix(in srgb,var(--surface) 58%,transparent); color:var(--text-main); font:15px system-ui,-apple-system,"Segoe UI",sans-serif; }
     .sa-notice { margin:0 0 14px; padding:12px 14px; border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border)); border-radius:12px; background:var(--surface-soft); color:var(--text-main); font-size:14px; }
     .sa-list { display:grid; gap:10px; }
     .sa-row { display:grid; grid-template-columns:minmax(180px,1fr) auto; align-items:center; gap:14px; padding:15px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
@@ -1489,8 +1489,11 @@
     .sa-status { display:inline-flex; align-items:center; gap:7px; margin-top:9px; padding:5px 9px; border:1px solid rgba(61,107,78,.3); border-radius:999px; background:rgba(61,107,78,.09); color:#3d6b4e; font-size:12px; font-weight:750; }
     .sa-status::before { width:7px; height:7px; border-radius:50%; background:currentColor; content:""; }
     .sa-status.is-off { border-color:rgba(163,61,50,.3); background:rgba(163,61,50,.08); color:#a33d32; }
-    .sa-credentials { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:10px; margin-top:-2px; padding:14px; border:1px solid var(--border); border-top:0; border-radius:0 0 15px 15px; background:var(--surface-soft); color:var(--text-main); }
+    .sa-credentials { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:10px; margin-top:-2px; padding:14px; border:1px solid var(--border); border-top:0; border-radius:0 0 15px 15px; background:color-mix(in srgb,var(--surface-soft) 66%,transparent); color:var(--text-main); }
     .sa-credentials .sa-search { margin:0; }
+    .sa-settings-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:10px; margin-top:-2px; padding:14px; border:1px solid var(--border); border-top:0; border-radius:0 0 15px 15px; background:color-mix(in srgb,var(--surface-soft) 66%,transparent); }
+    .sa-settings-form .sa-create-field textarea { width:100%; min-height:76px; resize:vertical; padding:10px 12px; border:1px solid var(--border); border-radius:11px; outline:none; background:color-mix(in srgb,var(--surface) 58%,transparent); color:var(--text-main); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .sa-settings-form .sa-field-wide { grid-column:span 2; }
     .sa-qr-tools { display:grid; grid-template-columns:182px minmax(0,1fr); align-items:center; gap:16px; margin-top:-2px; padding:14px; border:1px solid var(--border); border-top:0; border-radius:0 0 15px 15px; background:var(--surface-soft); }
     .sa-qr-preview { display:grid; width:182px; height:182px; place-items:center; padding:9px; border:1px solid var(--border); border-radius:13px; background:#fff; }
     .sa-qr-preview img, .sa-qr-preview canvas { display:block; max-width:100%; height:auto; }
@@ -1511,6 +1514,8 @@
       .sa-create-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .sa-create-field { grid-column:1 / -1; }
       .sa-credentials { grid-template-columns:1fr; }
+      .sa-settings-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .sa-settings-form .sa-field-wide { grid-column:1 / -1; }
       .sa-qr-tools { grid-template-columns:1fr; }
       .sa-qr-preview { width:min(100%,182px); margin:auto; }
     }
@@ -1804,8 +1809,8 @@
       async function openSuperAdmin() {
         const code = prompt('Super Admin kodunu daxil edin');
         if (code === null) return;
-        const call = async payload => {
-          const response = await fetch(window.apiUrl('/.netlify/functions/super-admin'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, code }) });
+        const call = async (payload, actionCode = code) => {
+          const response = await fetch(window.apiUrl('/.netlify/functions/super-admin'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, code: actionCode }) });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || 'Əməliyyat alınmadı.');
           return data;
@@ -1911,6 +1916,53 @@
             if (restaurant.parent_restaurant_id) { const branchLabel = document.createElement('span'); branchLabel.className = 'sa-branch-label'; branchLabel.textContent = 'Filial'; info.append(name, slugLabel, branchLabel, badge); }
             else info.append(name, slugLabel, badge);
             const rowActions = document.createElement('div'); rowActions.className = 'sa-row-actions';
+            const qrButton = document.createElement('button'); qrButton.className = 'sa-button'; qrButton.type = 'button'; qrButton.textContent = 'QR kod'; qrButton.setAttribute('aria-expanded', 'false');
+            qrButton.onclick = async () => {
+              const existing = [...list.querySelectorAll('.sa-qr-tools')].find(item => item.dataset.restaurantId === restaurant.id);
+              if (existing) { existing.remove(); qrButton.setAttribute('aria-expanded', 'false'); return; }
+              const customerUrl = `${window.location.origin}/index.html?slug=${encodeURIComponent(restaurant.slug)}`;
+              const tools = document.createElement('section'); tools.className = 'sa-qr-tools'; tools.dataset.restaurantId = restaurant.id;
+              const preview = document.createElement('div'); preview.className = 'sa-qr-preview'; preview.setAttribute('aria-label', 'Restoran səhifəsinin QR kodu');
+              const copy = document.createElement('div'); copy.className = 'sa-qr-copy';
+              const title = document.createElement('strong'); title.textContent = `${restaurant.name} — QR kod`;
+              const description = document.createElement('span'); description.textContent = 'QR kodu ağ kənar boşluqları ilə PNG kimi saxla və ya paylaş.';
+              const actions = document.createElement('div'); actions.className = 'sa-qr-actions';
+              const download = document.createElement('button'); download.className = 'sa-button sa-button-primary'; download.type = 'button'; download.textContent = 'PNG yüklə';
+              const copyImage = document.createElement('button'); copyImage.className = 'sa-button'; copyImage.type = 'button'; copyImage.textContent = 'Şəkli kopyala';
+              const status = document.createElement('div'); status.className = 'sa-qr-status'; status.setAttribute('role', 'status');
+              actions.append(download, copyImage); copy.append(title, description, actions, status); tools.append(preview, copy); row.after(tools);
+              qrButton.setAttribute('aria-expanded', 'true');
+              try {
+                const libraryReady = await (window.qrCodeLibraryReady || Promise.resolve(typeof window.QRCode === 'function'));
+                if (!libraryReady || typeof window.QRCode !== 'function') throw new Error('QR kitabxanası yüklənmədi.');
+                new window.QRCode(preview, { text: customerUrl, width: 160, height: 160, correctLevel: window.QRCode.CorrectLevel.M });
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const sourceCanvas = preview.querySelector('canvas');
+                if (!sourceCanvas) throw new Error('QR şəkli yaradıla bilmədi.');
+                const exportCanvas = document.createElement('canvas'); exportCanvas.width = 400; exportCanvas.height = 400;
+                const context = exportCanvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, 400, 400); context.imageSmoothingEnabled = false; context.drawImage(sourceCanvas, 24, 24, 352, 352);
+                const pngBlob = () => new Promise(resolve => exportCanvas.toBlob(resolve, 'image/png'));
+                download.onclick = async () => {
+                  try {
+                    const blob = await pngBlob(); if (!blob) throw new Error('PNG şəkli hazırlana bilmədi.');
+                    const file = new File([blob], `${restaurant.slug}-qr.png`, { type: 'image/png' });
+                    if (typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
+                      await navigator.share({ files: [file], title: `${restaurant.name} QR kodu` });
+                    } else {
+                      const imageUrl = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = imageUrl; link.download = file.name; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
+                    }
+                    status.textContent = 'QR şəkli hazırdır. Telefonda açılan menyudan qalereyaya saxlaya və ya paylaşa bilərsiniz.';
+                  } catch (error) { if (error.name !== 'AbortError') status.textContent = error.message; }
+                };
+                copyImage.onclick = async () => {
+                  try {
+                    if (!navigator.clipboard?.write || typeof ClipboardItem !== 'function') throw new Error('Bu brauzer şəkli panoya kopyalamağı dəstəkləmir.');
+                    const blob = await pngBlob(); if (!blob) throw new Error('PNG şəkli hazırlana bilmədi.');
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); status.textContent = 'QR şəkli ağ kənarları ilə panoya kopyalandı.';
+                  } catch (error) { status.textContent = error.message; }
+                };
+              } catch (error) { status.textContent = error.message; }
+            };
             const whatsapp = document.createElement('button'); whatsapp.className = 'sa-button'; whatsapp.textContent = 'WP göndər'; whatsapp.onclick = async () => {
               const popup = window.open('about:blank', '_blank');
               if (!popup) { alert('WhatsApp pəncərəsini açmaq üçün pop-up icazəsi verin.'); return; }
@@ -1920,7 +1972,7 @@
                 const origin = window.location.origin;
                 const customerUrl = `${origin}/index.html?slug=${encodeURIComponent(result.restaurant.slug)}`;
                 const cashierUrl = `${origin}/kassir.html?slug=${encodeURIComponent(result.restaurant.slug)}`;
-                const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(customerUrl)}`;
+                const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&qzone=4&data=${encodeURIComponent(customerUrl)}`;
                 const message = [
                   `Restoran: ${result.restaurant.name}`,
                   `Restoran səhifəsi: ${customerUrl}`,
@@ -1931,40 +1983,6 @@
                   `Admin girişi: ${cashierUrl}`
                 ].join('\n');
                 popup.location.href = `https://wa.me/994507093370?text=${encodeURIComponent(message)}`;
-                let qrTools = row.nextElementSibling?.classList.contains('sa-qr-tools') ? row.nextElementSibling : null;
-                if (!qrTools) {
-                  qrTools = document.createElement('div'); qrTools.className = 'sa-qr-tools'; qrTools.dataset.restaurantId = restaurant.id;
-                  const preview = document.createElement('div'); preview.className = 'sa-qr-preview'; preview.setAttribute('aria-label', 'Restoran səhifəsinin QR kodu');
-                  const copy = document.createElement('div'); copy.className = 'sa-qr-copy';
-                  const copyTitle = document.createElement('strong'); copyTitle.textContent = `${result.restaurant.name} — QR kod`;
-                  const description = document.createElement('span'); description.textContent = 'Şəkli kopyalayıb WhatsApp yazışmasına paste edə və ya PNG kimi yükləyə bilərsiniz.';
-                  const actions = document.createElement('div'); actions.className = 'sa-qr-actions';
-                  const download = document.createElement('a'); download.className = 'sa-button sa-button-primary'; download.textContent = 'PNG yüklə'; download.download = `${result.restaurant.slug}-qr.png`;
-                  const copyImage = document.createElement('button'); copyImage.className = 'sa-button'; copyImage.type = 'button'; copyImage.textContent = 'Şəkli kopyala';
-                  const status = document.createElement('div'); status.className = 'sa-qr-status'; status.setAttribute('role', 'status');
-                  actions.append(download, copyImage); copy.append(copyTitle, description, actions, status); qrTools.append(preview, copy); row.after(qrTools);
-                  try {
-                    const libraryReady = await (window.qrCodeLibraryReady || Promise.resolve(typeof window.QRCode === 'function'));
-                    if (!libraryReady || typeof window.QRCode !== 'function') throw new Error('QR kitabxanası yüklənmədi.');
-                    new window.QRCode(preview, { text: customerUrl, width: 160, height: 160, correctLevel: window.QRCode.CorrectLevel.M });
-                    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-                    const canvas = preview.querySelector('canvas');
-                    if (!canvas) throw new Error('QR şəkli yaradıla bilmədi.');
-                    download.href = canvas.toDataURL('image/png');
-                    copyImage.onclick = async () => {
-                      try {
-                        if (!navigator.clipboard?.write || typeof ClipboardItem !== 'function') throw new Error('Bu brauzer şəkli panoya kopyalamağı dəstəkləmir; PNG yüklə düyməsindən istifadə edin.');
-                        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-                        if (!blob) throw new Error('PNG şəkli hazırlana bilmədi.');
-                        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-                        status.textContent = 'QR şəkli panoya kopyalandı.';
-                      } catch (error) { status.textContent = error.message; }
-                    };
-                  } catch (error) {
-                    const link = document.createElement('a'); link.href = qrImageUrl; link.target = '_blank'; link.rel = 'noopener'; link.className = 'sa-button'; link.textContent = 'QR şəklini aç'; actions.append(link);
-                    status.textContent = 'QR şəkli ayrıca keçiddə açılacaq.';
-                  }
-                }
               } catch (error) { popup.close(); alert(error.message); }
             };
             const credentials = document.createElement('button'); credentials.className = 'sa-button'; credentials.textContent = 'Kodlar'; credentials.dataset.open = 'false'; credentials.setAttribute('aria-expanded', 'false'); credentials.onclick = async () => {
@@ -1988,8 +2006,83 @@
               } catch (error) { alert(error.message); }
               finally { credentials.disabled = false; }
             };
+            const settingsButton = document.createElement('button'); settingsButton.className = 'sa-button'; settingsButton.type = 'button'; settingsButton.textContent = 'Ayarlar'; settingsButton.setAttribute('aria-expanded', 'false'); settingsButton.onclick = async () => {
+              const existing = [...list.querySelectorAll('.sa-settings-form')].find(item => item.dataset.restaurantId === restaurant.id);
+              if (existing) { existing.remove(); settingsButton.setAttribute('aria-expanded', 'false'); return; }
+              settingsButton.disabled = true;
+              try {
+                const result = await call({ action: 'settings', id: restaurant.id });
+                const settings = result.restaurant;
+                const editor = document.createElement('form'); editor.className = 'sa-settings-form'; editor.dataset.restaurantId = restaurant.id;
+                const makeInput = (labelText, name, value, type = 'text') => {
+                  const label = document.createElement('label'); label.className = 'sa-create-field'; label.textContent = labelText;
+                  const input = document.createElement('input'); input.name = name; input.type = type; input.value = value ?? ''; input.maxLength = 1000; label.append(input); return { label, input };
+                };
+                const makeTextarea = (labelText, name, value) => {
+                  const label = document.createElement('label'); label.className = 'sa-create-field sa-field-wide'; label.textContent = labelText;
+                  const input = document.createElement('textarea'); input.name = name; input.maxLength = 3000; input.value = value || ''; label.append(input); return { label, input };
+                };
+                const nameField = makeInput('Obyekt adı', 'name', settings.name); nameField.input.required = true; nameField.input.maxLength = 200;
+                const addressField = makeInput('Ünvan', 'address', settings.address); addressField.input.maxLength = 500;
+                const phoneField = makeInput('Telefon', 'phone', settings.phone); phoneField.input.maxLength = 40;
+                const instagramField = makeInput('Instagram', 'instagram', settings.instagram); instagramField.input.maxLength = 200;
+                const aboutField = makeTextarea('Obyekt haqqında', 'about', settings.about);
+                const goalField = makeInput('Möhür hədəfi (1–16)', 'stamp_goal', settings.stamp_goal || 5, 'number'); goalField.input.required = true; goalField.input.min = '1'; goalField.input.max = '16'; goalField.input.step = '1';
+                const rewardField = makeInput('Mükafat mətni', 'reward_text', settings.reward_text); rewardField.input.maxLength = 80;
+                const descriptionField = makeTextarea('Bonus haqqında', 'bonus_description', settings.bonus_description); descriptionField.input.maxLength = 1000;
+                const themeLabel = document.createElement('label'); themeLabel.className = 'sa-create-field'; themeLabel.textContent = 'Kart dizaynı';
+                const themeSelect = document.createElement('select');
+                [['sunset-ember','Sunset Ember'],['midnight-carbon','Midnight Carbon'],['emerald-matcha','Emerald Matcha'],['royal-cobalt','Royal Cobalt'],['berry-velvet','Berry Velvet'],['espresso-roast','Espresso Roast'],['ocean-teal','Ocean Teal'],['solar-amber','Solar Amber'],['slate-minimal','Slate Minimal'],['neon-violet','Neon Violet'],['amber','Amber'],['midnight','Midnight'],['citrus','Citrus'],['terracotta','Terracotta'],['forest','Forest'],['ocean','Ocean'],['rose','Rose'],['plum','Plum']].forEach(([value, text]) => { const option = document.createElement('option'); option.value = value; option.textContent = text; themeSelect.append(option); });
+                themeSelect.value = settings.stamp_card_theme || 'solar-amber'; themeLabel.append(themeSelect);
+                const campaignHoursField = makeInput('Kampaniya müddəti (saat)', 'campaign_default_hours', settings.campaign_default_hours || 1, 'number'); campaignHoursField.input.min = '1'; campaignHoursField.input.max = '720'; campaignHoursField.input.step = '1';
+                const campaignMessageField = makeTextarea('Kampaniya mesajı', 'campaign_default_message', settings.campaign_default_message || 'Sizə xüsusi fürsət!'); campaignMessageField.input.maxLength = 2000;
+                const modeLabel = document.createElement('label'); modeLabel.className = 'sa-create-field'; modeLabel.textContent = 'Bonus rejimi';
+                const modeSelect = document.createElement('select'); [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, text]) => { const option = document.createElement('option'); option.value = value; option.textContent = text; modeSelect.append(option); }); modeSelect.value = settings.bonus_mode || 'fixed'; modeLabel.append(modeSelect);
+                const bonusValue = settings.bonus_mode === 'percent' ? settings.bonus_percent : settings.bonus_fixed_amount;
+                const bonusField = makeInput('Bonus dəyəri', 'bonus_value', bonusValue ?? 0, 'number'); bonusField.input.min = '0'; bonusField.input.step = '0.01';
+                if (settings.bonus_mode === 'text') { bonusField.input.type = 'text'; bonusField.input.value = settings.bonus_mode_text || ''; bonusField.input.maxLength = 120; }
+                const updateBonusField = () => {
+                  const textMode = modeSelect.value === 'text';
+                  bonusField.label.firstChild.textContent = modeSelect.value === 'fixed' ? 'Bonus məbləği (AZN)' : textMode ? 'Bonus mətni' : 'Bonus faizi (%)';
+                  bonusField.input.type = textMode ? 'text' : 'number'; bonusField.input.max = textMode ? '' : modeSelect.value === 'percent' ? '100' : '99999999.99'; bonusField.input.step = textMode ? '' : '0.01';
+                  bonusField.input.value = textMode ? (settings.bonus_mode_text || '') : modeSelect.value === 'percent' ? (settings.bonus_percent ?? 0) : (settings.bonus_fixed_amount ?? 0);
+                };
+                modeSelect.addEventListener('change', updateBonusField);
+                const save = document.createElement('button'); save.className = 'sa-button sa-button-primary'; save.type = 'submit'; save.textContent = 'Ayarları yadda saxla';
+                editor.append(nameField.label, addressField.label, phoneField.label, instagramField.label, aboutField.label, goalField.label, rewardField.label, modeLabel, bonusField.label, themeLabel, descriptionField.label, campaignHoursField.label, campaignMessageField.label, save);
+                editor.addEventListener('submit', async event => {
+                  event.preventDefault(); save.disabled = true;
+                  try {
+                    await call({ action: 'update-settings', id: restaurant.id, name: nameField.input.value, address: addressField.input.value, phone: phoneField.input.value, instagram: instagramField.input.value, about: aboutField.input.value, stamp_goal: Number(goalField.input.value), reward_text: rewardField.input.value, bonus_description: descriptionField.input.value, bonus_mode: modeSelect.value, bonus_value: modeSelect.value === 'text' ? 0 : Number(bonusField.input.value), bonus_mode_text: modeSelect.value === 'text' ? bonusField.input.value : '', stamp_card_theme: themeSelect.value, campaign_default_hours: Number(campaignHoursField.input.value), campaign_default_message: campaignMessageField.input.value });
+                    editor.remove(); settingsButton.setAttribute('aria-expanded', 'false'); notice.textContent = `${restaurant.name} ayarları yadda saxlanıldı.`; notice.classList.remove('hidden'); await renderRestaurants(true);
+                  } catch (error) { alert(error.message); }
+                  finally { save.disabled = false; }
+                });
+                row.after(editor); settingsButton.setAttribute('aria-expanded', 'true');
+              } catch (error) { alert(error.message); }
+              finally { settingsButton.disabled = false; }
+            };
             const toggle = document.createElement('button'); toggle.className = `sa-button ${active ? 'sa-button-danger' : 'sa-button-primary'}`; toggle.textContent = active ? 'Saytı dayandır' : 'Saytı aktiv et'; toggle.onclick = async () => { try { await call({ action: 'payment', id: restaurant.id, payment_status: active ? 'inactive' : 'active' }); await renderRestaurants(true); } catch (error) { alert(error.message); } };
-            const remove = document.createElement('button'); remove.className = 'sa-button sa-button-danger'; remove.textContent = 'Sil'; remove.onclick = async () => { if (!confirm(`${restaurant.name} restoranını silməkdə əminsinizmi? Bu əməliyyat geri qaytarılmır.`)) return; try { await call({ action: 'delete', id: restaurant.id }); await renderRestaurants(true); } catch (error) { alert(error.message); } };
+            const clearData = document.createElement('button'); clearData.className = 'sa-button sa-button-danger'; clearData.type = 'button'; clearData.textContent = 'Müştəri məlumatlarını təmizlə';
+            clearData.onclick = async () => {
+              if (!confirm(`${restaurant.name} obyektinin bütün filiallarındakı müştəri kartları, möhür tarixçəsi, kampaniya qeydləri və bildiriş abunəlikləri silinsin? Obyekt ayarları saxlanacaq.`)) return;
+              const confirmationCode = prompt('Müştəri məlumatlarını təmizləmək üçün Super Admin kodunu yenidən daxil et:');
+              if (confirmationCode === null) return;
+              clearData.disabled = true;
+              try {
+                const result = await call({ action: 'clear-customer-data', id: restaurant.id }, confirmationCode);
+                const total = Object.values(result.deleted || {}).reduce((sum, value) => sum + Number(value || 0), 0);
+                notice.textContent = `${restaurant.name}: ${total} müştəri məlumatı silindi. Obyekt və ayarları saxlanıldı.`; notice.classList.remove('hidden');
+              } catch (error) { alert(error.message); }
+              finally { clearData.disabled = false; }
+            };
+            const remove = document.createElement('button'); remove.className = 'sa-button sa-button-danger'; remove.textContent = 'Sil'; remove.onclick = async () => {
+              if (!confirm(`${restaurant.name} restoranını və ona bağlı filialları silməkdə əminsinizmi? Bu əməliyyat geri qaytarılmır.`)) return;
+              const confirmationCode = prompt('Restoranı silmək üçün Super Admin kodunu yenidən daxil et:');
+              if (confirmationCode === null) return;
+              try { await call({ action: 'delete', id: restaurant.id }, confirmationCode); await renderRestaurants(true); }
+              catch (error) { alert(error.message); }
+            };
             if (!restaurant.parent_restaurant_id) {
               const addBranch = document.createElement('button'); addBranch.className = 'sa-button'; addBranch.textContent = 'Filial əlavə et';
               addBranch.onclick = async () => {
@@ -2018,7 +2111,9 @@
               };
               rowActions.append(addBranch);
             }
-            rowActions.append(whatsapp, credentials, toggle, remove); row.append(info, rowActions); list.append(row);
+            rowActions.append(qrButton, settingsButton, whatsapp, credentials, toggle, remove);
+            if (!restaurant.parent_restaurant_id) rowActions.append(clearData);
+            row.append(info, rowActions); list.append(row);
           }
             if (!matches.length) { const empty = document.createElement('p'); empty.className = 'sa-empty'; empty.textContent = term ? 'Axtarışa uyğun restoran tapılmadı.' : 'Hələ restoran əlavə edilməyib.'; list.append(empty); }
           };
