@@ -2306,6 +2306,7 @@
         const settingsMsg = document.getElementById('accountSettingsMsg');
         let accountRestaurantSlugs = [];
         let accountSubscriptionSlugs = [];
+        let accountPlacesLoadVersion = 0;
         let accountOffers = [];
         let accountOffersLoaded = false;
         const accountKey = 'daimi_customer_account';
@@ -2366,16 +2367,24 @@
         };
         document.getElementById('discoverPlacesBtn').onclick = () => showAccountPage('discover');
         const showAccount = async profile => {
+          const loadVersion = ++accountPlacesLoadVersion;
           setSettingsAccountAvailable(true); localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren(); const initialLoading = document.createElement('p'); initialLoading.className = 'account-list-loading'; initialLoading.setAttribute('role', 'status'); initialLoading.textContent = 'Obyektlər yüklənir…'; accountList.append(initialLoading); accountOffers = []; accountOffersLoaded = false; accountOffersLoading = false; accountOffersLoadError = ''; renderAccountOffers(accountOffers); renderAccountProfileInfo(profile); updatePushOptInLabel();
           try {
             const response = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1`), { cache: 'no-store' });
             const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Restoranlar yüklənmədi.');
-            const accountPlaces = (data.restaurant_refs || []).filter(place => Number(place.card?.stamps_count) > 0);
+            if (loadVersion !== accountPlacesLoadVersion) return;
+            const uniquePlaces = new Map();
+            for (const place of data.restaurant_refs || []) {
+              const key = String(place.id || place.slug || '').trim().toLowerCase();
+              if (key && Number(place.card?.stamps_count) > 0 && !uniquePlaces.has(key)) uniquePlaces.set(key, place);
+            }
+            const accountPlaces = [...uniquePlaces.values()];
             accountRestaurantSlugs = accountPlaces.map(item => item.slug).filter(Boolean);
             accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])];
             initialLoading.remove();
             if (!accountPlaces.length) { const empty = document.createElement('p'); empty.textContent = t('Hələ möhür qazanılmış obyekt yoxdur.'); accountList.append(empty); }
             for (const restaurantRef of accountPlaces) {
+              if (loadVersion !== accountPlacesLoadVersion) return;
               let restaurant = restaurantRef;
               let card = restaurantRef.card || null;
               if (!card) {
@@ -2414,7 +2423,7 @@
               const enterButton = document.createElement('a'); enterButton.className = 'btn-secondary account-bonus-link'; enterButton.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enterButton.textContent = t('Bonus səhifəsinə keç');
               row.append(heading, metrics, enterButton); if (restaurant.address) { const address = document.createElement('p'); address.className = 'account-restaurant-place'; address.textContent = restaurant.address; row.append(address); } const map = mapLink(restaurant); if (map) { map.style.cssText = 'display:inline-block;margin-top:10px'; row.append(map); } accountList.append(row);
             }
-          } catch (error) { accountOffersLoading = false; accountOffersLoadError = 'Mesajlar yüklənmədi. Bir az sonra yenidən yoxlayın.'; renderAccountOffers([]); initialLoading.remove(); const message = document.createElement('p'); message.textContent = error.message; accountList.append(message); }
+          } catch (error) { if (loadVersion !== accountPlacesLoadVersion) return; accountOffersLoading = false; accountOffersLoadError = 'Mesajlar yüklənmədi. Bir az sonra yenidən yoxlayın.'; renderAccountOffers([]); initialLoading.remove(); const message = document.createElement('p'); message.textContent = error.message; accountList.append(message); }
         };
         const loadAccountOffersForProfile = async profile => {
           if (!profile?.id || accountOffersLoaded || accountOffersLoading) return;
