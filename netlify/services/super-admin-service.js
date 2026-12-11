@@ -3,6 +3,7 @@ const { randomBytes } = require('crypto');
 const { getSupabaseConfig, sbFetch } = require('../lib/supabase');
 const { secureHandler } = require('../lib/security');
 const { parseJsonObject, isValidRestaurantSlug, isValidUuid, constantTimeEqual, isWeakPin } = require('../lib/request');
+const localizedBonusText = require('../../bonus-text');
 
 const response = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 const safe = row => { const { admin_code, pin_code, ...visible } = row; return visible; };
@@ -88,9 +89,11 @@ class SuperAdminService {
       const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
       const adminCode = typeof body.admin_code === 'string' ? body.admin_code.trim() : '';
       const address = typeof body.address === 'string' ? body.address.trim() : '';
-      const rewardText = typeof body.reward_text === 'string' ? body.reward_text.trim() : '1 Kofe';
+      const rewardTextResult = localizedBonusText.validate(typeof body.reward_text === 'string' ? body.reward_text : '1 Kofe', 80);
+      const rewardText = rewardTextResult.value;
       const bonusMode = typeof body.bonus_mode === 'string' ? body.bonus_mode.trim().toLowerCase() : 'percent';
-      const bonusModeText = typeof body.bonus_mode_text === 'string' ? body.bonus_mode_text.trim() : '';
+      const bonusModeTextResult = localizedBonusText.validate(typeof body.bonus_mode_text === 'string' ? body.bonus_mode_text : '', 120, bonusMode === 'text');
+      const bonusModeText = bonusModeTextResult.value;
       const bonusValueRaw = body.bonus_value;
       const bonusValue = Number(bonusValueRaw);
       const parseCoordinate = value => value === null || value === undefined || (typeof value === 'string' && value.trim() === '') ? null : Number(value);
@@ -100,9 +103,9 @@ class SuperAdminService {
       const invalidLng = lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180);
       const invalidBonusMode = !['fixed', 'percent', 'text'].includes(bonusMode);
       const invalidBonusValue = bonusMode === 'text'
-        ? !bonusModeText || Array.from(bonusModeText).length > 120
+        ? !bonusModeTextResult.valid
         : bonusValueRaw === undefined || bonusValueRaw === null || (typeof bonusValueRaw === 'string' && !bonusValueRaw.trim()) || !Number.isFinite(bonusValue) || bonusValue < 0 || Math.round(bonusValue * 100) !== bonusValue * 100 || (bonusMode === 'percent' && bonusValue > 100) || (bonusMode === 'fixed' && bonusValue > 99999999.99);
-      if (name.length < 2 || name.length > 200 || !isValidRestaurantSlug(slug) || adminCode.length < 4 || adminCode.length > 256 || address.length > 500 || invalidLat || invalidLng || Array.from(rewardText).length > 80) {
+      if (name.length < 2 || name.length > 200 || !isValidRestaurantSlug(slug) || adminCode.length < 4 || adminCode.length > 256 || address.length > 500 || invalidLat || invalidLng || !rewardTextResult.valid) {
         return response(400, { error: 'Restoran adı, slug və 4–256 simvolluq admin kodu tələb olunur. Ünvanı və koordinatları boş saxlaya və ya daxil etdikdə düzgün yaza bilərsiniz.' });
       }
       if (invalidBonusMode || invalidBonusValue) return response(400, { error: 'Bonus rejimini və uyğun bonus dəyərini düzgün daxil edin.' });
@@ -163,9 +166,11 @@ class SuperAdminService {
       const about = typeof body.about === 'string' ? body.about.trim() : '';
       const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
       const instagram = typeof body.instagram === 'string' ? body.instagram.trim() : '';
-      const rewardText = typeof body.reward_text === 'string' ? body.reward_text.trim() : '';
+      const rewardTextResult = localizedBonusText.validate(typeof body.reward_text === 'string' ? body.reward_text : '', 80);
+      const rewardText = rewardTextResult.value;
       const bonusDescription = typeof body.bonus_description === 'string' ? body.bonus_description.trim() : '';
-      const bonusModeText = typeof body.bonus_mode_text === 'string' ? body.bonus_mode_text.trim() : '';
+      const bonusModeTextResult = localizedBonusText.validate(typeof body.bonus_mode_text === 'string' ? body.bonus_mode_text : '', 120, String(body.bonus_mode || '').trim().toLowerCase() === 'text');
+      const bonusModeText = bonusModeTextResult.value;
       const bonusMode = typeof body.bonus_mode === 'string' ? body.bonus_mode.trim().toLowerCase() : '';
       const stampCardTheme = typeof body.stamp_card_theme === 'string' ? body.stamp_card_theme.trim() : '';
       const campaignDefaultHours = Number(body.campaign_default_hours);
@@ -174,9 +179,9 @@ class SuperAdminService {
       const bonusValue = Number(body.bonus_value);
       const validThemes = ['amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum', 'sunset-ember', 'midnight-carbon', 'emerald-matcha', 'royal-cobalt', 'berry-velvet', 'espresso-roast', 'ocean-teal', 'solar-amber', 'slate-minimal', 'neon-violet'];
       const bonusValueInvalid = bonusMode === 'text'
-        ? !bonusModeText || Array.from(bonusModeText).length > 120
+        ? !bonusModeTextResult.valid
         : !Number.isFinite(bonusValue) || bonusValue < 0 || Math.round(bonusValue * 100) !== bonusValue * 100 || (bonusMode === 'percent' && bonusValue > 100) || (bonusMode === 'fixed' && bonusValue > 99999999.99);
-      if (name.length < 2 || name.length > 200 || address.length > 500 || about.length > 3000 || phone.length > 40 || instagram.length > 200 || rewardText.length > 80 || bonusDescription.length > 1000 || !Number.isInteger(stampGoal) || stampGoal < 1 || stampGoal > 16 || !validThemes.includes(stampCardTheme) || !Number.isInteger(campaignDefaultHours) || campaignDefaultHours < 1 || campaignDefaultHours > 720 || campaignDefaultMessage.length > 2000) {
+      if (name.length < 2 || name.length > 200 || address.length > 500 || about.length > 3000 || phone.length > 40 || instagram.length > 200 || !rewardTextResult.valid || bonusDescription.length > 1000 || !Number.isInteger(stampGoal) || stampGoal < 1 || stampGoal > 16 || !validThemes.includes(stampCardTheme) || !Number.isInteger(campaignDefaultHours) || campaignDefaultHours < 1 || campaignDefaultHours > 720 || campaignDefaultMessage.length > 2000) {
         return response(400, { error: 'Restoran məlumatlarını yoxlayın. Möhür hədəfi 1–16 arasında olmalıdır.' });
       }
       if (!['fixed', 'percent', 'text'].includes(bonusMode) || bonusValueInvalid) return response(400, { error: 'Bonus rejimini və dəyərini düzgün daxil edin.' });

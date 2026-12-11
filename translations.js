@@ -9,6 +9,7 @@
     'Bonus mətni': ['Текст бонуса', 'Bonus text'],
     'Qazanılacaq bonus mətni': ['Текст получаемого бонуса', 'Bonus reward text'],
     'Bonus qeydi / təsviri': ['Примечание / описание бонуса', 'Bonus note / description'],
+    'Bonus banner mətni': ['Текст бонусного баннера', 'Bonus banner text'],
     'Bonus dəyəri': ['Значение бонуса', 'Bonus value'],
     'Sabit məbləğ (AZN)': ['Фиксированная сумма (AZN)', 'Fixed amount (AZN)'],
     'Məsələn, 1 kofe və ya 10%': ['Например, 1 кофе или 10%', 'For example, 1 coffee or 10%'],
@@ -248,6 +249,7 @@
     'Hələ müştəri yoxdur.': ['Клиентов пока нет.', 'No customers yet.'],
     'Möhür əlavə edilə bilmədi.': ['Не удалось добавить печать.', 'Could not add stamp.'],
     'Bonus istifadə et': ['Списать бонус', 'Redeem bonus'],
+    '{{bonus}} istifadə edildi.': ['Использован бонус: {{bonus}}.', 'Bonus used: {{bonus}}.'],
     'Bonus işlətmək üçün möhür hədəfi tamamlanmalıdır.': ['Для списания бонуса необходимо заполнить цель по печатям.', 'Complete the stamp goal before redeeming bonus.'],
     'Nə qədər manat bonus işlətmək istəyirsiniz?': ['Сколько манатов бонуса списать?', 'How much bonus would you like to redeem?'],
     'Möhür sayı': ['Количество печатей', 'Stamp count'],
@@ -523,5 +525,16 @@
   }
   applyLanguage(storedLanguage);
 
-  window.DaimiI18n = { getLanguage, t: translate, setLanguage: applyLanguage };
+  window.DaimiI18n = {
+    getLanguage,
+    t: translate,
+    setLanguage: applyLanguage,
+    bonusText: (value, fallback = '') => {
+      const localized = window.DaimiBonusText?.parse(value);
+      if (!localized) return fallback;
+      if (localized[language]) return localized[language];
+      const source = localized.az || localized.en || localized.ru || fallback;
+      return translate(source);
+    }
+  };
 })();

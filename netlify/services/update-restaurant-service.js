@@ -3,6 +3,7 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const { constantTimeEqual, isBoundedString, isValidRestaurantSlug, parseJsonObject } = require('../lib/request');
 const { secureHandler } = require('../lib/security');
 const { getSupabaseConfig, getSupabaseErrorMessage, sbFetch } = require('../lib/supabase');
+const localizedBonusText = require('../../bonus-text');
 
 function fieldError(field, error) {
   return {
@@ -69,10 +70,13 @@ class UpdateRestaurantService {
     if (body.bonus_mode_text !== undefined && typeof body.bonus_mode_text !== 'string') {
       return fieldError('bonusModeTextInput', 'Bonus mətni düzgün formatda daxil edin.');
     }
-    const bonusModeText = typeof body.bonus_mode_text === 'string' ? body.bonus_mode_text.trim() : '';
-    if (Array.from(bonusModeText).length > 120 || (bonusMode === 'text' && !bonusModeText)) {
+    const bonusModeTextResult = localizedBonusText.validate(typeof body.bonus_mode_text === 'string' ? body.bonus_mode_text : '', 120, bonusMode === 'text');
+    if (!bonusModeTextResult.valid) {
       return fieldError('bonusModeTextInput', 'Bonus mətnini 1-120 simvol arasında daxil edin.');
     }
+    const bonusModeText = bonusModeTextResult.value;
+    const rewardTextResult = localizedBonusText.validate(typeof body.reward_text === 'string' ? body.reward_text : 'BONUS', 80);
+    if (!rewardTextResult.valid) return fieldError('rewardTextInput', 'Bonus banner mətni 80 simvoldan çox ola bilməz.');
     if (![
       'amber', 'midnight', 'citrus', 'terracotta', 'forest', 'ocean', 'rose', 'plum',
       'sunset-ember', 'midnight-carbon', 'emerald-matcha', 'royal-cobalt',
@@ -118,7 +122,6 @@ class UpdateRestaurantService {
       { key: 'name', field: 'restaurantNameInput', minimum: 2, maximum: 200 },
       { key: 'about', field: 'aboutInput', minimum: 2, maximum: 10000, optional: true },
       { key: 'address', field: 'addressInput', minimum: 2, maximum: 1000 },
-      { key: 'reward_text', field: 'rewardTextInput', minimum: 0, maximum: 80, optional: true },
       { key: 'bonus_description', field: 'bonusDescriptionInput', minimum: 0, maximum: 500, optional: true },
       { key: 'phone', field: 'restaurantPhoneInput', minimum: 0, maximum: 50, optional: true },
       { key: 'instagram', field: 'instagramInput', minimum: 0, maximum: 255, optional: true }
@@ -161,7 +164,7 @@ class UpdateRestaurantService {
       stamp_goal: stampGoal,
       bonus_mode: bonusMode,
       bonus_mode_text: bonusModeText,
-      reward_text: String(body.reward_text ?? 'BONUS').trim(),
+      reward_text: rewardTextResult.value,
       bonus_description: String(body.bonus_description ?? '').trim(),
       name: String(body.name ?? '').trim(),
       about: String(body.about ?? '').trim(),

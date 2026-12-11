@@ -794,6 +794,10 @@
     body:not(.light-mode) #adminPanel .settings-theme-field { background: color-mix(in srgb,var(--surface) 86%,var(--accent)); }
     body:not(.light-mode) #adminPanel .campaign-panel-heading .sub { color: var(--muted); }
     body { font-family: Inter, "SF Pro Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .localized-bonus-title { display:block; margin-bottom:9px; color:var(--text); font-size:13px; font-weight:780; }
+    .localized-bonus-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+    .localized-bonus-fields label { display:grid; gap:5px; min-width:0; color:var(--muted); font-size:11px; font-weight:750; }
+    .localized-bonus-fields .input { min-width:0; }
 
     body:not(.light-mode) .topbar { background: color-mix(in srgb, var(--surface) 91%, transparent); box-shadow: 0 16px 38px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04); }
     body:not(.light-mode) .card { background: linear-gradient(145deg, color-mix(in srgb, var(--surface) 96%, var(--accent)), var(--surface) 78%); box-shadow: 0 24px 58px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.035); }
@@ -820,6 +824,7 @@
       .stamp-theme-preview { padding: 10px; }
       .campaign-panel-heading { align-items: center; }
     }
+    @media (max-width: 520px) { .localized-bonus-fields { grid-template-columns:1fr; } }
   </style>
   <link rel="stylesheet" href="./brand-system.css?v=33" />
 </head>
@@ -985,13 +990,21 @@
               <small id="bonusValueInputError" class="field-error" role="alert"></small>
             </div>
             <div id="bonusModeTextField" class="field bonus-mode-text-field hidden">
-              <label for="bonusModeTextInput">Bonus mətni</label>
-              <input id="bonusModeTextInput" class="input" type="text" maxlength="120" placeholder="Məsələn, 1 Kofe" aria-describedby="bonusModeTextInputError" />
+              <span class="localized-bonus-title">Bonus mətni</span>
+              <div class="localized-bonus-fields">
+                <label><span>AZ</span><input id="bonusModeTextInput" class="input" type="text" maxlength="120" aria-describedby="bonusModeTextInputError" /></label>
+                <label><span>RU</span><input id="bonusModeTextInputRu" class="input" type="text" maxlength="120" /></label>
+                <label><span>EN</span><input id="bonusModeTextInputEn" class="input" type="text" maxlength="120" /></label>
+              </div>
               <small id="bonusModeTextInputError" class="field-error" role="alert"></small>
             </div>
             <div class="field">
-              <label for="rewardTextInput">Bonus banner mətni</label>
-              <input id="rewardTextInput" class="input" type="text" maxlength="80" aria-describedby="rewardTextInputError" />
+              <span class="localized-bonus-title">Bonus banner mətni</span>
+              <div class="localized-bonus-fields">
+                <label><span>AZ</span><input id="rewardTextInput" class="input" type="text" maxlength="80" aria-describedby="rewardTextInputError" /></label>
+                <label><span>RU</span><input id="rewardTextInputRu" class="input" type="text" maxlength="80" /></label>
+                <label><span>EN</span><input id="rewardTextInputEn" class="input" type="text" maxlength="80" /></label>
+              </div>
               <small id="rewardTextInputError" class="field-error" role="alert"></small>
             </div>
             <div class="field"><label for="bonusDescriptionInput">Bonus qeydi / təsviri</label><textarea id="bonusDescriptionInput" class="input" maxlength="500" rows="3" placeholder="Məsələn: Növbəti ziyarətdə istifadə edilə bilər"></textarea></div>
@@ -1176,7 +1189,8 @@
     </section>
   </div>
 
-  <script src="translations.js?v=4"></script>
+  <script src="bonus-text.js?v=1"></script>
+  <script src="translations.js?v=6"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="pwa.js" defer></script>
@@ -1392,7 +1406,7 @@
           const carryover = row.dataset.bonusCarryover;
           if (amount !== undefined && carryover !== undefined) {
             row.children[4].textContent = row.dataset.bonusMode === 'text'
-              ? row.dataset.bonusReward || t('Bonus')
+              ? window.DaimiI18n.bonusText(row.dataset.bonusReward, t('Bonus'))
               : t('{{amount}} AZN (+ {{carryover}} AZN keçmişdən bonus)', { amount, carryover });
           }
         });
@@ -1506,7 +1520,11 @@
         'bonusModeInput',
         'bonusValueInput',
         'bonusModeTextInput',
+        'bonusModeTextInputRu',
+        'bonusModeTextInputEn',
         'rewardTextInput',
+        'rewardTextInputRu',
+        'rewardTextInputEn',
         'restaurantNameInput',
         'aboutInput',
         'addressInput',
@@ -1542,7 +1560,6 @@
           { field: 'restaurantNameInput', minimum: 2, maximum: 200 },
           { field: 'aboutInput', minimum: 2, maximum: 10000, optional: true },
           { field: 'addressInput', minimum: 2, maximum: 1000 },
-          { field: 'rewardTextInput', maximum: 80, optional: true },
           { field: 'restaurantPhoneInput', maximum: 50, optional: true },
           { field: 'instagramInput', maximum: 255, optional: true }
         ];
@@ -1578,8 +1595,11 @@
           setError('bonusModeInput', 'Bonus rejimi düzgün seçilməyib.');
         }
         const bonusModeText = document.getElementById('bonusModeTextInput').value.trim();
-        if (bonusMode === 'text' && !bonusModeText) setError('bonusModeTextInput', 'Bonus mətnini daxil edin.');
-        if (bonusModeText.length > 120) setError('bonusModeTextInput', 'Maksimum 120 simvol ola bilər.');
+        const bonusModeTexts = [bonusModeText, document.getElementById('bonusModeTextInputRu').value.trim(), document.getElementById('bonusModeTextInputEn').value.trim()];
+        if (bonusMode === 'text' && !bonusModeTexts.some(Boolean)) setError('bonusModeTextInput', 'Ən az bir dildə bonus mətnini daxil edin.');
+        if (bonusModeTexts.some(value => Array.from(value).length > 120)) setError('bonusModeTextInput', 'Maksimum 120 simvol ola bilər.');
+        const rewardTexts = ['rewardTextInput', 'rewardTextInputRu', 'rewardTextInputEn'].map(id => document.getElementById(id).value.trim());
+        if (rewardTexts.some(value => Array.from(value).length > 80)) setError('rewardTextInput', 'Maksimum 80 simvol ola bilər.');
         const bonusValueText = document.getElementById('bonusValueInput').value.trim();
         const bonusValue = Number(bonusValueText);
         if (
@@ -1664,7 +1684,7 @@
           const customerId = selectedCustomer.id;
           renderScannedCustomer(data.card);
           notifyCustomerCardUpdated(customerId);
-          const message = `${String(restaurant.bonus_mode_text || 'Bonus').trim()} istifadə edildi.`;
+          const message = t('{{bonus}} istifadə edildi.', { bonus: window.DaimiI18n.bonusText(restaurant.bonus_mode_text, t('Bonus')) });
           showMessage(document.getElementById('operationMsg'), message, false);
           showToast(message);
         } catch (error) {
@@ -2149,9 +2169,9 @@
           { amount: currentBonus.toFixed(2), carryover: carryoverBonus.toFixed(2) }
         );
         customerBonusBalance.classList.toggle('hidden', textMode);
-        const textReward = textMode ? String(restaurant.bonus_mode_text || '').trim() : '';
+        const textReward = textMode ? window.DaimiI18n.bonusText(restaurant.bonus_mode_text, t('Bonus')) : '';
         const textRewardElement = document.getElementById('customerBonusModeText');
-        textRewardElement.textContent = t(textReward);
+        textRewardElement.textContent = textReward;
         textRewardElement.classList.toggle('hidden', !textReward);
         const bonusPanel = document.getElementById('bonusRedeemPanel');
         const redeemInput = document.getElementById('bonusRedeemAmountInput');
@@ -2468,13 +2488,11 @@
         });
         document.getElementById('cashierPinInput').value = data.pin_code || '';
         document.getElementById('bonusModeInput').value = ['percent', 'text'].includes(data.bonus_mode) ? data.bonus_mode : 'fixed';
-        document.getElementById('bonusModeTextInput').value = data.bonus_mode_text || '';
+        fillLocalizedBonusInputs('bonusModeTextInput', data.bonus_mode_text);
         updateBonusModeFields();
         document.getElementById('bonusValueInput').value = document.getElementById('bonusModeInput').value === 'percent'
           ? Number(data.bonus_percent ?? 10) : Number(data.bonus_fixed_amount ?? 10);
-        document.getElementById('bonusValueLabel').textContent = document.getElementById('bonusModeInput').value === 'percent'
-          ? t('Bonus faizi (%)') : t('Bonus məbləği (AZN)');
-        document.getElementById('rewardTextInput').value = data.reward_text || '';
+        fillLocalizedBonusInputs('rewardTextInput', data.reward_text);
         document.getElementById('bonusDescriptionInput').value = data.bonus_description || '';
         document.getElementById('restaurantNameInput').value = data.name || '';
         document.getElementById('aboutInput').value = data.about || '';
@@ -2486,6 +2504,19 @@
         document.getElementById('campaignDefaultMessageInput').value = data.campaign_default_message || '';
         document.getElementById('campaignHours').value = String(data.campaign_default_hours || 1);
         updateCampaignMessage();
+      }
+      function localizedBonusInputsValue(baseId) {
+        return JSON.stringify({
+          az: document.getElementById(baseId).value.trim(),
+          ru: document.getElementById(`${baseId}Ru`).value.trim(),
+          en: document.getElementById(`${baseId}En`).value.trim()
+        });
+      }
+      function fillLocalizedBonusInputs(baseId, value) {
+        const translations = window.DaimiBonusText.parse(value);
+        document.getElementById(baseId).value = translations.az;
+        document.getElementById(`${baseId}Ru`).value = translations.ru;
+        document.getElementById(`${baseId}En`).value = translations.en;
       }
       document.querySelectorAll('input[name="stamp_card_theme"]').forEach(input => {
         input.addEventListener('change', () => {
@@ -2726,7 +2757,7 @@
             row.dataset.bonusCycle = bonusCycle;
             row.dataset.bonusCarryover = bonusCarryover;
             row.dataset.bonusMode = String(restaurant?.bonus_mode || '').toLowerCase();
-            row.dataset.bonusReward = String(restaurant?.bonus_mode_text || '').trim();
+              row.dataset.bonusReward = String(restaurant?.bonus_mode_text || '').trim();
             row.dataset.bonus = String(customer.card.bonus_balance || 0);
             row.dataset.stamps = String(customer.card.stamps_count || 0);
             row.dataset.goal = String(restaurant.stamp_goal || 5);
@@ -2746,7 +2777,7 @@
               String(customer.card.stamps_count || 0),
               `${Number(customer.card.total_spent || 0).toFixed(2)} AZN`,
               isTextBonusMode
-                ? (String(restaurant.bonus_mode_text || '').trim() || t('Bonus'))
+                ? window.DaimiI18n.bonusText(restaurant.bonus_mode_text, t('Bonus'))
                 : t('{{amount}} AZN (+ {{carryover}} AZN keçmişdən bonus)', { amount: bonusCycle, carryover: bonusCarryover }),
               remainingBonus,
               customer.created_at ? new Date(customer.created_at).toLocaleDateString(
@@ -2868,10 +2899,10 @@
           stamp_goal: Number(document.getElementById('stampGoalInput').value),
           cashier_pin: document.getElementById('cashierPinInput').value.trim() || cashierPin,
           bonus_mode: bonusMode,
-          bonus_mode_text: document.getElementById('bonusModeTextInput').value.trim(),
+          bonus_mode_text: localizedBonusInputsValue('bonusModeTextInput'),
           bonus_fixed_amount: bonusMode === 'fixed' ? bonusValue : undefined,
           bonus_percent: bonusMode === 'percent' ? bonusValue : undefined,
-          reward_text: document.getElementById('rewardTextInput').value.trim(),
+          reward_text: localizedBonusInputsValue('rewardTextInput'),
           bonus_description: document.getElementById('bonusDescriptionInput').value.trim(),
           name: document.getElementById('restaurantNameInput').value.trim(),
           about: document.getElementById('aboutInput').value.trim(),
