@@ -1356,3 +1356,7 @@ body.daimi-customer #customerCard .stat-box-spent .spent-label-copy {
   body.daimi-customer #customerCard .stat-box-spent { order: 0; }
 }
 
+/* The updated logo has more visual weight; keep it smaller in the header. */
+body.daimi-customer .brand-logo-frame img,
+body.daimi-operations .brand-logo-frame img { width:64px; height:64px; }
+

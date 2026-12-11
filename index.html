@@ -1523,7 +1523,7 @@
     @media (max-width:420px) { .sa-header { flex-direction:column; } .sa-actions { width:100%; flex-direction:row; } .sa-actions .sa-button { flex:1; } .sa-create-form { grid-template-columns:1fr; } }
 
   </style>
-  <link rel="stylesheet" href="./brand-system.css?v=32" />
+  <link rel="stylesheet" href="./brand-system.css?v=33" />
 </head>
 <body class="daimi-customer">
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Görünüş yüklənir">
@@ -1713,7 +1713,7 @@
     </section>
   </div>
 
-  <script src="translations.js?v=2"></script>
+  <script src="translations.js?v=3"></script>
   <script src="pwa.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -1841,15 +1841,15 @@
             const lngField = makeField('Uzunluq (longitude)', 'lng', '49.8671', 30); lngField.input.type = 'number'; lngField.input.step = 'any'; lngField.input.required = false;
             const locate = document.createElement('button'); locate.type = 'button'; locate.className = 'sa-button'; locate.textContent = 'Konumumu götür'; locate.onclick = () => { if (!navigator.geolocation) { alert('Konum əlçatan deyil.'); return; } locate.disabled = true; navigator.geolocation.getCurrentPosition(p => { latField.input.value = p.coords.latitude.toFixed(6); lngField.input.value = p.coords.longitude.toFixed(6); locate.disabled = false; }, () => { locate.disabled = false; alert('Konumu almaq mümkün olmadı. Koordinatları əl ilə daxil edin.'); }, { enableHighAccuracy: true, timeout: 12000 }); };
             const adminField = makeField('Admin kodu', 'admin_code', 'Öz admin kodunuzu daxil edin', 256);
-            const rewardField = makeField('Qazanılacaq bonus mətni', 'reward_text', 'Məsələn, 1 kofe və ya 10%', 80);
-            const bonusModeLabel = document.createElement('label'); bonusModeLabel.className = 'sa-create-field'; bonusModeLabel.append('Bonus rejimi');
+            const rewardField = makeField(t('Qazanılacaq bonus mətni'), 'reward_text', t('Məsələn, 1 kofe və ya 10%'), 80);
+            const bonusModeLabel = document.createElement('label'); bonusModeLabel.className = 'sa-create-field'; bonusModeLabel.append(t('Bonus rejimi'));
             const bonusModeSelect = document.createElement('select'); bonusModeSelect.name = 'bonus_mode';
-            [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = label; bonusModeSelect.append(option); });
+            [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = t(label); bonusModeSelect.append(option); });
             bonusModeSelect.value = 'percent'; bonusModeLabel.append(bonusModeSelect);
-            const bonusValueField = makeField('Bonus faizi (%)', 'bonus_value', 'Məsələn, 10', 16); bonusValueField.input.type = 'number'; bonusValueField.input.min = '0'; bonusValueField.input.max = '100'; bonusValueField.input.step = '0.01';
+            const bonusValueField = makeField(t('Bonus faizi (%)'), 'bonus_value', t('Məsələn, 10'), 16); bonusValueField.input.type = 'number'; bonusValueField.input.min = '0'; bonusValueField.input.max = '100'; bonusValueField.input.step = '0.01';
             bonusModeSelect.addEventListener('change', () => {
               const isText = bonusModeSelect.value === 'text';
-              bonusValueField.label.firstChild.textContent = bonusModeSelect.value === 'fixed' ? 'Bonus məbləği (AZN)' : isText ? 'Bonus mətni' : 'Bonus faizi (%)';
+              bonusValueField.label.firstChild.textContent = t(bonusModeSelect.value === 'fixed' ? 'Bonus məbləği (AZN)' : isText ? 'Bonus mətni' : 'Bonus faizi (%)');
               bonusValueField.input.type = isText ? 'text' : 'number';
               bonusValueField.input.min = isText ? '' : '0';
               bonusValueField.input.max = isText ? '120' : bonusModeSelect.value === 'percent' ? '100' : '99999999.99';
@@ -1857,7 +1857,7 @@
               if (isText) bonusValueField.input.maxLength = 120;
               else bonusValueField.input.removeAttribute('maxlength');
               bonusValueField.input.value = '';
-              bonusValueField.input.placeholder = isText ? 'Məsələn, 1 kofe' : bonusModeSelect.value === 'fixed' ? 'Məsələn, 5' : 'Məsələn, 10';
+              bonusValueField.input.placeholder = t(isText ? 'Məsələn, 1 kofe' : bonusModeSelect.value === 'fixed' ? 'Məsələn, 5' : 'Məsələn, 10');
             });
             const submit = document.createElement('button'); submit.className = 'sa-button sa-button-primary'; submit.type = 'submit'; submit.textContent = 'Yarat';
             const cancel = document.createElement('button'); cancel.className = 'sa-button'; cancel.type = 'button'; cancel.textContent = 'Ləğv et'; cancel.onclick = () => { form.remove(); add.setAttribute('aria-expanded', 'false'); };
@@ -2037,18 +2037,19 @@
                 themeSelect.value = settings.stamp_card_theme || 'solar-amber'; themeLabel.append(themeSelect);
                 const campaignHoursField = makeInput('Kampaniya müddəti (saat)', 'campaign_default_hours', settings.campaign_default_hours || 1, 'number'); campaignHoursField.input.min = '1'; campaignHoursField.input.max = '720'; campaignHoursField.input.step = '1';
                 const campaignMessageField = makeTextarea('Kampaniya mesajı', 'campaign_default_message', settings.campaign_default_message || 'Sizə xüsusi fürsət!'); campaignMessageField.input.maxLength = 2000;
-                const modeLabel = document.createElement('label'); modeLabel.className = 'sa-create-field'; modeLabel.textContent = 'Bonus rejimi';
-                const modeSelect = document.createElement('select'); [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, text]) => { const option = document.createElement('option'); option.value = value; option.textContent = text; modeSelect.append(option); }); modeSelect.value = settings.bonus_mode || 'fixed'; modeLabel.append(modeSelect);
+                const modeLabel = document.createElement('label'); modeLabel.className = 'sa-create-field'; modeLabel.append(t('Bonus rejimi'));
+                const modeSelect = document.createElement('select'); [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, text]) => { const option = document.createElement('option'); option.value = value; option.textContent = t(text); modeSelect.append(option); }); modeSelect.value = settings.bonus_mode || 'fixed'; modeLabel.append(modeSelect);
                 const bonusValue = settings.bonus_mode === 'percent' ? settings.bonus_percent : settings.bonus_fixed_amount;
-                const bonusField = makeInput('Bonus dəyəri', 'bonus_value', bonusValue ?? 0, 'number'); bonusField.input.min = '0'; bonusField.input.step = '0.01';
+                const bonusField = makeInput(t('Bonus dəyəri'), 'bonus_value', bonusValue ?? 0, 'number'); bonusField.input.min = '0'; bonusField.input.step = '0.01';
                 if (settings.bonus_mode === 'text') { bonusField.input.type = 'text'; bonusField.input.value = settings.bonus_mode_text || ''; bonusField.input.maxLength = 120; }
                 const updateBonusField = () => {
                   const textMode = modeSelect.value === 'text';
-                  bonusField.label.firstChild.textContent = modeSelect.value === 'fixed' ? 'Bonus məbləği (AZN)' : textMode ? 'Bonus mətni' : 'Bonus faizi (%)';
+                  bonusField.label.firstChild.textContent = t(modeSelect.value === 'fixed' ? 'Bonus məbləği (AZN)' : textMode ? 'Bonus mətni' : 'Bonus faizi (%)');
                   bonusField.input.type = textMode ? 'text' : 'number'; bonusField.input.max = textMode ? '' : modeSelect.value === 'percent' ? '100' : '99999999.99'; bonusField.input.step = textMode ? '' : '0.01';
                   bonusField.input.value = textMode ? (settings.bonus_mode_text || '') : modeSelect.value === 'percent' ? (settings.bonus_percent ?? 0) : (settings.bonus_fixed_amount ?? 0);
                 };
                 modeSelect.addEventListener('change', updateBonusField);
+                updateBonusField();
                 const save = document.createElement('button'); save.className = 'sa-button sa-button-primary'; save.type = 'submit'; save.textContent = 'Ayarları yadda saxla';
                 editor.append(nameField.label, addressField.label, phoneField.label, instagramField.label, aboutField.label, goalField.label, rewardField.label, modeLabel, bonusField.label, themeLabel, descriptionField.label, campaignHoursField.label, campaignMessageField.label, save);
                 editor.addEventListener('submit', async event => {
@@ -2379,17 +2380,17 @@
               const fixedValue = Number(restaurant.bonus_fixed_amount);
               const bonusCarryoverValue = Math.max(0, Number(card.bonus_carryover) || 0);
               const displayedBonus = bonusMode === 'text'
-                ? String(restaurant.bonus_mode_text || restaurant.reward_text || '').trim() || 'Bonus'
+                ? t(String(restaurant.bonus_mode_text || restaurant.reward_text || '').trim() || 'Bonus')
                 : `${((percentBonusMode
                   ? totalSpentValue * Math.min(100, Math.max(0, Number.isFinite(percentValue) ? percentValue : 0)) / 100
                   : Math.max(0, Number.isFinite(fixedValue) ? fixedValue : 0)) + bonusCarryoverValue).toFixed(2)} AZN`;
               const restaurantBonus = bonusMode === 'text'
-                ? String(restaurant.bonus_mode_text || '').trim() || 'Bonus'
+                ? t(String(restaurant.bonus_mode_text || '').trim() || 'Bonus')
                 : percentBonusMode
-                  ? `${Number.isFinite(percentValue) ? percentValue : 0}% bonus`
-                  : `${Number.isFinite(fixedValue) ? fixedValue : 0} AZN bonus`;
-              [[`${stamps} / ${goal}`, 'Dolu xana'], [`${Math.max(0, goal - stamps)} xana`, 'Bonusadək qalıb'], [displayedBonus, 'Bonusunuz'], [restaurantBonus, 'Restoranın bonusu']].forEach(([value, label]) => { const metric = document.createElement('div'); metric.className = 'account-metric'; const caption = document.createElement('span'); caption.textContent = label; const strong = document.createElement('strong'); strong.textContent = value; metric.append(caption, strong); metrics.append(metric); });
-              const enterButton = document.createElement('a'); enterButton.className = 'btn-secondary account-bonus-link'; enterButton.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enterButton.textContent = 'Bonus səhifəsinə keç';
+                  ? t('{{percent}}% bonus', { percent: Number.isFinite(percentValue) ? percentValue : 0 })
+                  : t('{{amount}} AZN bonus', { amount: Number.isFinite(fixedValue) ? fixedValue : 0 });
+              [[`${stamps} / ${goal}`, t('Dolu xana')], [t('{{count}} xana', { count: Math.max(0, goal - stamps) }), t('Bonusadək qalıb')], [displayedBonus, t('Bonusunuz')], [restaurantBonus, t('Restoranın bonusu')]].forEach(([value, label]) => { const metric = document.createElement('div'); metric.className = 'account-metric'; const caption = document.createElement('span'); caption.textContent = label; const strong = document.createElement('strong'); strong.textContent = value; metric.append(caption, strong); metrics.append(metric); });
+              const enterButton = document.createElement('a'); enterButton.className = 'btn-secondary account-bonus-link'; enterButton.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enterButton.textContent = t('Bonus səhifəsinə keç');
               row.append(heading, metrics, enterButton); if (restaurant.address) { const address = document.createElement('p'); address.className = 'account-restaurant-place'; address.textContent = restaurant.address; row.append(address); } const map = mapLink(restaurant); if (map) { map.style.cssText = 'display:inline-block;margin-top:10px'; row.append(map); } accountList.append(row);
               if (index < accountPlaces.length - 1) { loadingMore.textContent = `Yüklənib ${index + 1}/${accountPlaces.length} · növbəti obyekt yüklənir…`; accountList.append(loadingMore); await new Promise(resolve => requestAnimationFrame(resolve)); }
             }
@@ -2406,7 +2407,7 @@
             const meta = document.createElement('div'); meta.className = 'directory-meta';
             if (place.address) { const address = document.createElement('span'); address.className = 'directory-tag'; address.textContent = place.address; meta.append(address); }
             if (place.phone) { const phone = document.createElement('span'); phone.className = 'directory-tag'; phone.textContent = place.phone; meta.append(phone); }
-            const bonus = document.createElement('span'); bonus.className = 'directory-tag'; const bonusMode = String(place.bonus_mode || 'fixed').trim().toLowerCase(); const percentMode = ['percent', 'percentage', 'faiz'].includes(bonusMode); const percentValue = Number(place.bonus_percent); bonus.textContent = bonusMode === 'text' ? (place.bonus_mode_text || 'Bonus') : (percentMode ? `${Number.isFinite(percentValue) ? percentValue : 0}% bonus` : `${place.bonus_fixed_amount || 0} AZN bonus`); meta.append(bonus);
+            const bonus = document.createElement('span'); bonus.className = 'directory-tag'; const bonusMode = String(place.bonus_mode || 'fixed').trim().toLowerCase(); const percentMode = ['percent', 'percentage', 'faiz'].includes(bonusMode); const percentValue = Number(place.bonus_percent); bonus.textContent = bonusMode === 'text' ? t(place.bonus_mode_text || 'Bonus') : (percentMode ? t('{{percent}}% bonus', { percent: Number.isFinite(percentValue) ? percentValue : 0 }) : t('{{amount}} AZN bonus', { amount: place.bonus_fixed_amount || 0 })); meta.append(bonus);
             const actions = document.createElement('div'); actions.className = 'directory-actions'; const map = mapLink(place); if (map) actions.append(map);
             const enter = document.createElement('a'); enter.className = 'btn-secondary account-bonus-link'; enter.href = `?slug=${encodeURIComponent(place.slug)}`; enter.textContent = 'Restorana bax'; actions.append(enter);
             row.append(title, info, meta, actions); list.append(row);
@@ -2756,7 +2757,7 @@
         const defaultReward = String(restaurant.bonus_mode || '').toLowerCase() === 'percent' && Number.isFinite(bonusPercent) && bonusPercent > 0
           ? `ÜMUMİ HESABIN ${bonusPercent} FAİZİ BONUS`
           : 'BONUS';
-        document.getElementById('rewardBanner').textContent = (restaurant.bonus_mode === 'text' && restaurant.bonus_mode_text ? restaurant.bonus_mode_text : restaurant.reward_text || defaultReward).replace(/\bVIP\s+/gi, '');
+        document.getElementById('rewardBanner').textContent = t((restaurant.bonus_mode === 'text' && restaurant.bonus_mode_text ? restaurant.bonus_mode_text : restaurant.reward_text || defaultReward).replace(/\bVIP\s+/gi, ''));
         const configuredGoal = Number(restaurant.stamp_goal);
         const goal = Number.isInteger(configuredGoal) && configuredGoal > 0 ? configuredGoal : 5;
         const stampsValue = Number(card.stamps_count);
@@ -2825,7 +2826,7 @@
         document.getElementById('bonusCarryoverText').textContent = t('Keçmişdən qalan: {{amount}} AZN', { amount: bonusCarryover.toFixed(2) });
         document.getElementById('bonusCarryoverText').classList.toggle('hidden', textBonusMode);
         const bonusModeTextValue = document.getElementById('bonusModeTextValue');
-        bonusModeTextValue.textContent = textBonusMode ? (String(restaurant.bonus_mode_text || '').trim() || String(restaurant.reward_text || '').trim() || 'Bonus') : '';
+        bonusModeTextValue.textContent = textBonusMode ? t(String(restaurant.bonus_mode_text || '').trim() || String(restaurant.reward_text || '').trim() || 'Bonus') : '';
         bonusModeTextValue.classList.toggle('hidden', !textBonusMode || !bonusModeTextValue.textContent);
         document.getElementById('bonusMainAmount').classList.toggle('hidden', textBonusMode);
         document.getElementById('bonusCarryoverText').classList.toggle('hidden', textBonusMode);

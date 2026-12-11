@@ -7,6 +7,15 @@
     'Bura kliklə, QR kodunu kassirə göstər': ['Нажмите здесь и покажите QR-код кассиру', 'Click here and show the QR code to the cashier'],
     'Mətn': ['Текст', 'Text'],
     'Bonus mətni': ['Текст бонуса', 'Bonus text'],
+    'Qazanılacaq bonus mətni': ['Текст получаемого бонуса', 'Bonus reward text'],
+    'Bonus qeydi / təsviri': ['Примечание / описание бонуса', 'Bonus note / description'],
+    'Bonus dəyəri': ['Значение бонуса', 'Bonus value'],
+    'Sabit məbləğ (AZN)': ['Фиксированная сумма (AZN)', 'Fixed amount (AZN)'],
+    'Məsələn, 1 kofe və ya 10%': ['Например, 1 кофе или 10%', 'For example, 1 coffee or 10%'],
+    'Məsələn, 1 kofe': ['Например, 1 кофе', 'For example, 1 coffee'],
+    'Məsələn, 5': ['Например, 5', 'For example, 5'],
+    'Məsələn, 10': ['Например, 10', 'For example, 10'],
+    'Növbəti ziyarətdə istifadə edilə bilər': ['Можно использовать при следующем посещении', 'Can be used on your next visit'],
     'Məsələn, 1 Kofe': ['Например, 1 кофе', 'For example, 1 coffee'],
     'Bonus mətnini daxil edin.': ['Введите текст бонуса.', 'Enter the bonus text.'],
     'Bonus mətnini 1-120 simvol arasında daxil edin.': ['Введите текст бонуса длиной от 1 до 120 символов.', 'Enter bonus text between 1 and 120 characters.'],
@@ -55,6 +64,15 @@
     ],
     'Cari bonus': ['Текущий бонус', 'Current bonus'],
     'Bonusunuz': ['Ваш бонус', 'Your bonus'],
+    'Dolu xana': ['Заполнено', 'Filled'],
+    'Bonusadək qalıb': ['Осталось до бонуса', 'Stamps until bonus'],
+    '{{count}} xana': ['{{count}} ячеек', '{{count}} stamps'],
+    'Restoranın bonusu': ['Бонус ресторана', 'Restaurant bonus'],
+    'Bonus səhifəsinə keç': ['Перейти к бонусной карте', 'Go to bonus page'],
+    'BONUS': ['БОНУС', 'BONUS'],
+    'ÜMUMİ HESABIN {{percent}} FAİZİ BONUS': ['БОНУС {{percent}}% ОТ ОБЩЕГО СЧЁТА', '{{percent}}% OF THE BILL AS BONUS'],
+    '{{percent}}% bonus': ['{{percent}}% бонуса', '{{percent}}% bonus'],
+    '{{amount}} AZN bonus': ['{{amount}} AZN бонуса', '{{amount}} AZN bonus'],
     'Keçmişdən qalan: {{amount}} AZN': ['Остаток с прошлого периода: {{amount}} AZN', 'Remaining from previous balance: {{amount}} AZN'],
     'Obyektlərim': ['Мои заведения', 'My places'],
     'Məkanları kəşf et': ['Открыть заведения', 'Discover places'],
@@ -401,19 +419,32 @@
     const text = String(value == null ? '' : value);
     let output = text;
     if (language !== 'az') {
+      const languageIndex = language === 'ru' ? 0 : 1;
       const direct = translations[text];
       if (direct) {
-        output = direct[language === 'ru' ? 0 : 1];
+        output = direct[languageIndex];
       } else {
         for (const [source, localized] of Object.entries(translations)) {
-          if (localized.includes(text)) {
-            output = text;
+          const knownVersion = localized.find(candidate => text === candidate);
+          if (knownVersion) {
+            output = localized[languageIndex];
             break;
           }
           if (text.startsWith(source)) {
-            output = localized[language === 'ru' ? 0 : 1] + text.slice(source.length);
+            output = localized[languageIndex] + text.slice(source.length);
             break;
           }
+        }
+        if (output === text) {
+          const percentBonus = text.match(/^(\d+(?:[.,]\d+)?)%\s*bonus$/i);
+          const billBonus = text.match(/^ÜMUMİ HESABIN\s+(\d+(?:[.,]\d+)?)\s+FAİZİ\s+BONUS$/i);
+          const localizedPercentBonus = text.match(/^(\d+(?:[.,]\d+)?)%\s*(?:bonus|бонуса)$/i);
+          const localizedStampCount = text.match(/^(\d+)\s+(?:stamps|ячеек)$/i);
+          const localizedFixedBonus = text.match(/^(\d+(?:[.,]\d+)?)\s+AZN\s+(?:bonus|бонуса)$/i);
+          if (percentBonus || localizedPercentBonus) output = translations['{{percent}}% bonus'][languageIndex].replace('{{percent}}', (percentBonus || localizedPercentBonus)[1]);
+          else if (billBonus) output = translations['ÜMUMİ HESABIN {{percent}} FAİZİ BONUS'][languageIndex].replace('{{percent}}', billBonus[1]);
+          else if (localizedStampCount) output = translations['{{count}} xana'][languageIndex].replace('{{count}}', localizedStampCount[1]);
+          else if (localizedFixedBonus) output = translations['{{amount}} AZN bonus'][languageIndex].replace('{{amount}}', localizedFixedBonus[1]);
         }
       }
     }

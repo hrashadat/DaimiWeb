@@ -821,7 +821,7 @@
       .campaign-panel-heading { align-items: center; }
     }
   </style>
-  <link rel="stylesheet" href="./brand-system.css?v=32" />
+  <link rel="stylesheet" href="./brand-system.css?v=33" />
 </head>
 <body class="daimi-operations">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
@@ -1176,7 +1176,7 @@
     </section>
   </div>
 
-  <script src="translations.js"></script>
+  <script src="translations.js?v=3"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="pwa.js" defer></script>
@@ -1378,10 +1378,7 @@
 
       window.addEventListener('daimi-language-change', () => {
         updatePinActionText();
-        document.getElementById('bonusValueLabel').textContent =
-          document.getElementById('bonusModeInput').value === 'percent'
-            ? t('Bonus faizi (%)')
-            : t('Bonus məbləği (AZN)');
+          updateBonusModeFields();
         document.getElementById('adminSlug').textContent = t('Restoran kodu: {{slug}}', { slug: formatSlug(slug) });
         document.querySelectorAll('.msg:not(.scanner-warning-card)').forEach(element => {
           if (element.textContent) element.textContent = t(element.textContent);
@@ -2154,7 +2151,7 @@
         customerBonusBalance.classList.toggle('hidden', textMode);
         const textReward = textMode ? String(restaurant.bonus_mode_text || '').trim() : '';
         const textRewardElement = document.getElementById('customerBonusModeText');
-        textRewardElement.textContent = textReward;
+        textRewardElement.textContent = t(textReward);
         textRewardElement.classList.toggle('hidden', !textReward);
         const bonusPanel = document.getElementById('bonusRedeemPanel');
         const redeemInput = document.getElementById('bonusRedeemAmountInput');
@@ -2522,7 +2519,7 @@
       function updateBonusModeFields() {
         const mode = document.getElementById('bonusModeInput').value;
         document.getElementById('bonusValueLabel').textContent = mode === 'percent'
-          ? t('Bonus faizi (%)') : t('Bonus məbləği (AZN)');
+          ? t('Bonus faizi (%)') : mode === 'text' ? t('Bonus mətni') : t('Bonus məbləği (AZN)');
         document.getElementById('bonusModeTextField').classList.toggle('hidden', mode !== 'text');
         document.getElementById('bonusValueField').classList.toggle('hidden', mode === 'text');
         document.getElementById('bonusValueInput').required = mode !== 'text';
