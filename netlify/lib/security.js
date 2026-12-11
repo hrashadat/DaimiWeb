@@ -23,14 +23,15 @@ function getAllowedOrigin(event) {
   const origin = getHeader(event, 'origin');
   if (!origin) return '';
 
-  const configuredOrigins = String(process.env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map(value => value.trim())
+  const configuredOrigins = [process.env.FRONTEND_URL, ...(process.env.ALLOWED_ORIGINS || '').split(',')]
+    .map(value => String(value || '').trim().replace(/\/$/, ''))
     .filter(Boolean);
   if (configuredOrigins.includes(origin)) return origin;
 
   try {
-    const originHost = new URL(origin).host.toLowerCase();
+    const parsedOrigin = new URL(origin);
+    const originHost = parsedOrigin.host.toLowerCase();
+    if (['localhost', '127.0.0.1', '[::1]'].includes(parsedOrigin.hostname.toLowerCase())) return origin;
     const requestHost = (
       getHeader(event, 'x-forwarded-host') ||
       getHeader(event, 'host')

@@ -1,5 +1,5 @@
 (function () {
-  const PUSH_ENDPOINT = '/.netlify/functions/push-subscription';
+  const PUSH_ENDPOINT = window.apiUrl('/.netlify/functions/push-subscription');
   const COPY = {
     iosInstall: {
       title: 'Kartını telefonuna əlavə et',
@@ -111,7 +111,7 @@
 
   async function getPushConfig() {
     if (!window.daimiPushConfigPromise) {
-      window.daimiPushConfigPromise = fetch('/.netlify/functions/push-config', {
+      window.daimiPushConfigPromise = fetch(window.apiUrl('/.netlify/functions/push-config'), {
         credentials: 'same-origin',
         cache: 'no-store'
       }).then(async response => {
