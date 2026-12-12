@@ -86,6 +86,7 @@
     'Hesabım': ['Мой аккаунт', 'My account'],
     'Hesabım və endirimlər': ['Мой аккаунт и скидки', 'My account and offers'],
     'Sizə özəl təkliflər': ['Персональные предложения', 'Offers for you'],
+    '{{count}} yeni təklif': ['Новых предложений: {{count}}', 'New offers: {{count}}'],
     'ENDİRİMLƏR': ['СКИДКИ', 'OFFERS'],
     'Restoranlardan sizə göndərilən mesajlar burada görünəcək.': ['Сообщения от ресторанов будут отображаться здесь.', 'Messages from restaurants will appear here.'],
     '{{restaurant}} restoranında sizə özəl': ['Специально для вас в ресторане {{restaurant}}', 'A special offer for you at {{restaurant}}'],

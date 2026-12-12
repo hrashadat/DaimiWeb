@@ -1072,6 +1072,10 @@
     .directory-page-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; }
     .account-page-nav { width:min(760px, 100%); min-height:54px; margin:0 auto; padding:0; display:flex; flex-direction:row; gap:0; border:0; border-bottom:1px solid var(--border); border-radius:0; background:var(--surface); position:relative; z-index:2; }
     .account-nav-button { box-sizing:border-box; flex:1; min-width:0; min-height:54px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--text-muted); font:inherit; font-weight:800; cursor:pointer; text-align:center; padding:8px 10px; }
+    .account-nav-button, .customer-page-tab { position:relative; }
+    #accountDetailsBtn { padding-right:22px; }
+    #customerAccountTab { padding-right:24px; }
+    .offer-count-badge { position:absolute; top:4px; right:7px; display:grid; min-width:20px; height:20px; box-sizing:border-box; place-items:center; padding:0 5px; border:2px solid var(--surface); border-radius:999px; background:#b5dc32; color:#172006; font-size:11px; font-weight:950; line-height:1; box-shadow:0 2px 7px rgba(0,0,0,.2); }
     .account-nav-button.active { background:var(--surface-soft); color:var(--text-main); border-bottom-color:var(--accent); box-shadow:none; }
     .account-settings-actions { display:grid; gap:14px; margin-top:22px; }
     .account-profile-summary { padding:16px 18px; border:1px solid var(--border); border-radius:18px; background:linear-gradient(145deg,var(--surface-soft),color-mix(in srgb,var(--surface-soft) 55%,var(--surface))); }
@@ -1542,7 +1546,7 @@
     <p class="about-desc">Səhifəyə daxil olmaq üçün restoranın linkində ?slug=restoran-kodu olmalıdır.</p>
   </section>
   <div id="globalHomeContent" class="global-home-content hidden">
-  <nav id="accountPageNav" class="account-page-nav hidden" aria-label="Hesab bölmələri"><button id="registeredPlacesBtn" type="button" class="account-nav-button active" aria-current="page">Bonuslarım</button><button id="discoverPlacesBtn" type="button" class="account-nav-button">Məkanları kəşf et</button><button id="accountDetailsBtn" type="button" class="account-nav-button">Sizə özəl təkliflər</button></nav>
+  <nav id="accountPageNav" class="account-page-nav hidden" aria-label="Hesab bölmələri"><button id="registeredPlacesBtn" type="button" class="account-nav-button active" aria-current="page">Bonuslarım</button><button id="discoverPlacesBtn" type="button" class="account-nav-button">Məkanları kəşf et</button><button id="accountDetailsBtn" type="button" class="account-nav-button">Sizə özəl təkliflər<span id="accountOfferCountBadge" class="offer-count-badge hidden"></span></button></nav>
   <section id="restaurantDirectory" class="card hidden directory-panel">
     <div class="directory-page-heading"><div><span class="directory-kicker">DAIMI <span aria-hidden="true">·</span> MƏKANLAR</span><h1 class="directory-title">Məkanları kəşf et</h1></div><button id="directoryLogoutBtn" type="button" class="btn-secondary">Çıxış</button></div>
     <p class="directory-intro">Restoranlar, ünvanlar və bonus təklifləri.</p><div id="restaurantDirectoryList" class="directory-grid"></div>
@@ -1595,7 +1599,7 @@
     </div>
     <nav id="customerPageNav" class="customer-page-nav hidden" aria-label="Müştəri səhifələri">
       <button id="customerCardTab" class="customer-page-tab active" type="button" aria-current="page">Bonus Kart</button>
-      <button id="customerAccountTab" class="customer-page-tab" type="button">Sizə özəl təkliflər</button>
+      <button id="customerAccountTab" class="customer-page-tab" type="button">Sizə özəl təkliflər<span id="customerOfferCountBadge" class="offer-count-badge hidden"></span></button>
     </nav>
     <div id="venueBadge" class="venue-badge hidden" aria-label="Aktiv məkan">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Zm0-9.5A3.5 3.5 0 1 1 12 5.5a3.5 3.5 0 0 1 0 7Z"/></svg>
@@ -2201,8 +2205,20 @@
       let accountOfferItems = [];
       let accountOffersLoading = false;
       let accountOffersLoadError = '';
+      function updateOfferCountBadges(count) {
+        const value = Math.max(0, Number(count) || 0);
+        ['accountOfferCountBadge', 'customerOfferCountBadge'].forEach(id => {
+          const badge = document.getElementById(id);
+          if (!badge) return;
+          badge.textContent = value > 99 ? '99+' : String(value);
+          badge.setAttribute('aria-label', window.DaimiI18n?.t('{{count}} yeni təklif', { count: value }) || `${value} yeni təklif`);
+          badge.classList.toggle('hidden', value === 0);
+        });
+      }
       function renderAccountOffers(offers = accountOfferItems) {
         accountOfferItems = Array.isArray(offers) ? offers : [];
+        const items = accountOfferItems.filter(offer => offer && typeof offer.message === 'string' && offer.message.trim());
+        updateOfferCountBadges(items.length);
         const list = document.getElementById('accountOffersList');
         const empty = document.getElementById('accountOffersEmpty');
         if (!list || !empty) return;
@@ -2218,7 +2234,6 @@
           empty.classList.add('hidden');
           const error = document.createElement('p'); error.className = 'account-offers-empty'; error.setAttribute('role', 'alert'); error.textContent = accountOffersLoadError; list.append(error); return;
         }
-        const items = accountOfferItems.filter(offer => offer && typeof offer.message === 'string' && offer.message.trim());
         empty.classList.toggle('hidden', items.length > 0);
         const language = window.DaimiI18n?.getLanguage?.() || 'az';
         items.forEach(offer => {
