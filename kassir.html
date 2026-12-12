@@ -892,7 +892,7 @@
         <div id="reader" class="hidden"></div>
         <form id="manualCustomerLookupForm" class="manual-customer-lookup">
           <div class="manual-customer-lookup-row">
-            <div class="field"><label for="manualCustomerCode">QR kod, ilk 6 ID simvolu və ya ad / soyad</label><input id="manualCustomerCode" class="input" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="İlk 6 ID simvolunu və ya ad, soyadı yazın" /></div>
+            <div class="field"><label for="manualCustomerCode">QR kod, ilk 8 ID simvolu və ya ad / soyad</label><input id="manualCustomerCode" class="input" type="text" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="İlk 8 ID simvolunu və ya ad, soyadı yazın" /></div>
             <button id="manualCustomerLookupBtn" class="btn" type="submit">Müştərini tap</button>
           </div>
           <p class="manual-customer-lookup-help">Kamera işləmirsə, QR kodunu, ID-nin ilk rəqəmlərini və ya müştərinin adını yazın.</p>
@@ -2072,7 +2072,7 @@
           const name = document.createElement('strong');
           name.textContent = formatDisplayName([customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name) || 'Müştəri';
           const details = document.createElement('small');
-          details.textContent = [customer.phone, `ID: ${String(customer.id || '').slice(0, 6).toUpperCase()}`].filter(Boolean).join(' · ');
+          details.textContent = [customer.phone, `ID: ${String(customer.id || '').slice(0, 8).toUpperCase()}`].filter(Boolean).join(' · ');
           button.append(name, details);
           button.addEventListener('click', () => selectCashierSearchMatch(match));
           results.append(button);
@@ -2170,7 +2170,7 @@
         const phoneElement = document.getElementById('customerPhone');
         phoneElement.textContent = selectedCustomer.phone ? t('Telefon: {{phone}}', { phone: formatPhone(selectedCustomer.phone) }) : '';
         phoneElement.classList.toggle('hidden', !selectedCustomer.phone);
-        document.getElementById('customerId').textContent = t('ID: {{id}}', { id: selectedCustomer.id.slice(0, 6).toUpperCase() });
+        document.getElementById('customerId').textContent = t('ID: {{id}}', { id: selectedCustomer.id.slice(0, 8).toUpperCase() });
         const stamps = Number(card.stamps_count || 0);
         const goal = Number(restaurant.stamp_goal || 5);
         document.getElementById('stampCount').textContent = t('{{current}} / {{goal}} möhür', {

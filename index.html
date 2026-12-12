@@ -2877,7 +2877,7 @@
         const customerDisplayName = normalizeFullName([customer.first_name, customer.last_name].filter(Boolean).join(' ') || customer.account_name) || 'Müştəri';
         document.getElementById('customerName').textContent = customerDisplayName;
         document.getElementById('cardCustomerName').textContent = customerDisplayName;
-        document.getElementById('customerId').textContent = t('ID: {{id}}', { id: String(customer.id || '').slice(0, 6).toUpperCase() });
+        document.getElementById('customerId').textContent = t('ID: {{id}}', { id: String(customer.id || '').slice(0, 8).toUpperCase() });
         const campaignNote = document.getElementById('customerCampaignNote');
         campaignNote.textContent = String(card.campaign_note || '');
         campaignNote.classList.toggle('hidden', !campaignNote.textContent);
