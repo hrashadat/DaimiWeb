@@ -2146,7 +2146,7 @@
       function isRewardReady(card) {
         const stamps = Number(card?.stamps_count || 0);
         const goal = Math.max(Number(restaurant?.stamp_goal || 5), 1);
-        return card?.reward_unlocked === true || (Number.isFinite(stamps) && stamps >= goal);
+        return Number.isFinite(stamps) && stamps >= goal;
       }
 
       function updateCustomerActionButtons(card) {
