@@ -2148,6 +2148,9 @@
       function updateCustomerActionButtons(card) {
         const rewardReady = isRewardReady(card);
         const isLocked = stampSubmissionInProgress;
+        document.getElementById('stampActions').classList.toggle('hidden', rewardReady);
+        document.getElementById('amountInput').parentElement.classList.toggle('hidden', rewardReady);
+        if (rewardReady) document.getElementById('campaignCodeForm').classList.add('hidden');
         addStampBtn.disabled = isLocked || rewardReady;
         addStampBtn.setAttribute('aria-disabled', String(addStampBtn.disabled));
         document.getElementById('amountInput').disabled = isLocked || rewardReady;
