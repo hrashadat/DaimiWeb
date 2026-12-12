@@ -2134,11 +2134,9 @@
           : Number(card?.bonus_balance ?? 0);
         const carryoverValue = Number(card?.bonus_carryover || 0);
         const totalCycleBonus = Number.isFinite(cardBonus) ? Math.max(0, cardBonus) : 0;
-        const promotionBonus = Math.min(totalCycleBonus, Math.max(0, Number(card?.bonus_promotion_extra) || 0));
-        const currentBonus = Number((totalCycleBonus - promotionBonus).toFixed(2));
         const carryoverBonus = Number.isFinite(carryoverValue) ? Math.max(0, carryoverValue) : 0;
-        const maxRedeemable = Number((currentBonus + promotionBonus + carryoverBonus).toFixed(2));
-        return { currentBonus, promotionBonus, carryoverBonus, maxRedeemable };
+        const maxRedeemable = Number((totalCycleBonus + carryoverBonus).toFixed(2));
+        return { totalCycleBonus, carryoverBonus, maxRedeemable };
       }
 
       function isRewardReady(card) {
@@ -2178,22 +2176,17 @@
         document.getElementById('customerTotalSpent').textContent = t('Ümumi ödənilmiş məbləğ: {{amount}} AZN', {
           amount: Number(card.total_spent || 0).toFixed(2)
         });
-        const { currentBonus, promotionBonus, carryoverBonus, maxRedeemable } = getBonusRedemptionAmounts(card);
+        const { totalCycleBonus, carryoverBonus, maxRedeemable } = getBonusRedemptionAmounts(card);
         const textMode = String(restaurant?.bonus_mode || '').toLowerCase() === 'text';
         const customerBonusBalance = document.getElementById('customerBonusBalance');
         customerBonusBalance.textContent = t(
           '{{amount}} AZN (+ {{carryover}} AZN keçmişdən bonus)',
-          { amount: currentBonus.toFixed(2), carryover: carryoverBonus.toFixed(2) }
+          { amount: totalCycleBonus.toFixed(2), carryover: carryoverBonus.toFixed(2) }
         );
         customerBonusBalance.classList.toggle('hidden', textMode);
         const bonusBreakdown = document.getElementById('customerBonusBreakdown');
-        if (!textMode && promotionBonus >= 0.01) {
-          bonusBreakdown.textContent = t('Kampaniya əlavəsi: {{amount}} AZN', { amount: promotionBonus.toFixed(2) });
-          bonusBreakdown.classList.remove('hidden');
-        } else {
-          bonusBreakdown.textContent = '';
-          bonusBreakdown.classList.add('hidden');
-        }
+        bonusBreakdown.textContent = '';
+        bonusBreakdown.classList.add('hidden');
         const textReward = textMode ? window.DaimiI18n.bonusText(restaurant.bonus_mode_text, t('Bonus')) : '';
         const textRewardElement = document.getElementById('customerBonusModeText');
         textRewardElement.textContent = textReward;

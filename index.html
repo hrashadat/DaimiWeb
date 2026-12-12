@@ -2407,21 +2407,19 @@
               const metrics = document.createElement('div'); metrics.className = 'account-metrics';
               const bonusMode = String(restaurant.bonus_mode || 'fixed').trim().toLowerCase();
               const percentBonusMode = ['percent', 'percentage', 'faiz'].includes(bonusMode);
-              const totalSpentValue = Math.max(0, Number(card.total_spent) || 0);
               const percentValue = Number(restaurant.bonus_percent);
               const fixedValue = Number(restaurant.bonus_fixed_amount);
+              const bonusBalanceValue = Math.max(0, Number(card.bonus_cycle_balance ?? card.bonus_balance) || 0);
               const bonusCarryoverValue = Math.max(0, Number(card.bonus_carryover) || 0);
               const displayedBonus = bonusMode === 'text'
                 ? window.DaimiI18n.bonusText(restaurant.bonus_mode_text || restaurant.reward_text, t('Bonus'))
-                : `${((percentBonusMode
-                  ? totalSpentValue * Math.min(100, Math.max(0, Number.isFinite(percentValue) ? percentValue : 0)) / 100
-                  : Math.max(0, Number.isFinite(fixedValue) ? fixedValue : 0)) + bonusCarryoverValue).toFixed(2)} AZN`;
+                : `${bonusBalanceValue.toFixed(2)} AZN`;
               const restaurantBonus = bonusMode === 'text'
                 ? window.DaimiI18n.bonusText(restaurant.bonus_mode_text, t('Bonus'))
                 : percentBonusMode
                   ? t('{{percent}}% bonus', { percent: Number.isFinite(percentValue) ? percentValue : 0 })
                   : t('{{amount}} AZN bonus', { amount: Number.isFinite(fixedValue) ? fixedValue : 0 });
-              [[`${stamps} / ${goal}`, t('Dolu xana')], [t('{{count}} xana', { count: Math.max(0, goal - stamps) }), t('Bonusadək qalıb')], [displayedBonus, t('Bonusunuz')], [restaurantBonus, t('Restoranın bonusu')]].forEach(([value, label]) => { const metric = document.createElement('div'); metric.className = 'account-metric'; const caption = document.createElement('span'); caption.textContent = label; const strong = document.createElement('strong'); strong.textContent = value; metric.append(caption, strong); metrics.append(metric); });
+              [[`${stamps} / ${goal}`, t('Dolu xana')], [t('{{count}} xana', { count: Math.max(0, goal - stamps) }), t('Bonusadək qalıb')], [displayedBonus, t('Bonusunuz')], ...(bonusMode !== 'text' && bonusCarryoverValue > 0 ? [[`${bonusCarryoverValue.toFixed(2)} AZN`, t('Keçmişdən qalan bonus')]] : []), [restaurantBonus, t('Restoranın bonusu')]].forEach(([value, label]) => { const metric = document.createElement('div'); metric.className = 'account-metric'; const caption = document.createElement('span'); caption.textContent = label; const strong = document.createElement('strong'); strong.textContent = value; metric.append(caption, strong); metrics.append(metric); });
               const enterButton = document.createElement('a'); enterButton.className = 'btn-secondary account-bonus-link'; enterButton.href = `?slug=${encodeURIComponent(restaurant.slug)}`; enterButton.textContent = t('Bonus səhifəsinə keç');
               row.append(heading, metrics, enterButton); if (restaurant.address) { const address = document.createElement('p'); address.className = 'account-restaurant-place'; address.textContent = restaurant.address; row.append(address); } const map = mapLink(restaurant); if (map) { map.style.cssText = 'display:inline-block;margin-top:10px'; row.append(map); } accountList.append(row);
             }
@@ -2453,7 +2451,7 @@
             const meta = document.createElement('div'); meta.className = 'directory-meta';
             if (place.address) { const address = document.createElement('span'); address.className = 'directory-tag'; address.textContent = place.address; meta.append(address); }
             if (place.phone) { const phone = document.createElement('span'); phone.className = 'directory-tag'; phone.textContent = place.phone; meta.append(phone); }
-            const bonus = document.createElement('span'); bonus.className = 'directory-tag'; const bonusMode = String(place.bonus_mode || 'fixed').trim().toLowerCase(); const percentMode = ['percent', 'percentage', 'faiz'].includes(bonusMode); const percentValue = Number(place.bonus_percent); bonus.textContent = bonusMode === 'text' ? window.DaimiI18n.bonusText(place.bonus_mode_text || place.reward_text, t('Bonus')) : (percentMode ? t('{{percent}}% bonus', { percent: Number.isFinite(percentValue) ? percentValue : 0 }) : t('{{amount}} AZN bonus', { amount: place.bonus_fixed_amount || 0 })); meta.append(bonus);
+            const bonus = document.createElement('span'); bonus.className = 'directory-tag'; const bonusMode = String(place.bonus_mode || 'fixed').trim().toLowerCase(); const percentMode = ['percent', 'percentage', 'faiz'].includes(bonusMode); const percentValue = Number(place.bonus_percent); bonus.textContent = bonusMode === 'text' ? window.DaimiI18n.bonusText(place.bonus_mode_text || place.reward_text, t('Bonus')) : (percentMode ? t('Bonus qazancı: {{percent}}%', { percent: Number.isFinite(percentValue) ? percentValue : 0 }) : t('{{amount}} AZN bonus', { amount: place.bonus_fixed_amount || 0 })); meta.append(bonus);
             const actions = document.createElement('div'); actions.className = 'directory-actions'; const map = mapLink(place); if (map) actions.append(map);
             const enter = document.createElement('a'); enter.className = 'btn-secondary account-bonus-link'; enter.href = `?slug=${encodeURIComponent(place.slug)}`; enter.textContent = 'Restorana bax'; actions.append(enter);
             row.append(title, info, meta, actions); list.append(row);
