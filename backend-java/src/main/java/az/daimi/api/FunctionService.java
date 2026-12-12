@@ -305,7 +305,24 @@ public class FunctionService {
     private Map<String,Object> parse(String raw){if(raw==null||raw.isBlank())return new LinkedHashMap<>();try{return json.readValue(raw,JSON_OBJECT);}catch(Exception e){return null;}}
     private boolean allowedOrigin(String origin,Map<String,String> headers){var allowed=new ArrayList<String>();allowed.add(properties.getFrontendUrl());allowed.addAll(properties.getAllowedOrigins());if(allowed.stream().filter(Objects::nonNull).map(x->x.trim().replaceAll("/$","")).anyMatch(origin::equals))return true;try{var uri=java.net.URI.create(origin);String host=uri.getHost();if("localhost".equals(host)||"127.0.0.1".equals(host)||"::1".equals(host))return true;String requestHost=headers.getOrDefault("x-forwarded-host",headers.getOrDefault("host",""));return !requestHost.isBlank()&&uri.getAuthority().equalsIgnoreCase(requestHost.split(",")[0].trim());}catch(Exception e){return false;}}
     private Object campaignLock(String restaurantId,String customerId){return campaignLocks[Math.floorMod(Objects.hash(restaurantId,customerId),campaignLocks.length)];}
-    private void consumeCampaignCodeForStamp(String restaurantId,String customerId,String cardId){String stampedAt=Instant.now().toString();try{for(var tx:db.rows("card_transactions?card_id=eq."+q(cardId)+"&select=created_at,tx_type,action&order=created_at.desc&limit=10"))if("stamp_added".equalsIgnoreCase(s(tx.get("tx_type")))||"stamp_added".equalsIgnoreCase(s(tx.get("action")))){stampedAt=s(tx.get("created_at"));break;}}catch(RuntimeException ignored){}try{var active=db.rows("campaign_logs?restaurant_id=eq."+q(restaurantId)+"&customer_id=eq."+q(customerId)+"&status=eq.active&select=id,campaign_id&limit=20");for(var row:active){String campaign=s(row.get("campaign_id"));db.request("campaign_logs?id=eq."+q(row.get("id")),"PATCH",Map.of("status","used","created_at",stampedAt),null);if(!campaign.isBlank())try{db.request("bonus_boosts?restaurant_id=eq."+q(restaurantId)+"&customer_id=eq."+q(customerId)+"&campaign_id=eq."+q(campaign),"DELETE",null,null);}catch(Exception ignored){}}}catch(RuntimeException ignored){}}
+    private void consumeCampaignCodeForStamp(String restaurantId,String customerId,String cardId){
+        String stampedAt=Instant.now().toString();
+        try{for(var tx:db.rows("card_transactions?card_id=eq."+q(cardId)+"&select=created_at,tx_type,action&order=created_at.desc&limit=10"))if("stamp_added".equalsIgnoreCase(s(tx.get("tx_type")))||"stamp_added".equalsIgnoreCase(s(tx.get("action")))){stampedAt=s(tx.get("created_at"));break;}}catch(RuntimeException ignored){}
+        try{
+            List<Map<String,Object>> active;
+            try{active=db.rows("campaign_logs?restaurant_id=eq."+q(restaurantId)+"&customer_id=eq."+q(customerId)+"&status=eq.active&select=id,campaign_id,offer_name,offer_type,offer_code,message,expires_at&limit=20");}
+            catch(SupabaseClient.SupabaseException e){if(!"PGRST204".equals(e.code()))throw e;active=campaignCodeFallbackLogs(restaurantId,customerId).stream().filter(row->"active".equalsIgnoreCase(s(row.get("status")))).toList();}
+            for(var row:active){
+                String campaign=s(row.get("campaign_id"));
+                Map<String,Object> usage=new LinkedHashMap<>();usage.put("restaurant_id",restaurantId);usage.put("campaign_id",row.get("campaign_id"));usage.put("customer_id",customerId);usage.put("message",row.get("message"));usage.put("status","used");usage.put("created_at",stampedAt);
+                for(String field:List.of("offer_name","offer_type","offer_code","expires_at"))if(row.get(field)!=null)usage.put(field,row.get(field));
+                try{db.request("campaign_logs","POST",usage,Map.of());}catch(RuntimeException ignored){}
+                // Keep the original offer reusable until it expires; remove only this stamp's boost.
+                db.request("campaign_logs?id=eq."+q(row.get("id")),"PATCH",Map.of("status","prepared"),null);
+                if(!campaign.isBlank())try{db.request("bonus_boosts?restaurant_id=eq."+q(restaurantId)+"&customer_id=eq."+q(customerId)+"&campaign_id=eq."+q(campaign),"DELETE",null,null);}catch(Exception ignored){}
+            }
+        }catch(RuntimeException ignored){}
+    }
     private static String get(Map<String,String> headers,String key){return headers.get(key);}
     private String q(Object value){return SupabaseClient.q(value);}private static String s(Object value){return value==null?"":String.valueOf(value);}
     private String restaurantOwnerId(Map<String,Object> restaurant){String parent=s(restaurant.get("parent_restaurant_id")).trim();return parent.isBlank()?s(restaurant.get("id")).trim():parent;}
