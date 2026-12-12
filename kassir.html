@@ -294,7 +294,7 @@
     .ok { color: var(--success); }
     .field-error { display: block; margin-top: 5px; color: var(--danger); font-size: 12px; font-weight: 700; line-height: 1.4; }
     .field-error:empty { display: none; }
-    .customer { margin-top: 16px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--soft); }
+    .customer { margin-top: 16px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--soft); scroll-margin-top: 16px; }
     .customer h3 { margin: 0 0 5px; font-size: 17px; }
     .customer p { margin: 4px 0; color: var(--muted); }
     .customer .customer-total-spent { color: var(--text); font-size: 18px; font-weight: 800; margin: 8px 0; }
@@ -2045,6 +2045,7 @@
         document.getElementById('campaignCodeInput').value = '';
         document.getElementById('campaignCodeStatus').textContent = '';
         renderScannedCustomer(data.card);
+        document.getElementById('scannedCustomer').scrollIntoView({ behavior: 'smooth', block: 'start' });
         showMessage(document.getElementById('scannerMsg'), '', false);
       }
 
@@ -2078,6 +2079,7 @@
           results.append(button);
         }
         results.classList.remove('hidden');
+        results.scrollIntoView({ behavior: 'smooth', block: 'center' });
         showMessage(document.getElementById('scannerMsg'), 'Bir neçə uyğun müştəri tapıldı. Siyahıdan düzgün müştərini seçin.', false);
       }
 
@@ -2088,6 +2090,7 @@
         document.getElementById('campaignCodeStatus').textContent = '';
         document.getElementById('manualCustomerSearchResults').classList.add('hidden');
         renderScannedCustomer(match.card);
+        document.getElementById('scannedCustomer').scrollIntoView({ behavior: 'smooth', block: 'start' });
         showMessage(document.getElementById('scannerMsg'), '', false);
       }
 
