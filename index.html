@@ -1772,8 +1772,8 @@
           button.setAttribute('aria-selected', String(active));
         });
         document.querySelectorAll('[data-settings-pane]').forEach(section => section.classList.toggle('hidden', section.dataset.settingsPane !== pane));
-        if (pane === 'account') document.getElementById('settingsDialogTitle').textContent = 'Hesabım';
-        else document.getElementById('settingsDialogTitle').textContent = pane === 'language' ? 'Dil seçimi' : 'Tema rəngi';
+        const title = pane === 'account' ? 'Hesabım' : pane === 'language' ? 'Dil seçimi' : 'Tema rəngi';
+        document.getElementById('settingsDialogTitle').textContent = window.DaimiI18n?.t(title) || title;
       };
       function closeSettings() {
         settingsOverlay.classList.add('hidden');

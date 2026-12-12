@@ -32,6 +32,8 @@
     'Kassir/Admin girişi': ['Вход персонала/администратора', 'Staff/Admin login'],
     'Tema seçimi': ['Выбор темы', 'Theme selection'],
     'Dil seçimi': ['Выбор языка', 'Language selection'],
+    'Dil': ['Язык', 'Language'],
+    'Tema rəngi': ['Цвет темы', 'Theme color'],
     'Giriş və qeydiyyat': ['Вход и регистрация', 'Sign-in and registration'],
     'Müştəri hesabı': ['Аккаунт клиента', 'Customer account'],
     'Davam etmək üçün giriş edin və ya yeni hesab yaradın.': ['Войдите или создайте аккаунт, чтобы продолжить.', 'Sign in or create an account to continue.'],
