@@ -324,6 +324,7 @@
     #campaignCodeForm label, #campaignCodeStatus { margin:0; }
     #campaignCodeStatus { display:block; }
     .campaign-code-section { display:grid; gap:9px; margin:0 0 14px; }
+    .campaign-code-section.is-open { padding:10px; border:1px solid color-mix(in srgb,var(--accent) 38%,var(--border)); border-radius:18px; background:color-mix(in srgb,var(--accent) 9%,var(--surface)); }
     .campaign-code-toggle { display:flex; align-items:center; gap:11px; width:100%; min-height:58px; padding:8px 12px; border:1px solid var(--border); border-radius:15px; background:color-mix(in srgb,var(--surface) 94%,var(--accent)); color:var(--text); font:inherit; font-size:14px; font-weight:800; text-align:left; cursor:pointer; }
     .campaign-code-toggle-icon { display:grid; flex:0 0 40px; width:40px; height:40px; place-items:center; border-radius:12px; background:color-mix(in srgb,var(--accent) 19%,var(--surface)); color:var(--accent); }
     .campaign-code-toggle-label { flex:1; }
@@ -2602,11 +2603,13 @@
         const toggle = document.getElementById('campaignCodeToggle');
         if (toggle.disabled) return;
         form.classList.toggle('hidden', !open);
+        document.getElementById('campaignCodeSection').classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', String(open));
       }
       function resetCampaignCodeDisclosure() {
         const toggle = document.getElementById('campaignCodeToggle');
         document.getElementById('campaignCodeForm').classList.add('hidden');
+        document.getElementById('campaignCodeSection').classList.remove('is-open');
         toggle.disabled = false;
         toggle.classList.remove('is-applied');
         toggle.setAttribute('aria-expanded', 'false');
