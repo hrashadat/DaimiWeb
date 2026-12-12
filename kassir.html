@@ -323,6 +323,14 @@
     #campaignCodeForm { display:grid; gap:8px; }
     #campaignCodeForm label, #campaignCodeStatus { margin:0; }
     #campaignCodeStatus { display:block; }
+    .campaign-code-section { display:grid; gap:9px; margin:0 0 14px; }
+    .campaign-code-toggle { display:flex; align-items:center; gap:11px; width:100%; min-height:58px; padding:8px 12px; border:1px solid var(--border); border-radius:15px; background:color-mix(in srgb,var(--surface) 94%,var(--accent)); color:var(--text); font:inherit; font-size:14px; font-weight:800; text-align:left; cursor:pointer; }
+    .campaign-code-toggle-icon { display:grid; flex:0 0 40px; width:40px; height:40px; place-items:center; border-radius:12px; background:color-mix(in srgb,var(--accent) 19%,var(--surface)); color:var(--accent); }
+    .campaign-code-toggle-label { flex:1; }
+    .campaign-code-toggle-chevron { width:18px; height:18px; transition:transform .18s ease; }
+    .campaign-code-toggle[aria-expanded="true"] .campaign-code-toggle-chevron { transform:rotate(180deg); }
+    .campaign-code-toggle.is-applied { border-color:color-mix(in srgb,var(--success) 42%,var(--border)); }
+    .campaign-code-toggle:disabled { cursor:default; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
     th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -900,6 +908,19 @@
           <small id="customerBonusBreakdown" class="customer-bonus-breakdown hidden"></small>
           <p id="customerBonusModeText" class="customer-bonus-mode-text hidden"></p>
           <small id="customerCampaignNote" class="customer-campaign-note hidden" role="status"></small>
+          <div id="campaignCodeSection" class="campaign-code-section">
+            <button id="campaignCodeToggle" class="campaign-code-toggle" type="button" aria-expanded="false" aria-controls="campaignCodeForm">
+              <span class="campaign-code-toggle-icon" aria-hidden="true">% </span>
+              <span id="campaignCodeToggleLabel" class="campaign-code-toggle-label">Kampaniya kodu istifadə et</span>
+              <svg class="campaign-code-toggle-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <form id="campaignCodeForm" class="field hidden" novalidate>
+              <label for="campaignCodeInput">Müştərinin kampaniya kodu</label>
+              <input id="campaignCodeInput" class="input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 rəqəmli kod" required />
+              <button id="applyCampaignCodeBtn" class="btn btn-primary" type="submit">Kodu tətbiq et</button>
+              <small id="campaignCodeStatus" role="status" aria-live="polite"></small>
+            </form>
+          </div>
           <div class="field">
             <label for="amountInput">Yeməyin məbləği (AZN)</label>
             <input id="amountInput" class="input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="məs: 25.00" />
@@ -912,12 +933,6 @@
             <button id="openBonusRedeemBtn" class="btn btn-primary" type="button">Bonus istifadə et</button>
             <small id="bonusRedeemHint"></small>
           </section>
-          <form id="campaignCodeForm" class="field" novalidate>
-            <label for="campaignCodeInput">Müştərinin kampaniya kodu</label>
-            <input id="campaignCodeInput" class="input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 rəqəmli kod" required />
-            <button id="applyCampaignCodeBtn" class="btn btn-primary" type="submit">Kodu tətbiq et</button>
-            <small id="campaignCodeStatus" role="status" aria-live="polite"></small>
-          </form>
           <button id="scanNextBtn" class="btn scan-next" type="button">Başqa müştərini skan et</button>
           <div id="operationMsg" class="msg" role="status"></div>
           <details class="danger-zone">
@@ -2033,6 +2048,7 @@
         });
         selectedCustomer = data.customer;
         appliedCampaignMultiplier = 0;
+        resetCampaignCodeDisclosure();
         document.getElementById('campaignCodeInput').value = '';
         document.getElementById('campaignCodeStatus').textContent = '';
         renderScannedCustomer(data.card);
@@ -2063,7 +2079,7 @@
         const isLocked = stampSubmissionInProgress;
         document.getElementById('stampActions').classList.toggle('hidden', rewardReady);
         document.getElementById('amountInput').parentElement.classList.toggle('hidden', rewardReady);
-        if (rewardReady) document.getElementById('campaignCodeForm').classList.add('hidden');
+        document.getElementById('campaignCodeSection').classList.toggle('hidden', rewardReady);
         addStampBtn.disabled = isLocked || rewardReady;
         addStampBtn.setAttribute('aria-disabled', String(addStampBtn.disabled));
         document.getElementById('amountInput').disabled = isLocked || rewardReady;
@@ -2260,7 +2276,7 @@
       async function prepareForNextCustomer() {
         selectedCustomer = null;
         appliedCampaignMultiplier = 0;
-        document.getElementById('campaignCodeForm').classList.remove('hidden');
+        resetCampaignCodeDisclosure();
         document.getElementById('campaignCodeInput').value = '';
         document.getElementById('campaignCodeStatus').textContent = '';
         const scannedCustomer = document.getElementById('scannedCustomer');
@@ -2404,7 +2420,7 @@
           renderScannedCustomer(data.card);
           notifyCustomerCardUpdated(selectedCustomer.id);
           closeBonusRedeemDialog();
-          document.getElementById('campaignCodeForm').classList.add('hidden');
+          document.getElementById('campaignCodeSection').classList.add('hidden');
           showMessage(operationMessage, 'Bonusu uğurla işlətdik.', false);
           showToast('Bonusu uğurla işlətdik.');
         } catch (error) {
@@ -2581,6 +2597,25 @@
       });
       document.getElementById('campaignCodeInput').addEventListener('input', event => { event.currentTarget.value = event.currentTarget.value.replace(/\D/g, '').slice(0, 4); });
       let appliedCampaignMultiplier = 0;
+      function setCampaignCodeDisclosure(open) {
+        const form = document.getElementById('campaignCodeForm');
+        const toggle = document.getElementById('campaignCodeToggle');
+        if (toggle.disabled) return;
+        form.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+      function resetCampaignCodeDisclosure() {
+        const toggle = document.getElementById('campaignCodeToggle');
+        document.getElementById('campaignCodeForm').classList.add('hidden');
+        toggle.disabled = false;
+        toggle.classList.remove('is-applied');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.getElementById('campaignCodeToggleLabel').textContent = 'Kampaniya kodu istifadə et';
+      }
+      document.getElementById('campaignCodeToggle').addEventListener('click', () => {
+        const form = document.getElementById('campaignCodeForm');
+        setCampaignCodeDisclosure(form.classList.contains('hidden'));
+      });
       function renderCampaignBonusPreview(multiplier = appliedCampaignMultiplier) {
         if (!multiplier || multiplier <= 1) return;
         const status = document.getElementById('campaignCodeStatus');
@@ -2627,7 +2662,11 @@
           renderCampaignBonusPreview(appliedCampaignMultiplier);
           status.classList.add('ok');
           status.classList.remove('err');
-          document.getElementById('campaignCodeForm').classList.add('hidden');
+          setCampaignCodeDisclosure(false);
+          const toggle = document.getElementById('campaignCodeToggle');
+          toggle.disabled = true;
+          toggle.classList.add('is-applied');
+          document.getElementById('campaignCodeToggleLabel').textContent = 'Kampaniya kodu tətbiq edildi';
           showToast(status.textContent);
         } catch (error) {
           status.textContent = error.message || 'Kod yoxlanmadı.';
