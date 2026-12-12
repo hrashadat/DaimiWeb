@@ -81,7 +81,7 @@
     '{{percent}}% bonus: {{base}} AZN + {{extra}} AZN kampaniya əlavəsi': ['Бонус {{percent}}%: {{base}} AZN + {{extra}} AZN за кампанию', '{{percent}}% bonus: {{base}} AZN + {{extra}} AZN campaign bonus'],
     'Kampaniya əlavəsi: {{amount}} AZN': ['Бонус за кампанию: {{amount}} AZN', 'Campaign bonus: {{amount}} AZN'],
     'Keçmişdən qalan: {{amount}} AZN': ['Остаток с прошлого периода: {{amount}} AZN', 'Remaining from previous balance: {{amount}} AZN'],
-    'Obyektlərim': ['Мои заведения', 'My places'],
+    'Bonuslarım': ['Мои бонусы', 'My bonuses'],
     'Məkanları kəşf et': ['Открыть заведения', 'Discover places'],
     'Hesabım': ['Мой аккаунт', 'My account'],
     'Hesabım və endirimlər': ['Мой аккаунт и скидки', 'My account and offers'],
@@ -265,6 +265,7 @@
     'Cari bonus': ['Текущий бонус', 'Current bonus'],
     'Bonusunuz': ['Ваш бонус', 'Your bonus'],
     'Keçmişdən qalan: {{amount}} AZN': ['Остаток с прошлого периода: {{amount}} AZN', 'Remaining from previous balance: {{amount}} AZN'],
+    'Keçmişdən qalan bonus': ['Остаток бонуса с прошлого периода', 'Previous bonus balance'],
     '+ {{amount}} AZN keçmişdən qalan': [
       '+ {{amount}} AZN с прошлого раза',
       '+ {{amount}} AZN rollover'
