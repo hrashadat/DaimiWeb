@@ -235,7 +235,12 @@ public class FunctionService {
         if(!"percent".equalsIgnoreCase(s(restaurant.get("bonus_mode"))))return 0;
         double percent=decimal(restaurant.get("bonus_percent")),stored=decimal(card.get("bonus_balance"));
         if(percent<=0||stored<=0)return 0;
-        List<Map<String,Object>> transactions=db.rows("card_transactions?card_id=eq."+q(card.get("id"))+"&select=created_at,action,tx_type,bill_amount,amount,bonus_delta,stamp_delta&order=created_at.desc&limit=500");
+        List<Map<String,Object>> transactions;
+        try {
+            transactions=db.rows("card_transactions?card_id=eq."+q(card.get("id"))+"&select=created_at,action,tx_type,bill_amount,amount,bonus_delta,stamp_delta&order=created_at.desc&limit=500");
+        } catch (RuntimeException ignored) {
+            return 0;
+        }
         Collections.reverse(transactions);int cycleStart=0;
         for(int i=0;i<transactions.size();i++){var tx=transactions.get(i);if("redeem".equalsIgnoreCase(s(tx.get("tx_type")))||"redeem".equalsIgnoreCase(s(tx.get("action"))))cycleStart=i+1;}
         double actual=0,base=0;
