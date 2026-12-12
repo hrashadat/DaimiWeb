@@ -345,12 +345,10 @@
     #adminPanel .sub { font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
     #adminPanel label { margin-bottom: 6px; font-size: 12px; }
     #adminPanel .input { min-height: 42px; padding: 10px 12px; font-size: 15px; }
-    #adminPanel #menuInput { min-height: 160px; }
     #adminPanel .btn { padding: 11px 15px; font-size: 14px; }
     #adminPanel .field-error { font-size: 12px; }
     #settingsForm { display: grid; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
     #settingsForm .field { margin-bottom: 14px; }
-    #settingsForm .settings-menu-field,
     #settingsForm #saveSettingsBtn { grid-column: 1 / -1; }
     #adminPanel .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
     #adminPanel table { font-size: 13px; }
@@ -564,7 +562,6 @@
       .campaign-fields { grid-template-columns: 1fr 1fr; gap: 0 10px; }
       .campaign-actions { grid-template-columns: 1fr; }
       #settingsForm { grid-template-columns: 1fr; }
-      #settingsForm .settings-menu-field,
       #settingsForm #saveSettingsBtn { grid-column: 1; }
       .topbar { align-items: flex-start; flex-wrap: wrap; }
       .top-actions { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 7px; }
@@ -752,7 +749,6 @@
       background: color-mix(in srgb, var(--surface) 82%, var(--soft));
       box-shadow: 0 7px 17px rgba(18,22,28,.04),0 2px 8px color-mix(in srgb,var(--accent) 5%,transparent),inset 0 1px 0 rgba(255,255,255,.42);
     }
-    #settingsForm .settings-menu-field { padding: 19px; }
     #settingsForm label { font-size: 13px; line-height: 1.45; }
     #settingsForm .input { background: var(--surface); }
     #settingsForm #saveSettingsBtn { margin-top: 4px; }
@@ -1051,11 +1047,6 @@
             </div>
             <div class="field"><label for="campaignDefaultHoursInput">Standart kampaniya müddəti (saat)</label><input id="campaignDefaultHoursInput" class="input" type="number" min="1" max="720" value="1"/><small>Hər kampaniyada dəyişdirə bilərsiniz.</small></div>
             <div class="field"><label for="campaignDefaultMessageInput">Standart kampaniya mətni</label><textarea id="campaignDefaultMessageInput" class="input" maxlength="2000" rows="3"></textarea></div>
-            <div class="field settings-menu-field">
-              <label for="menuInput">Rəqəmsal menyu (JSON)</label>
-              <textarea id="menuInput" class="input" spellcheck="false" placeholder='[{"name":"Yemək","price":12}]'></textarea>
-              <small id="menuInputError" class="field-error" role="alert"></small>
-            </div>
             <button id="saveSettingsBtn" class="btn btn-primary" type="submit">Dəyişiklikləri yadda saxla</button>
           </form>
           <div id="settingsMsg" class="msg" role="status"></div>
@@ -1550,8 +1541,7 @@
         'aboutInput',
         'addressInput',
         'restaurantPhoneInput',
-        'instagramInput',
-        'menuInput'
+        'instagramInput'
       ]);
 
       function clearSettingsFieldErrors() {
@@ -2454,7 +2444,6 @@
         document.getElementById('addressInput').value = data.address || '';
         document.getElementById('restaurantPhoneInput').value = data.phone || '';
         document.getElementById('instagramInput').value = data.instagram || '';
-        document.getElementById('menuInput').value = JSON.stringify(data.menu_json || [], null, 2);
         document.getElementById('campaignDefaultHoursInput').value = String(data.campaign_default_hours || 1);
         document.getElementById('campaignDefaultMessageInput').value = data.campaign_default_message || '';
         document.getElementById('campaignHours').value = String(data.campaign_default_hours || 1);
@@ -2883,16 +2872,6 @@
           return;
         }
 
-        let menu;
-        try {
-          menu = JSON.parse(document.getElementById('menuInput').value || '[]');
-          if (!menu || typeof menu !== 'object') throw new Error('Menyu JSON obyekt və ya siyahı olmalıdır.');
-        } catch (error) {
-          const menuError = `Menyu JSON xətası: ${error.message}`;
-          showSettingsFieldError('menuInput', menuError);
-          showMessage(message, menuError, true);
-          return;
-        }
         const bonusMode = document.getElementById('bonusModeInput').value;
         const bonusValue = Number(document.getElementById('bonusValueInput').value);
         const payload = {
@@ -2911,7 +2890,6 @@
           address: document.getElementById('addressInput').value.trim(),
           phone: document.getElementById('restaurantPhoneInput').value.trim(),
           instagram: document.getElementById('instagramInput').value.trim(),
-          menu_json: menu,
           campaign_default_hours: Number(document.getElementById('campaignDefaultHoursInput').value || 1),
           campaign_default_message: document.getElementById('campaignDefaultMessageInput').value.trim(),
           stamp_card_theme: document.querySelector('input[name="stamp_card_theme"]:checked')?.value || 'solar-amber',
