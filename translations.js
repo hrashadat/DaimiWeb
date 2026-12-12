@@ -77,6 +77,7 @@
     '{{percent}}% bonus': ['{{percent}}% бонуса', '{{percent}}% bonus'],
     '{{amount}} AZN bonus': ['{{amount}} AZN бонуса', '{{amount}} AZN bonus'],
     '{{percent}}% bonus: {{base}} AZN + {{extra}} AZN kampaniya əlavəsi': ['Бонус {{percent}}%: {{base}} AZN + {{extra}} AZN за кампанию', '{{percent}}% bonus: {{base}} AZN + {{extra}} AZN campaign bonus'],
+    'Kampaniya əlavəsi: {{amount}} AZN': ['Бонус за кампанию: {{amount}} AZN', 'Campaign bonus: {{amount}} AZN'],
     'Keçmişdən qalan: {{amount}} AZN': ['Остаток с прошлого периода: {{amount}} AZN', 'Remaining from previous balance: {{amount}} AZN'],
     'Obyektlərim': ['Мои заведения', 'My places'],
     'Məkanları kəşf et': ['Открыть заведения', 'Discover places'],
