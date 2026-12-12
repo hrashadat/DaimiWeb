@@ -900,6 +900,7 @@
 
     #customerQr canvas, #customerQr img { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
     .member-qr-card .customer-id { margin: 2px 0 0; font-size: 12px; overflow-wrap: anywhere; }
+    .member-qr-card .customer-campaign-note { max-width: 290px; margin: 12px auto 8px; padding: 10px 13px; border: 1px solid color-mix(in srgb,var(--accent) 42%,var(--border)); border-radius: 13px; background: color-mix(in srgb,var(--accent) 11%,var(--surface)); color: var(--text-main); font-size: 12px; font-weight: 750; line-height: 1.45; text-align: center; }
 
     .venue-about-card { padding: 0 !important; overflow: hidden; }
     .venue-about-toggle {
@@ -1698,6 +1699,7 @@
             <span class="qr-corner bl" aria-hidden="true"></span><span class="qr-corner br" aria-hidden="true"></span>
             <div id="customerQr"></div>
           </div>
+          <p id="customerCampaignNote" class="customer-campaign-note hidden" role="status"></p>
           <div id="customerId" class="about-desc customer-id"></div>
         </div>
       </div>
@@ -2881,6 +2883,9 @@
         document.getElementById('customerName').textContent = customerDisplayName;
         document.getElementById('cardCustomerName').textContent = customerDisplayName;
         document.getElementById('customerId').textContent = t('ID: {{id}}', { id: customer.id });
+        const campaignNote = document.getElementById('customerCampaignNote');
+        campaignNote.textContent = String(card.campaign_note || '');
+        campaignNote.classList.toggle('hidden', !campaignNote.textContent);
         customerQr.replaceChildren();
         customerQr.dataset.customerId = customer.id;
         window.qrCodeLibraryReady.then(loaded => {

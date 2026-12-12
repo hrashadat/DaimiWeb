@@ -790,6 +790,11 @@
     #campaignMessageForm { display: block; }
     #campaignMessageForm .campaign-fields { margin-top: 14px; }
     #campaignMessageForm #campaignText { min-height: 115px; border-radius: 16px; font-family: inherit; }
+    .campaign-message-field small { display:block; margin-top:7px; color:var(--muted); font-size:11px; line-height:1.45; }
+    #campaignCodeStatus { display:block; margin-top:8px; color:var(--muted); font-weight:700; line-height:1.45; }
+    #campaignCodeStatus.ok { color:var(--success); }
+    #campaignCodeStatus.err { color:var(--danger); }
+    .customer-campaign-note { display:block; margin:8px 0 10px; padding:9px 12px; border:1px solid color-mix(in srgb,var(--accent) 44%,var(--border)); border-radius:12px; background:color-mix(in srgb,var(--accent) 13%,var(--surface)); color:var(--text); font-size:12px; font-weight:750; line-height:1.45; }
     #sendCampaignMessageBtn { min-height: 50px; background: linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent) 74%,#8eae2c)); }
     #campaignMessageStatus { margin-top: 13px; padding: 0 4px; }
     body:not(.light-mode) #adminPanel .settings-theme-field { background: color-mix(in srgb,var(--surface) 86%,var(--accent)); }
@@ -901,6 +906,7 @@
           <div id="customerBonusBalance" class="stamp-count customer-bonus-balance"></div>
           <small id="customerBonusBreakdown" class="customer-bonus-breakdown hidden"></small>
           <p id="customerBonusModeText" class="customer-bonus-mode-text hidden"></p>
+          <small id="customerCampaignNote" class="customer-campaign-note hidden" role="status"></small>
           <div class="field">
             <label for="amountInput">Yeməyin məbləği (AZN)</label>
             <input id="amountInput" class="input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="məs: 25.00" />
@@ -916,7 +922,7 @@
           <form id="campaignCodeForm" class="field" novalidate>
             <label for="campaignCodeInput">Müştərinin kampaniya kodu</label>
             <input id="campaignCodeInput" class="input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 rəqəmli kod" required />
-            <button class="btn" type="submit">Kodu yoxla</button>
+            <button id="applyCampaignCodeBtn" class="btn btn-primary" type="submit">Kodu tətbiq et</button>
             <small id="campaignCodeStatus" role="status" aria-live="polite"></small>
           </form>
           <button id="scanNextBtn" class="btn scan-next" type="button">Başqa müştərini skan et</button>
@@ -1080,15 +1086,9 @@
             <div class="campaign-panel-heading"><div><span class="section-kicker">ADDIM 2 · TƏKLİF GÖNDƏR</span><h3 id="campaignPanelTitle" class="title">Seçilmiş müştərilərə mesaj göndərin</h3><p class="sub">Təklifi və müddəti seçin, mesajınızı yazıb göndərin.</p></div></div>
             <form id="campaignMessageForm">
             <div class="campaign-fields">
-              <div class="field">
-                <label for="campaignType">Təklif</label>
-                <select id="campaignType" class="input">
-                  <option value="double">2 qat bonus fürsəti</option>
-                  <option value="free_item">Pulsuz içki / şirniyyat</option>
-                  <option value="discount">Xüsusi endirim</option>
-                  <option value="custom">Xüsusi təklif (özün yaz)</option>
-                </select>
-              </div>
+              <select id="campaignType" class="input hidden" aria-hidden="true" tabindex="-1">
+                <option value="2">2 qat bonus</option><option value="3">3 qat bonus</option><option value="5">5 qat bonus</option><option value="10">10 qat bonus</option><option value="custom">Öz mətnim</option>
+              </select>
               <div class="field">
                 <label for="campaignHours">Müddət (saat)</label>
                 <input id="campaignHours" class="input" type="number" min="1" max="720" step="1" required placeholder="Məsələn, 24"/>
@@ -1098,9 +1098,20 @@
                 <input id="campaignCustomOffer" class="input" type="text" maxlength="120" placeholder="Məsələn, Həftəsonu xüsusi menyusu" />
               </div>
               <div class="field campaign-message-field">
+                <label for="campaignTemplate">Hazır kampaniya mətni</label>
+                <select id="campaignTemplate" class="input">
+                  <option value="saved">Restoranın standart mətni</option>
+                  <option value="double">2 qat bonus · qısa fürsət</option>
+                  <option value="triple">3 qat bonus · həftəsonu</option>
+                  <option value="five">5 qat bonus · geri dönüş</option>
+                  <option value="ten">10 qat bonus · xüsusi gün</option>
+                  <option value="custom">Öz mətnimi yaz</option>
+                </select>
+              </div>
+              <div class="field campaign-message-field">
                 <label for="campaignText">Mesaj mətni</label>
-                <textarea id="campaignText" class="input" rows="3" maxlength="500" placeholder="Müştərilərinizə göndəriləcək mesajı yazın."></textarea>
-                <small>Kampaniya üçün hər müştəriyə eyni 4 rəqəmli kod əlavə ediləcək.</small>
+                <textarea id="campaignText" class="input" rows="3" maxlength="360" placeholder="Hazır mətni seçin və ya öz mesajınızı yazın."></textarea>
+                <small>Mesaj seçilmiş müştərilərə və onların şəxsi hesabına çatacaq. Hər kampaniya üçün ayrıca 4 rəqəmli kod yaranır.</small>
               </div>
               <div class="campaign-actions">
                 <button id="sendCampaignMessageBtn" class="btn btn-primary" type="submit">Seçilmiş müştərilərə mesaj göndər</button>
@@ -1110,7 +1121,7 @@
             <div id="campaignMessageStatus" class="msg campaign-status" role="status" aria-live="polite"></div>
           </section>
           <section class="campaign-history" aria-labelledby="campaignHistoryTitle">
-            <div class="campaign-history-heading"><div><h4 id="campaignHistoryTitle">Kampaniyalar</h4><p>Göndərilən kampaniyalar və onların kodları</p></div></div>
+            <div class="campaign-history-heading"><div><h4 id="campaignHistoryTitle">Kampaniya tarixçəsi</h4><p>Aktiv təkliflər, kodlar və bitmə vaxtı</p></div></div>
             <div id="campaignHistoryStatus" class="msg" role="status" aria-live="polite">Kampaniyalar yüklənir...</div>
             <div id="campaignHistoryList" class="campaign-history-list"></div>
           </section>
@@ -2029,6 +2040,7 @@
           body: JSON.stringify({ slug, pin: cashierPin, customer_id: customerId })
         });
         selectedCustomer = data.customer;
+        appliedCampaignMultiplier = 0;
         document.getElementById('campaignCodeInput').value = '';
         document.getElementById('campaignCodeStatus').textContent = '';
         renderScannedCustomer(data.card);
@@ -2070,6 +2082,7 @@
 
       function selectCashierSearchMatch(match) {
         selectedCustomer = match.customer;
+        appliedCampaignMultiplier = 0;
         document.getElementById('campaignCodeInput').value = '';
         document.getElementById('campaignCodeStatus').textContent = '';
         document.getElementById('manualCustomerSearchResults').classList.add('hidden');
@@ -2185,6 +2198,9 @@
         const textRewardElement = document.getElementById('customerBonusModeText');
         textRewardElement.textContent = textReward;
         textRewardElement.classList.toggle('hidden', !textReward);
+        const campaignNote = document.getElementById('customerCampaignNote');
+        campaignNote.textContent = String(card.campaign_note || '');
+        campaignNote.classList.toggle('hidden', !campaignNote.textContent);
         const bonusPanel = document.getElementById('bonusRedeemPanel');
         const redeemInput = document.getElementById('bonusRedeemAmountInput');
         const hasBonus = maxRedeemable > 0;
@@ -2336,6 +2352,9 @@
 
       async function prepareForNextCustomer() {
         selectedCustomer = null;
+        appliedCampaignMultiplier = 0;
+        document.getElementById('campaignCodeInput').value = '';
+        document.getElementById('campaignCodeStatus').textContent = '';
         const scannedCustomer = document.getElementById('scannedCustomer');
         scannedCustomer.classList.add('hidden');
         delete scannedCustomer.dataset.customerId;
@@ -2536,28 +2555,25 @@
           applyRestaurantTheme(document.querySelector('input[name="stamp_card_theme"]:checked')?.value);
         });
       });
+      const campaignTemplates = {
+        saved: { type: '2', setting: true },
+        double: { type: '2', text: 'Bu gün sizə 2 qat bonus fürsəti! Növbəti möhürünüzü daha tez qazanın.' },
+        triple: { type: '3', text: 'Həftəsonuna özəl: alış-verişinizdə 3 qat bonus qazanın. Sizi gözləyirik!' },
+        five: { type: '5', text: 'Sizə özəl geri dönüş təklifi: növbəti alış-verişdə 5 qat bonus qazanın.' },
+        ten: { type: '10', text: 'Xüsusi gününüzü 10 qat bonusla qeyd edək! Təklifdən indi yararlanın.' },
+        custom: { type: 'custom', text: '' }
+      };
       function updateCampaignMessage() {
-        const hours = Number(document.getElementById('campaignHours').value);
-        if (!Number.isInteger(hours) || hours <= 0) { document.getElementById('campaignText').value = ''; return; }
-        const type = document.getElementById('campaignType').value;
-        const offerName = type === 'custom'
-          ? document.getElementById('campaignCustomOffer').value.trim()
-          : ({ double: '2 qat bonus fürsəti', free_item: 'Pulsuz içki / şirniyyat', discount: 'Xüsusi endirim' })[type] || 'Xüsusi təklif';
-        if (!offerName) { document.getElementById('campaignText').value = ''; return; }
-        const template = document.getElementById('campaignDefaultMessageInput').value.trim() || 'Sizə xüsusi fürsət!';
-        const hasOfferToken = /\{\{offer\}\}|\{offer\}/i.test(template);
-        const hasHoursToken = /\{\{hours\}\}|\{hours\}/i.test(template);
-        let message = template.replace(/\{\{offer\}\}|\{offer\}/gi, offerName).replace(/\{\{hours\}\}|\{hours\}/gi, String(hours));
-        if (!hasOfferToken) message = `${offerName}! ${message}`;
-        if (!hasHoursToken) message += type === 'double'
-          ? ` Növbəti ${hours} saat ərzində alış-verişinizə 2 qat bonus qazanın.`
-          : ` Bu təklif növbəti ${hours} saat ərzində aktivdir.`;
-        document.getElementById('campaignText').value = message;
+        const selected = campaignTemplates[document.getElementById('campaignTemplate').value] || campaignTemplates.double;
+        document.getElementById('campaignType').value = selected.type;
+        document.getElementById('campaignText').value = selected.setting
+          ? (document.getElementById('campaignDefaultMessageInput').value.trim() || 'Sizə xüsusi fürsət!')
+          : selected.text;
+        updateCustomOfferVisibility();
       }
       function updateCustomOfferVisibility() {
         const isCustom = document.getElementById('campaignType').value === 'custom';
         document.getElementById('campaignCustomOfferField').classList.toggle('hidden', !isCustom);
-        updateCampaignMessage();
       }
       function updateBonusModeFields() {
         const mode = document.getElementById('bonusModeInput').value;
@@ -2650,27 +2666,48 @@
         const key = event.target.value, body = document.getElementById('customerRows');
         if (key !== 'none') [...body.rows].sort((a,b) => Number(b.dataset[key] || 0) - Number(a.dataset[key] || 0)).forEach(row => body.appendChild(row));
       });
-      document.getElementById('campaignHours').addEventListener('input', () => {
-        updateCampaignMessage();
+      document.getElementById('campaignTemplate').addEventListener('change', updateCampaignMessage);
+      document.getElementById('campaignType').addEventListener('change', () => {
+        const template = { '2':'double', '3':'triple', '5':'five', '10':'ten', custom:'custom' }[document.getElementById('campaignType').value];
+        if (template) document.getElementById('campaignTemplate').value = template;
+        updateCustomOfferVisibility();
       });
-      document.getElementById('campaignType').addEventListener('change', updateCustomOfferVisibility);
-      document.getElementById('campaignCustomOffer').addEventListener('input', updateCampaignMessage);
       document.getElementById('campaignCodeInput').addEventListener('input', event => { event.currentTarget.value = event.currentTarget.value.replace(/\D/g, '').slice(0, 4); });
+      let appliedCampaignMultiplier = 0;
+      function renderCampaignBonusPreview(multiplier = appliedCampaignMultiplier) {
+        if (!multiplier || multiplier <= 1) return;
+        const status = document.getElementById('campaignCodeStatus');
+        const mode = String(restaurant?.bonus_mode || '').toLowerCase();
+        const amount = Number(document.getElementById('amountInput').value) || 0;
+        const stamps = Number(lastScannedCard?.stamps_count || 0);
+        const goal = Math.max(1, Number(restaurant?.stamp_goal || 5));
+        const ordinary = mode === 'percent' ? amount * Number(restaurant?.bonus_percent || 0) / 100
+          : mode === 'fixed' && stamps + 1 >= goal ? Number(restaurant?.bonus_fixed_amount || 0) : 0;
+        status.textContent = ordinary > 0
+          ? `Adi bonus ${ordinary.toFixed(2)} AZN → kampaniya ilə ${(ordinary * multiplier).toFixed(2)} AZN (${multiplier} qat)`
+          : `${multiplier} qat kampaniya tətbiq edildi. Bonus möhür qaydasına uyğun hesablanacaq.`;
+      }
+      document.getElementById('amountInput').addEventListener('input', () => renderCampaignBonusPreview());
       document.getElementById('campaignCodeForm').addEventListener('submit', async event => {
         event.preventDefault();
         const status = document.getElementById('campaignCodeStatus');
+        const button = document.getElementById('applyCampaignCodeBtn');
+        button.disabled = true;
+        appliedCampaignMultiplier = 0;
         status.textContent = '';
         status.classList.remove('ok', 'err');
         const offerCode = document.getElementById('campaignCodeInput').value.trim();
         if (!/^\d{4}$/.test(offerCode)) {
           status.textContent = 'Kampaniya kodu 4 rəqəm olmalıdır.';
           status.classList.add('err');
+          button.disabled = false;
           return;
         }
         const customerId = selectedCustomer?.id || document.getElementById('scannedCustomer').dataset.customerId;
         if (!customerId) {
           status.textContent = 'Əvvəlcə müştərinin QR kodunu skan edin.';
           status.classList.add('err');
+          button.disabled = false;
           return;
         }
         try {
@@ -2678,17 +2715,17 @@
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ slug, pin: cashierPin, customer_id: customerId, offer_code: offerCode })
           });
-          const offerDetails = String(result.message || '')
-            .replace(/\s*Kampaniya kodu:\s*\d{4}/i, '')
-            .replace(/\s*Etibarlıdır:\s*\d+\s*saat/i, '')
-            .trim();
-          status.textContent = `Aktivdir: ${offerDetails || result.offer_name || (result.offer_type === 'double' ? '2 qat bonus' : 'Xüsusi təklif')}.`;
+          appliedCampaignMultiplier = Math.max(1, Number(result.bonus_multiplier) || 1);
+          status.textContent = `Tətbiq edildi: ${result.offer_name || 'Xüsusi təklif'}.`;
+          renderCampaignBonusPreview(appliedCampaignMultiplier);
           status.classList.add('ok');
           status.classList.remove('err');
         } catch (error) {
           status.textContent = error.message || 'Kod yoxlanmadı.';
           status.classList.add('err');
           status.classList.remove('ok');
+        } finally {
+          button.disabled = false;
         }
       });
       document.getElementById('campaignMessageForm').addEventListener('submit', async event => {
@@ -2697,11 +2734,14 @@
         const button = document.getElementById('sendCampaignMessageBtn');
         const hours = Number(document.getElementById('campaignHours').value);
         const offerType = document.getElementById('campaignType').value;
+        const bonusMultiplier = offerType === 'custom' ? 1 : Number(offerType);
         const offerName = offerType === 'custom'
           ? document.getElementById('campaignCustomOffer').value.trim()
-          : ({ double: '2 qat bonus fürsəti', free_item: 'Pulsuz içki / şirniyyat', discount: 'Xüsusi endirim' })[offerType];
+          : `${bonusMultiplier} qat bonus fürsəti`;
         const selected = getSelectedCustomerIds();
-        const message = document.getElementById('campaignText').value.trim();
+        const message = document.getElementById('campaignText').value.trim()
+          .replace(/\{\{offer\}\}|\{offer\}/gi, offerName)
+          .replace(/\{\{hours\}\}|\{hours\}/gi, String(hours));
         const randomCode = new Uint32Array(1);
         const secureRandom = window.crypto || window.msCrypto;
         if (secureRandom?.getRandomValues) secureRandom.getRandomValues(randomCode);
@@ -2725,7 +2765,7 @@
             chunks.push(customer_ids);
             const campaign = await requestJson(window.apiUrl('/.netlify/functions/create-campaign'), {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ slug, accessCode: adminCode, hours, customer_ids, message: `${campaignMessage}\n\nEtibarlıdır: ${hours} saat`, offer_code: offerCode, offer_type: offerType, offer_name: offerName })
+              body: JSON.stringify({ slug, accessCode: adminCode, hours, customer_ids, message: `${campaignMessage}\n\nBonus: ${bonusMultiplier} qat${bonusMultiplier > 1 ? ' bonus' : ''}\n\nEtibarlıdır: ${hours} saat`, offer_code: offerCode, offer_type: bonusMultiplier > 1 ? `multiplier_${bonusMultiplier}` : 'custom', bonus_multiplier: bonusMultiplier, offer_name: offerName })
             });
             campaignSaved = true;
             campaignWarning = campaign.warning || campaignWarning;
