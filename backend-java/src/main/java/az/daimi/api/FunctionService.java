@@ -240,7 +240,7 @@ public class FunctionService {
         if(percent<=0||stored<=0)return 0;
         List<Map<String,Object>> transactions;
         try {
-            transactions=db.rows("card_transactions?card_id=eq."+q(card.get("id"))+"&select=created_at,action,tx_type,bill_amount,amount,bonus_delta,stamp_delta&order=created_at.desc&limit=500");
+            transactions=new ArrayList<>(db.rows("card_transactions?card_id=eq."+q(card.get("id"))+"&select=created_at,action,tx_type,bill_amount,amount,bonus_delta,stamp_delta&order=created_at.desc&limit=500"));
         } catch (RuntimeException ignored) {
             return 0;
         }
