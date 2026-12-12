@@ -2862,14 +2862,11 @@
         const totalSpent = Math.max(0, Number(card.total_spent) || 0);
         document.getElementById('totalSpentText').textContent = `${totalSpent.toFixed(2)} AZN`;
         const bonusMode = String(restaurant.bonus_mode || 'fixed').trim().toLowerCase();
-        const percentMode = ['percent', 'percentage', 'faiz'].includes(bonusMode);
-        const percent = Math.min(100, Math.max(0, Number(restaurant.bonus_percent) || 0));
-        const fixedBonus = Math.max(0, Number(restaurant.bonus_fixed_amount) || 0);
         const textBonusMode = bonusMode === 'text';
         const bonusMainAmount = document.getElementById('bonusMainAmount');
         bonusMainAmount.textContent = textBonusMode
           ? ''
-          : `${(percentMode ? totalSpent * percent / 100 : fixedBonus).toFixed(2)} AZN`;
+          : `${Math.max(0, Number(card.bonus_cycle_balance ?? card.bonus_balance) || 0).toFixed(2)} AZN`;
         const bonusCarryover = Math.max(0, Number(card.bonus_carryover) || 0);
         document.getElementById('bonusCarryoverText').textContent = t('Keçmişdən qalan: {{amount}} AZN', { amount: bonusCarryover.toFixed(2) });
         document.getElementById('bonusCarryoverText').classList.toggle('hidden', textBonusMode);
