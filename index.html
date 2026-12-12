@@ -2426,7 +2426,7 @@
           } catch (error) { if (loadVersion !== accountPlacesLoadVersion) return; accountOffersLoading = false; accountOffersLoadError = 'Mesajlar yüklənmədi. Bir az sonra yenidən yoxlayın.'; renderAccountOffers([]); initialLoading.remove(); const message = document.createElement('p'); message.textContent = error.message; accountList.append(message); }
         };
         const loadAccountOffersForProfile = async profile => {
-          if (!profile?.id || accountOffersLoaded || accountOffersLoading) return;
+          if (!profile?.id || accountOffersLoading) return;
           accountOffersLoading = true; accountOffersLoadError = ''; renderAccountOffers([]);
           try {
             const response = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1&offersOnly=1`), { cache: 'no-store' });
