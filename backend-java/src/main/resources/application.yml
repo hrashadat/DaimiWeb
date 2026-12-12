@@ -1,0 +1,33 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: daimi-api
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: false
+  threads:
+    virtual:
+      enabled: true
+daimi:
+  frontend-url: ${FRONTEND_URL:}
+  allowed-origins: ${ALLOWED_ORIGINS:}
+  super-admin-code: ${SUPER_ADMIN_CODE:}
+  supabase:
+    url: ${SUPABASE_URL:}
+    service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+  push:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
+logging:
+  level:
+    root: INFO
+    az.daimi.api: INFO

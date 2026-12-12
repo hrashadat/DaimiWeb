@@ -3,4 +3,7 @@
 !.env.example
 .netlify/
 node_modules/
+backend-java/target/
+.codex-build/
+output/
 *.log
