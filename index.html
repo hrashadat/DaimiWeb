@@ -900,7 +900,7 @@
 
     #customerQr canvas, #customerQr img { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
     .member-qr-card .customer-id { margin: 2px 0 0; font-size: 12px; overflow-wrap: anywhere; }
-    .member-qr-card .customer-campaign-note { max-width: 290px; margin: 12px auto 8px; padding: 10px 13px; border: 1px solid color-mix(in srgb,var(--accent) 42%,var(--border)); border-radius: 13px; background: color-mix(in srgb,var(--accent) 11%,var(--surface)); color: var(--text-main); font-size: 12px; font-weight: 750; line-height: 1.45; text-align: center; }
+    .member-qr-card .customer-campaign-note { max-width: 290px; margin: 12px auto 8px; padding: 10px 13px; border: 1px solid color-mix(in srgb,var(--accent) 42%,var(--border)); border-radius: 13px; background: color-mix(in srgb,var(--accent) 11%,var(--surface)); color: var(--text-main); font-size: 12px; font-weight: 750; line-height: 1.45; text-align: center; white-space: pre-line; }
 
     .venue-about-card { padding: 0 !important; overflow: hidden; }
     .venue-about-toggle {
@@ -1868,7 +1868,7 @@
             const rewardField = makeLocalizedBonusField('Qazanılacaq bonus mətni', 'reward_text', 80);
             const bonusModeLabel = document.createElement('label'); bonusModeLabel.className = 'sa-create-field'; bonusModeLabel.append(t('Bonus rejimi'));
             const bonusModeSelect = document.createElement('select'); bonusModeSelect.name = 'bonus_mode';
-            [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = t(label); bonusModeSelect.append(option); });
+            [['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, label]) => { const option = document.createElement('option'); option.value = value; option.textContent = t(label); bonusModeSelect.append(option); });
             bonusModeSelect.value = 'percent'; bonusModeLabel.append(bonusModeSelect);
             const bonusValueField = makeField(t('Bonus faizi (%)'), 'bonus_value', '10', 16); bonusValueField.input.type = 'number'; bonusValueField.input.min = '0'; bonusValueField.input.max = '100'; bonusValueField.input.step = '0.01';
             const bonusModeTextField = makeLocalizedBonusField('Bonus mətni', 'bonus_mode_text', 120); bonusModeTextField.wrapper.classList.add('hidden');
@@ -2063,17 +2063,17 @@
                 const campaignHoursField = makeInput('Kampaniya müddəti (saat)', 'campaign_default_hours', settings.campaign_default_hours || 1, 'number'); campaignHoursField.input.min = '1'; campaignHoursField.input.max = '720'; campaignHoursField.input.step = '1';
                 const campaignMessageField = makeTextarea('Kampaniya mesajı', 'campaign_default_message', settings.campaign_default_message || 'Sizə xüsusi fürsət!'); campaignMessageField.input.maxLength = 2000;
                 const modeLabel = document.createElement('label'); modeLabel.className = 'sa-create-field'; modeLabel.append(t('Bonus rejimi'));
-                const modeSelect = document.createElement('select'); [['fixed', 'Sabit məbləğ (AZN)'], ['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, text]) => { const option = document.createElement('option'); option.value = value; option.textContent = t(text); modeSelect.append(option); }); modeSelect.value = settings.bonus_mode || 'fixed'; modeLabel.append(modeSelect);
-                const bonusValue = settings.bonus_mode === 'percent' ? settings.bonus_percent : settings.bonus_fixed_amount;
+                const modeSelect = document.createElement('select'); [['percent', 'Faiz (%)'], ['text', 'Mətn']].forEach(([value, text]) => { const option = document.createElement('option'); option.value = value; option.textContent = t(text); modeSelect.append(option); }); modeSelect.value = settings.bonus_mode === 'text' ? 'text' : 'percent'; modeLabel.append(modeSelect);
+                const bonusValue = settings.bonus_percent;
                 const bonusField = makeInput(t('Bonus dəyəri'), 'bonus_value', bonusValue ?? 0, 'number'); bonusField.input.min = '0'; bonusField.input.step = '0.01';
                 const bonusModeTextField = makeLocalizedBonusField('Bonus mətni', 'bonus_mode_text', 120, settings.bonus_mode_text);
                 const updateBonusField = () => {
                   const textMode = modeSelect.value === 'text';
                   bonusField.label.classList.toggle('hidden', textMode);
                   bonusModeTextField.wrapper.classList.toggle('hidden', !textMode);
-                  bonusField.label.firstChild.textContent = t(modeSelect.value === 'fixed' ? 'Bonus məbləği (AZN)' : 'Bonus faizi (%)');
+                  bonusField.label.firstChild.textContent = t('Bonus faizi (%)');
                   bonusField.input.type = 'number'; bonusField.input.max = modeSelect.value === 'percent' ? '100' : '99999999.99'; bonusField.input.step = '0.01';
-                  bonusField.input.value = modeSelect.value === 'percent' ? (settings.bonus_percent ?? 0) : (settings.bonus_fixed_amount ?? 0);
+                  bonusField.input.value = settings.bonus_percent ?? 0;
                 };
                 modeSelect.addEventListener('change', updateBonusField);
                 updateBonusField();
@@ -2947,7 +2947,8 @@
             bonus_balance: card.bonus_balance,
             bonus_carryover: card.bonus_carryover,
             bonus_cycle_balance: card.bonus_cycle_balance,
-            reward_unlocked: card.reward_unlocked
+            reward_unlocked: card.reward_unlocked,
+            campaign_note: card.campaign_note
           }
         });
       }

@@ -316,7 +316,7 @@
     .manual-customer-lookup-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:9px; }
     .manual-customer-lookup-row .field { min-width:0; margin:0; }
     .manual-customer-lookup-row .btn { min-height:44px; }
-    .manual-customer-lookup-help { margin:0; color:var(--muted); font-size:12px; line-height:1.45; }
+    .manual-customer-lookup-help { margin:0; color:var(--muted); font-size:12px; line-height:1.45; white-space:pre-line; }
     .manual-customer-search-results { display:grid; gap:8px; margin:-8px 0 16px; }
     .manual-customer-search-result { display:grid; gap:3px; width:100%; padding:11px 13px; text-align:left; }
     .manual-customer-search-result small { color:var(--muted); font-size:12px; }
@@ -372,7 +372,7 @@
     .customer-contact-step { display:flex; align-items:flex-start; gap:11px; margin:8px 0 2px; padding:13px 15px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
     .customer-contact-step-number { display:grid; flex:0 0 27px; width:27px; height:27px; place-items:center; border-radius:50%; background:var(--accent); color:var(--accent-text); font-size:13px; font-weight:850; }
     .customer-contact-step strong { display:block; color:var(--text); font-size:13px; }
-    .customer-contact-step p { margin:2px 0 0; color:var(--muted); font-size:12px; line-height:1.45; }
+    .customer-contact-step p { margin:2px 0 0; color:var(--muted); font-size:12px; line-height:1.45; white-space:pre-line; }
     #adminReportsSection { --report-card: color-mix(in srgb,var(--surface) 96%,var(--accent)); }
     .report-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; margin-bottom:22px; }
     .report-eyebrow { display:block; margin-bottom:7px; color:var(--bonus-gold); font-size:11px; font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
@@ -791,11 +791,11 @@
     #campaignMessageForm { display: block; }
     #campaignMessageForm .campaign-fields { margin-top: 14px; }
     #campaignMessageForm #campaignText { min-height: 115px; border-radius: 16px; font-family: inherit; }
-    .campaign-message-field small { display:block; margin-top:7px; color:var(--muted); font-size:11px; line-height:1.45; }
-    #campaignCodeStatus { display:block; margin-top:8px; color:var(--muted); font-weight:700; line-height:1.45; }
+    .campaign-message-field small { display:block; margin-top:7px; color:var(--muted); font-size:11px; line-height:1.45; white-space:pre-line; }
+    #campaignCodeStatus { display:block; margin-top:8px; color:var(--muted); font-weight:700; line-height:1.45; white-space:pre-line; }
     #campaignCodeStatus.ok { color:var(--success); }
     #campaignCodeStatus.err { color:var(--danger); }
-    .customer-campaign-note { display:block; margin:8px 0 10px; padding:9px 12px; border:1px solid color-mix(in srgb,var(--accent) 44%,var(--border)); border-radius:12px; background:color-mix(in srgb,var(--accent) 13%,var(--surface)); color:var(--text); font-size:12px; font-weight:750; line-height:1.45; }
+    .customer-campaign-note { display:block; margin:8px 0 10px; padding:9px 12px; border:1px solid color-mix(in srgb,var(--accent) 44%,var(--border)); border-radius:12px; background:color-mix(in srgb,var(--accent) 13%,var(--surface)); color:var(--text); font-size:12px; font-weight:750; line-height:1.45; white-space:pre-line; }
     #sendCampaignMessageBtn { min-height: 50px; background: linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent) 74%,#8eae2c)); }
     #campaignMessageStatus { margin-top: 13px; padding: 0 4px; }
     body:not(.light-mode) #adminPanel .settings-theme-field { background: color-mix(in srgb,var(--surface) 86%,var(--accent)); }
@@ -979,7 +979,6 @@
             <div class="field">
               <label for="bonusModeInput">Bonus rejimi</label>
               <select id="bonusModeInput" class="input" aria-describedby="bonusModeInputError">
-                <option value="fixed">Sabit məbləğ (AZN)</option>
                 <option value="percent">Faiz (%)</option>
                 <option value="text">Mətn</option>
               </select>
@@ -2427,11 +2426,10 @@
           input.closest('.stamp-theme-option').classList.toggle('is-selected', input.checked);
         });
         document.getElementById('cashierPinInput').value = data.pin_code || '';
-        document.getElementById('bonusModeInput').value = ['percent', 'text'].includes(data.bonus_mode) ? data.bonus_mode : 'fixed';
+        document.getElementById('bonusModeInput').value = data.bonus_mode === 'text' ? 'text' : 'percent';
         fillLocalizedBonusInputs('bonusModeTextInput', data.bonus_mode_text);
         updateBonusModeFields();
-        document.getElementById('bonusValueInput').value = document.getElementById('bonusModeInput').value === 'percent'
-          ? Number(data.bonus_percent ?? 10) : Number(data.bonus_fixed_amount ?? 10);
+        document.getElementById('bonusValueInput').value = Number(data.bonus_percent ?? 10);
         fillLocalizedBonusInputs('rewardTextInput', data.reward_text);
         document.getElementById('bonusDescriptionInput').value = data.bonus_description || '';
         document.getElementById('restaurantNameInput').value = data.name || '';
@@ -2863,7 +2861,6 @@
           cashier_pin: document.getElementById('cashierPinInput').value.trim() || cashierPin,
           bonus_mode: bonusMode,
           bonus_mode_text: localizedBonusInputsValue('bonusModeTextInput'),
-          bonus_fixed_amount: bonusMode === 'fixed' ? bonusValue : undefined,
           bonus_percent: bonusMode === 'percent' ? bonusValue : undefined,
           reward_text: localizedBonusInputsValue('rewardTextInput'),
           bonus_description: document.getElementById('bonusDescriptionInput').value.trim(),
