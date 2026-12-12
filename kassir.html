@@ -299,6 +299,7 @@
     .customer p { margin: 4px 0; color: var(--muted); }
     .customer .customer-total-spent { color: var(--text); font-size: 18px; font-weight: 800; margin: 8px 0; }
     .customer .customer-bonus-balance { color: var(--bonus-gold); font-weight: 700; }
+    .customer-bonus-breakdown { margin: -14px 0 14px; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
     .stamp-count { margin: 14px 0; font-size: 26px; font-weight: 850; }
     .stamp-lock-hint { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; font-weight: 700; }
     .stamp-lock-hint:empty { display: none; }
@@ -898,6 +899,7 @@
           <div id="stampCount" class="stamp-count"></div>
           <p id="customerTotalSpent" class="customer-total-spent"></p>
           <div id="customerBonusBalance" class="stamp-count customer-bonus-balance"></div>
+          <small id="customerBonusBreakdown" class="customer-bonus-breakdown hidden"></small>
           <p id="customerBonusModeText" class="customer-bonus-mode-text hidden"></p>
           <div class="field">
             <label for="amountInput">Yeməyin məbləği (AZN)</label>
@@ -2169,6 +2171,20 @@
           { amount: currentBonus.toFixed(2), carryover: carryoverBonus.toFixed(2) }
         );
         customerBonusBalance.classList.toggle('hidden', textMode);
+        const bonusBreakdown = document.getElementById('customerBonusBreakdown');
+        const promotionExtra = Math.max(0, Number(card.bonus_promotion_extra) || 0);
+        const bonusPercent = Number(restaurant?.bonus_percent);
+        if (!textMode && String(restaurant?.bonus_mode || '').toLowerCase() === 'percent' && promotionExtra >= 0.01 && promotionExtra <= currentBonus && Number.isFinite(bonusPercent)) {
+          bonusBreakdown.textContent = t('{{percent}}% bonus: {{base}} AZN + {{extra}} AZN kampaniya əlavəsi', {
+            percent: bonusPercent,
+            base: (currentBonus - promotionExtra).toFixed(2),
+            extra: promotionExtra.toFixed(2)
+          });
+          bonusBreakdown.classList.remove('hidden');
+        } else {
+          bonusBreakdown.textContent = '';
+          bonusBreakdown.classList.add('hidden');
+        }
         const textReward = textMode ? window.DaimiI18n.bonusText(restaurant.bonus_mode_text, t('Bonus')) : '';
         const textRewardElement = document.getElementById('customerBonusModeText');
         textRewardElement.textContent = textReward;
