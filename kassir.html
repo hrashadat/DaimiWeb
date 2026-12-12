@@ -2353,6 +2353,7 @@
       async function prepareForNextCustomer() {
         selectedCustomer = null;
         appliedCampaignMultiplier = 0;
+        document.getElementById('campaignCodeForm').classList.remove('hidden');
         document.getElementById('campaignCodeInput').value = '';
         document.getElementById('campaignCodeStatus').textContent = '';
         const scannedCustomer = document.getElementById('scannedCustomer');
@@ -2497,6 +2498,7 @@
           renderScannedCustomer(data.card);
           notifyCustomerCardUpdated(selectedCustomer.id);
           closeBonusRedeemDialog();
+          document.getElementById('campaignCodeForm').classList.add('hidden');
           showMessage(operationMessage, 'Bonusu uğurla işlətdik.', false);
           showToast('Bonusu uğurla işlətdik.');
         } catch (error) {
