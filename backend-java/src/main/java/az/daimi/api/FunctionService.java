@@ -10,6 +10,7 @@ import java.util.*;
 
 @Service
 public class FunctionService {
+    private static final System.Logger LOG = System.getLogger(FunctionService.class.getName());
     public record Result(int status, Map<String,String> headers, String body) {}
     public static final Set<String> NAMES = Set.of(
         "add-stamp","admin-campaigns","admin-customers","admin-login","admin-report","broadcast-push",
@@ -68,8 +69,10 @@ public class FunctionService {
                 default -> result(501,Map.of("error","Bu endpoint Java 21 köçürməsində hələ tamamlanmayıb.","code","JAVA_MIGRATION_INCOMPLETE","function",name));
             };
         } catch (SupabaseClient.SupabaseException e) {
+            LOG.log(System.Logger.Level.ERROR, "Function {0}: Supabase error status={1}, code={2}", name, e.status(), e.code());
             return result(500,Map.of("error","Xidmət müvəqqəti əlçatan deyil.","code",e.code().isBlank()?"SERVER_ERROR":e.code()));
         } catch (Exception e) {
+            LOG.log(System.Logger.Level.ERROR, "Function {0}: unexpected exception {1}", name, e.getClass().getName());
             return result(500,Map.of("error","Xidmət müvəqqəti əlçatan deyil.","code","SERVER_ERROR"));
         }
     }
