@@ -2715,6 +2715,8 @@
           renderCampaignBonusPreview(appliedCampaignMultiplier);
           status.classList.add('ok');
           status.classList.remove('err');
+          document.getElementById('campaignCodeForm').classList.add('hidden');
+          showToast(status.textContent);
         } catch (error) {
           status.textContent = error.message || 'Kod yoxlanmadı.';
           status.classList.add('err');
