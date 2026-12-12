@@ -2464,7 +2464,7 @@
         });
         registrationForm.addEventListener('submit', async event => {
           event.preventDefault(); registerBtn.disabled = true; authMsg.textContent = '';
-          try { const response = await fetch(window.apiUrl('/.netlify/functions/customer-register'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ full_name: document.getElementById('fullNameInput').value, phone: document.getElementById('customerPhoneInput').value, access_code: document.getElementById('accessCodeInput').value }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Qeydiyyat tamamlanmadı.'); await showAccount(data.customer); }
+          try { const response = await fetch(window.apiUrl('/.netlify/functions/customer-register'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, full_name: document.getElementById('fullNameInput').value, phone: document.getElementById('customerPhoneInput').value, access_code: document.getElementById('accessCodeInput').value }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Qeydiyyat tamamlanmadı.'); await showAccount(data.customer); }
           catch (error) { authMsg.textContent = error.message; authMsg.className = 'msg err'; } finally { registerBtn.disabled = false; }
         });
         const manageAccount = async payload => {
