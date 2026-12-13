@@ -2968,18 +2968,80 @@
         });
       }
 
-      function startCardPolling() {
-        if (cardPollTimer !== null) return;
-        cardPollTimer = window.setInterval(() => {
+      let cardEventSource = null;
+      let cardFallbackTimer = null;
+
+      function closeCardStream() {
+        if (cardEventSource) {
+          cardEventSource.close();
+          cardEventSource = null;
+        }
+        if (cardFallbackTimer !== null) {
+          window.clearInterval(cardFallbackTimer);
+          cardFallbackTimer = null;
+        }
+      }
+
+      function startFallbackPolling() {
+        if (cardFallbackTimer !== null) return;
+        cardFallbackTimer = window.setInterval(() => {
           if (customer && document.visibilityState === 'visible') {
             loadCustomerCard({ withLoading: false }).catch(() => {});
           }
-        }, 3000);
+        }, 5000);
       }
+
+      function startCardStream() {
+        if (!customer) return;
+        if (typeof EventSource === 'undefined') {
+          startFallbackPolling();
+          return;
+        }
+        if (cardEventSource) return;
+
+        const streamUrl = window.apiUrl(
+          `/.netlify/functions/card-stream?slug=${encodeURIComponent(slug)}&visitorId=${encodeURIComponent(customer.id)}`
+        );
+        const es = new EventSource(streamUrl);
+        cardEventSource = es;
+
+        es.addEventListener('card', event => {
+          if (!customer) return;
+          try {
+            const payload = JSON.parse(event.data || '{}');
+            const restaurant = payload.restaurant || currentRestaurant;
+            const card = payload.card;
+            if (!restaurant || !card) return;
+            const snapshot = getCardSnapshot(restaurant, card);
+            if (snapshot !== lastCardSnapshot) {
+              lastCardSnapshot = snapshot;
+              renderCard(restaurant, card);
+            }
+          } catch {}
+        });
+
+        es.onerror = () => {
+          if (es.readyState === EventSource.CLOSED) {
+            closeCardStream();
+            startFallbackPolling();
+          }
+        };
+      }
+
+      window.addEventListener('beforeunload', closeCardStream);
+
+      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
       function getLegacyVisitorToken() {
         try {
-          return localStorage.getItem(`daimi_visitor_${slug}`) || '';
+          const key = `daimi_visitor_${slug}`;
+          const existing = (localStorage.getItem(key) || '').trim();
+          if (UUID_RE.test(existing)) return existing;
+          const generated = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : '';
+          if (generated) localStorage.setItem(key, generated);
+          return generated;
         } catch {
           return '';
         }
@@ -3011,7 +3073,7 @@
             mainMsg.className = 'msg';
             delete mainMsg.dataset.refreshError;
           }
-          startCardPolling();
+          startCardStream();
         })();
         cardRefreshPromise = refresh;
         try {

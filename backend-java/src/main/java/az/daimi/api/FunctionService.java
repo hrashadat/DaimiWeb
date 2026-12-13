@@ -2,7 +2,10 @@ package az.daimi.api;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -25,11 +28,12 @@ public class FunctionService {
     private final CustomerAuthFunctions customerAuth;
     private final AdminReportFunctions reports;
     private final PushBroadcastFunctions pushBroadcast;
+    private final CardStreamService cardStream;
     private final ObjectMapper json;
     private final Object[] campaignLocks = new Object[64];
 
-    public FunctionService(SupabaseClient db, DaimiProperties properties, RateLimitService rateLimits, CustomerAuthFunctions customerAuth, AdminReportFunctions reports, PushBroadcastFunctions pushBroadcast, ObjectMapper json) {
-        this.db=db; this.properties=properties; this.rateLimits=rateLimits; this.customerAuth=customerAuth; this.reports=reports; this.pushBroadcast=pushBroadcast; this.json=json;
+    public FunctionService(SupabaseClient db, DaimiProperties properties, RateLimitService rateLimits, CustomerAuthFunctions customerAuth, AdminReportFunctions reports, PushBroadcastFunctions pushBroadcast, CardStreamService cardStream, ObjectMapper json) {
+        this.db=db; this.properties=properties; this.rateLimits=rateLimits; this.customerAuth=customerAuth; this.reports=reports; this.pushBroadcast=pushBroadcast; this.cardStream=cardStream; this.json=json;
         Arrays.setAll(campaignLocks, ignored -> new Object());
     }
 
@@ -96,6 +100,20 @@ public class FunctionService {
         Map<String,Object> card=new LinkedHashMap<>(Map.of("stamps_count",0,"reward_unlocked",false,"total_spent",0,"bonus_balance",0,"bonus_carryover",0));
         if(!token.isEmpty()){var cards=db.rows("loyalty_cards?restaurant_id=eq."+q(cardRestaurant)+"&visitor_token=eq."+q(token)+"&select=id,stamps_count,reward_unlocked,last_stamped_at,total_spent,bonus_balance,bonus_carryover&limit=1");if(!cards.isEmpty()){card.putAll(normalizeCard(restaurant,cards.getFirst()));card.put("campaign_note",campaignNote(cardRestaurant,token,s(card.get("id")),number(card.get("stamps_count"),0),number(restaurant.get("stamp_goal"),5),restaurant));}}
         return result(200,Map.of("restaurant",restaurant,"card",card));
+    }
+    public SseEmitter openCardStream(String rawSlug, String rawVisitorId){
+        String slug=s(rawSlug).trim().toLowerCase(Locale.ROOT),visitorId=s(rawVisitorId).trim();
+        if(!slug(slug)||!uuid(visitorId))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Sorğu məlumatı etibarsızdır.");
+        var rows=db.rows("restaurants?slug=eq."+q(slug)+"&select=id,parent_restaurant_id,slug,name,is_active,is_paid,payment_status,stamp_goal,stamp_card_theme,reward_text,bonus_description,bonus_mode_text,bonus_mode,bonus_fixed_amount,bonus_percent,about,address,phone,instagram,menu_json");
+        if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Restoran tapılmadı.");
+        Map<String,Object> restaurant=new LinkedHashMap<>(rows.getFirst());
+        if(Boolean.FALSE.equals(restaurant.get("is_paid"))||Set.of("inactive","suspended").contains(s(restaurant.get("payment_status"))))throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED,"Ödəniş tələb olunur.");
+        if(Boolean.FALSE.equals(restaurant.get("is_active")))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Restoran tapılmadı.");
+        String cardRestaurant=restaurantOwnerId(restaurant);
+        Map<String,Object> card=new LinkedHashMap<>(Map.of("stamps_count",0,"reward_unlocked",false,"total_spent",0,"bonus_balance",0,"bonus_carryover",0));
+        var cards=db.rows("loyalty_cards?restaurant_id=eq."+q(cardRestaurant)+"&visitor_token=eq."+q(visitorId)+"&select=id,stamps_count,reward_unlocked,last_stamped_at,total_spent,bonus_balance,bonus_carryover&limit=1");
+        if(!cards.isEmpty()){card.putAll(normalizeCard(restaurant,cards.getFirst()));card.put("campaign_note",campaignNote(cardRestaurant,visitorId,s(card.get("id")),number(card.get("stamps_count"),0),number(restaurant.get("stamp_goal"),5),restaurant));}
+        return cardStream.subscribe(cardRestaurant,visitorId,Map.of("restaurant",restaurant,"card",card));
     }
     private Result customerRestaurants(Map<String,String> query){
         String customerId=s(query.get("customerId")).trim(),restaurantId=s(query.get("restaurantId")).trim();
@@ -187,12 +205,13 @@ public class FunctionService {
             card.put("bonus_promotion_extra",bonusPromotionExtra(card,restaurant));
             card.put("campaign_note",campaignNote(accountId,customer,s(card.get("id")),number(card.get("stamps_count"),0),number(restaurant.get("stamp_goal"),5),restaurant));
             out.put("card",card);
+            cardStream.publish(accountId,customer,Map.of("card",card));
         }
         return result(200,out);
     }
     private Result redeem(Map<String,Object> body){
         String slug=s(body.get("slug")).trim().toLowerCase(Locale.ROOT),pin=s(body.get("pin")).trim(),customer=s(body.getOrDefault("customer_id",body.get("visitorToken"))).trim();double amount;try{amount=new java.math.BigDecimal(s(body.get("amount")).trim().replace(',','.')).setScale(2,java.math.RoundingMode.HALF_UP).doubleValue();}catch(Exception e){amount=Double.NaN;}if(!slug(slug)||!pin.matches("\\d{4}")||!uuid(customer)||!Double.isFinite(amount)||amount<0||amount>99999999.99)return result(400,Map.of("error","Sorğu məlumatı etibarsızdır."));
-        var rows=db.rows("restaurants?slug=eq."+q(slug)+"&is_active=eq.true&select=id,parent_restaurant_id,pin_code,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1");if(rows.isEmpty())return result(404,Map.of("error","Restoran tapılmadı."));Map<String,Object> r=new LinkedHashMap<>(rows.getFirst());String stored=s(r.get("pin_code")).trim();if(weakPin(stored)||!constant(stored,pin))return result(401,Map.of("error","PİN kod yanlışdır."));if(r.get("parent_restaurant_id")!=null){var owner=db.rows("restaurants?id=eq."+q(r.get("parent_restaurant_id"))+"&select=stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1");if(owner.isEmpty())return result(503,Map.of("error","Filialın əsas restoran ayarları tapılmadı."));r.putAll(owner.getFirst());}if("text".equalsIgnoreCase(s(r.get("bonus_mode")))&&amount>0)return result(422,Map.of("error","Mətn bonus rejimində məbləğ bonusu istifadə edilmir."));Object value=db.rpc("redeem_customer_bonus",Map.of("p_restaurant_id",r.get("id"),"p_customer_id",customer,"p_amount",amount));if(value instanceof Map<?,?> m&&m.get("card") instanceof Map<?,?> c){Map<String,Object> out=new LinkedHashMap<>((Map<String,Object>)m);Map<String,Object> card=normalizeCard(r,(Map<String,Object>)c);card.put("campaign_note","");if(number(card.get("stamps_count"),0)==0)consumeAppliedCampaigns(s(r.get("id")),customer);out.put("card",card);value=out;}return result(200,value);
+        var rows=db.rows("restaurants?slug=eq."+q(slug)+"&is_active=eq.true&select=id,parent_restaurant_id,pin_code,stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1");if(rows.isEmpty())return result(404,Map.of("error","Restoran tapılmadı."));Map<String,Object> r=new LinkedHashMap<>(rows.getFirst());String stored=s(r.get("pin_code")).trim();if(weakPin(stored)||!constant(stored,pin))return result(401,Map.of("error","PİN kod yanlışdır."));if(r.get("parent_restaurant_id")!=null){var owner=db.rows("restaurants?id=eq."+q(r.get("parent_restaurant_id"))+"&select=stamp_goal,bonus_mode,bonus_fixed_amount,bonus_percent&limit=1");if(owner.isEmpty())return result(503,Map.of("error","Filialın əsas restoran ayarları tapılmadı."));r.putAll(owner.getFirst());}if("text".equalsIgnoreCase(s(r.get("bonus_mode")))&&amount>0)return result(422,Map.of("error","Mətn bonus rejimində məbləğ bonusu istifadə edilmir."));Object value=db.rpc("redeem_customer_bonus",Map.of("p_restaurant_id",r.get("id"),"p_customer_id",customer,"p_amount",amount));if(value instanceof Map<?,?> m&&m.get("card") instanceof Map<?,?> c){Map<String,Object> out=new LinkedHashMap<>((Map<String,Object>)m);Map<String,Object> card=normalizeCard(r,(Map<String,Object>)c);card.put("campaign_note","");if(number(card.get("stamps_count"),0)==0)consumeAppliedCampaigns(s(r.get("id")),customer);out.put("card",card);cardStream.publish(restaurantOwnerId(r),customer,Map.of("card",card));value=out;}return result(200,value);
     }
     private Result joinRestaurant(Map<String,Object> body){String customer=s(body.get("customer_id")).trim(),slug=s(body.get("slug")).trim().toLowerCase(Locale.ROOT);if(!uuid(customer)||!slug(slug))return result(400,Map.of("error","Hesab və məkan məlumatı yanlışdır."));if(db.rows("customers?id=eq."+q(customer)+"&select=id&limit=1").isEmpty())return result(404,Map.of("error","Hesab tapılmadı."));var rows=db.rows("restaurants?slug=eq."+q(slug)+"&is_active=eq.true&is_paid=eq.true&payment_status=eq.active&select=id,parent_restaurant_id&limit=1");if(rows.isEmpty())return result(404,Map.of("error","Məkan hazırda aktiv deyil."));String id=restaurantOwnerId(rows.getFirst());if(!db.rows("loyalty_cards?restaurant_id=eq."+q(id)+"&visitor_token=eq."+q(customer)+"&select=id&limit=1").isEmpty())return result(200,Map.of("registered",true,"already_registered",true));db.request("loyalty_cards","POST",Map.of("restaurant_id",id,"visitor_token",customer,"stamps_count",0,"total_spent",0,"bonus_balance",0),Map.of());return result(201,Map.of("registered",true,"already_registered",false));}
     private Result adminCampaigns(Map<String,Object> body){
