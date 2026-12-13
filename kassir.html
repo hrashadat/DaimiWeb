@@ -1254,6 +1254,7 @@
       function getCameraErrorMessage(error) {
         const name = String(error?.name || '');
         const detail = String(error?.message || '').toLowerCase();
+        if (name === 'RearCameraUnavailableError') return error.message;
         if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || /permission denied|permission dismissed/.test(detail)) return t('Kamera icazəsi verilmədi. Brauzer ayarlarında kameraya icazə verin.');
         if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return t('Bu cihazda kamera tapılmadı.');
         if (name === 'NotReadableError' || name === 'TrackStartError') return t('Kamera başqa tətbiqdə istifadə olunur və ya açıla bilmir. Digər tətbiqi bağlayın.');
@@ -2205,13 +2206,20 @@
               catch (error) { try { await disposeScanner(scannerInstance); } catch {} scanner = null; throw error; }
             };
             try {
-              await startWith({ facingMode: { ideal: 'environment' } });
+              // Require the rear camera. `ideal` can silently select the front camera
+              // on browsers that do not honor the preference.
+              await startWith({ facingMode: { exact: 'environment' } });
             } catch (primaryCameraError) {
-              // Some Android browsers fail to resolve facingMode. Try available cameras by device ID.
+              // Some Android browsers cannot resolve facingMode. Only retry cameras
+              // whose labels identify them as rear-facing; never fall back to selfie.
               const cameras = await Html5Qrcode.getCameras();
               if (!cameras?.length) throw primaryCameraError;
-              const rearCameras = cameras.filter(camera => /back|rear|environment|world/i.test(camera.label || ''));
-              const candidates = [...rearCameras, ...cameras.filter(camera => !rearCameras.includes(camera))];
+              const candidates = cameras.filter(camera => /back|rear|environment|world|arxa|задн/i.test(camera.label || ''));
+              if (!candidates.length) {
+                const rearCameraError = new Error('Arxa kamera müəyyən edilmədi. Brauzerə kamera icazəsi verin və yenidən cəhd edin.');
+                rearCameraError.name = 'RearCameraUnavailableError';
+                throw rearCameraError;
+              }
               let lastCameraError = primaryCameraError;
               let started = false;
               for (const camera of candidates) {
