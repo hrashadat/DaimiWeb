@@ -1,0 +1,48 @@
+.daimi-pwa-overlay[hidden] { display:none!important; }
+.daimi-pwa-overlay {
+  position:fixed; inset:0; z-index:9000; display:grid; place-items:center;
+  padding:20px; background:rgba(0,0,0,.82); backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px); touch-action:none;
+}
+.daimi-pwa-dialog {
+  width:min(100%,440px); padding:30px 26px 24px; border:1px solid rgba(245,185,66,.48);
+  border-radius:24px; background:#101112; color:#fff; box-shadow:0 28px 80px rgba(0,0,0,.6);
+  animation:daimi-pwa-enter .22s ease-out; touch-action:auto;
+}
+.daimi-pwa-icon {
+  display:grid; width:52px; height:52px; place-items:center; margin-bottom:18px;
+  border:1px solid rgba(245,185,66,.45); border-radius:16px; background:#211a0d;
+  color:#f5b942; font-size:26px;
+}
+.daimi-pwa-dialog h2 { margin:0 0 10px; color:#fff; font-size:clamp(22px,5vw,28px); line-height:1.18; letter-spacing:-.5px; }
+.daimi-pwa-dialog p { margin:0 0 20px; color:#d0d0d0; font-size:15px; line-height:1.55; }
+.daimi-pwa-actions { display:grid; gap:10px; }
+.daimi-pwa-primary,.daimi-pwa-secondary {
+  width:100%; min-height:50px; padding:12px 16px; border:1px solid transparent;
+  border-radius:14px; font:inherit; font-weight:800; cursor:pointer;
+  transition:transform .16s ease,background .16s ease;
+}
+.daimi-pwa-primary { background:#f5b942; color:#17130a; }
+.daimi-pwa-primary:hover:not(:disabled) { transform:translateY(-1px); background:#ffcb62; }
+.daimi-pwa-primary:disabled { cursor:wait; opacity:.75; }
+.daimi-pwa-secondary { border-color:#48443b; background:#1b1b1b; color:#fff; }
+.daimi-pwa-secondary:hover { background:#272727; }
+.daimi-pwa-status { min-height:0; margin:12px 0 0!important; font-size:13px!important; font-weight:700; }
+.daimi-pwa-status:empty { display:none; }
+.daimi-pwa-status[data-state="error"] { color:#ffaaa0; }
+.daimi-pwa-status[data-state="success"] { color:#b8e6c3; }
+.daimi-pwa-steps { display:grid; gap:12px; margin:22px 0 26px; padding-left:25px; color:#fff; font-size:16px; line-height:1.45; }
+.daimi-pwa-steps li::marker { color:#f5b942; font-weight:800; }
+.daimi-pwa-overlay.is-sheet { align-items:end; padding:12px; }
+.daimi-pwa-overlay.is-sheet .daimi-pwa-dialog {
+  width:min(100%,560px); margin:0 auto; padding:28px 22px calc(20px + env(safe-area-inset-bottom));
+  border-radius:24px 24px 18px 18px;
+}
+.daimi-pwa-overlay.is-ios-install { padding:0; }
+.daimi-pwa-overlay.is-ios-install .daimi-pwa-dialog {
+  display:flex; width:100%; height:100%; max-height:100dvh; flex-direction:column; justify-content:center;
+  overflow-y:auto; padding:calc(28px + env(safe-area-inset-top)) 26px calc(24px + env(safe-area-inset-bottom));
+  border:0; border-radius:0; background:#090a0b;
+}
+@keyframes daimi-pwa-enter { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(prefers-reduced-motion:reduce) { .daimi-pwa-dialog { animation:none!important; } .daimi-pwa-primary,.daimi-pwa-secondary { transition:none!important; } }

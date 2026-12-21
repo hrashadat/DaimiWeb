@@ -1,0 +1,1362 @@
+/* Daimi brand system: mineral slate surfaces and a clear teal identity. */
+:root {
+  color-scheme: light;
+  --daimi-bg: #f5f7ef;
+  --daimi-surface: #ffffff;
+  --daimi-surface-2: #f1f4f6;
+  --daimi-line: #dfe4d2;
+  --daimi-ink: #20231a;
+  --daimi-muted: #59604f;
+  --daimi-accent: #91bd25;
+  --daimi-accent-strong: #6c911c;
+  --daimi-accent-ink: #202510;
+  --daimi-focus: #91bd25;
+  --daimi-danger: #b42318;
+  --daimi-success: #18734c;
+  --daimi-shadow: 0 18px 48px rgba(20, 35, 47, .075);
+  --page-bg: var(--daimi-bg);
+  --page: var(--daimi-bg);
+  --surface: var(--daimi-surface);
+  --surface-soft: var(--daimi-surface-2);
+  --soft: var(--daimi-surface-2);
+  --border: var(--daimi-line);
+  --text-main: var(--daimi-ink);
+  --text: var(--daimi-ink);
+  --text-muted: var(--daimi-muted);
+  --muted: var(--daimi-muted);
+  --accent: var(--daimi-accent);
+  --accent-text: var(--daimi-accent-ink);
+  --accent-shadow: color-mix(in srgb, var(--daimi-accent) 20%, transparent);
+  --accent-shadow-soft: color-mix(in srgb, var(--daimi-accent) 9%, transparent);
+  --gold: var(--daimi-accent);
+  --bonus-gold: var(--daimi-accent-strong);
+  --toggle-active: var(--daimi-ink);
+  --toggle-active-text: #ffffff;
+  --accent-soft: #eaf3d7;
+  --shadow: var(--daimi-shadow);
+}
+
+body:not(.light-mode) {
+  color-scheme: dark;
+  --daimi-bg: #12130f;
+  --daimi-surface: #1b1d17;
+  --daimi-surface-2: #25271d;
+  --daimi-line: #414536;
+  --daimi-ink: #f4f5e9;
+  --daimi-muted: #b8bea5;
+  --daimi-accent: #b7d943;
+  --daimi-accent-strong: #c8ed56;
+  --daimi-accent-ink: #202510;
+  --daimi-focus: #c8ed56;
+  --daimi-danger: #ff7770;
+  --daimi-success: #75d6a6;
+  --daimi-shadow: 0 22px 56px rgba(0, 0, 0, .32);
+  --page-bg: var(--daimi-bg);
+  --page: var(--daimi-bg);
+  --surface: var(--daimi-surface);
+  --surface-soft: var(--daimi-surface-2);
+  --soft: var(--daimi-surface-2);
+  --border: var(--daimi-line);
+  --text-main: var(--daimi-ink);
+  --text: var(--daimi-ink);
+  --text-muted: var(--daimi-muted);
+  --muted: var(--daimi-muted);
+  --accent: var(--daimi-accent);
+  --accent-text: var(--daimi-accent-ink);
+  --accent-shadow: color-mix(in srgb, var(--daimi-accent) 20%, transparent);
+  --accent-shadow-soft: color-mix(in srgb, var(--daimi-accent) 9%, transparent);
+  --gold: var(--daimi-accent);
+  --bonus-gold: var(--daimi-accent-strong);
+  --toggle-active: var(--daimi-accent);
+  --toggle-active-text: var(--daimi-accent-ink);
+  --accent-soft: #343b20;
+}
+
+/* The restaurant's saved card preset is also the accent system for its pages. */
+body[data-restaurant-theme="sunset-ember"] { --daimi-accent:#0f766e; --daimi-accent-strong:#115e59; --daimi-accent-ink:#fff; --daimi-focus:#0f766e; --accent-soft:#eaf3d7; }
+body[data-restaurant-theme="midnight-carbon"] { --daimi-accent:#4f70d8; --daimi-accent-strong:#3c58b5; --daimi-accent-ink:#fff; --daimi-focus:#4f70d8; --accent-soft:#e8edfc; }
+body[data-restaurant-theme="emerald-matcha"] { --daimi-accent:#25805d; --daimi-accent-strong:#1d674b; --daimi-accent-ink:#fff; --daimi-focus:#25805d; --accent-soft:#e4f2eb; }
+body[data-restaurant-theme="royal-cobalt"] { --daimi-accent:#2377b6; --daimi-accent-strong:#185d91; --daimi-accent-ink:#fff; --daimi-focus:#2377b6; --accent-soft:#e3f0f9; }
+body[data-restaurant-theme="berry-velvet"] { --daimi-accent:#a14367; --daimi-accent-strong:#80334f; --daimi-accent-ink:#fff; --daimi-focus:#a14367; --accent-soft:#f6e9ee; }
+body[data-restaurant-theme="espresso-roast"] { --daimi-accent:#78563c; --daimi-accent-strong:#61432d; --daimi-accent-ink:#fff; --daimi-focus:#78563c; --accent-soft:#f1ebe5; }
+body[data-restaurant-theme="ocean-teal"] { --daimi-accent:#91bd25; --daimi-accent-strong:#6c911c; --daimi-accent-ink:#fff; --daimi-focus:#91bd25; --accent-soft:#eaf3d7; }
+body[data-restaurant-theme="solar-amber"] { --daimi-accent:#527c36; --daimi-accent-strong:#41632c; --daimi-accent-ink:#fff; --daimi-focus:#527c36; --accent-soft:#eaf1e4; }
+body[data-restaurant-theme="slate-minimal"] { --daimi-accent:#435c6b; --daimi-accent-strong:#324754; --daimi-accent-ink:#fff; --daimi-focus:#435c6b; --accent-soft:#e7edf0; }
+body[data-restaurant-theme="neon-violet"] { --daimi-accent:#365cba; --daimi-accent-strong:#294894; --daimi-accent-ink:#fff; --daimi-focus:#365cba; --accent-soft:#e8edfa; }
+body[data-restaurant-theme] { --accent: var(--daimi-accent); --accent-text: var(--daimi-accent-ink); --gold: var(--daimi-accent); --bonus-gold: var(--daimi-accent-strong); --toggle-active: var(--daimi-accent); --toggle-active-text: var(--daimi-accent-ink); }
+
+/* Keep accent colors while removing tinted glows around controls. */
+body { --accent-shadow: transparent !important; --accent-shadow-soft: transparent !important; }
+body button, body .btn, body .theme-btn, body .tab, body .stamp-slot.filled,
+body .stamp-theme-option:has(input:checked) .stamp-theme-preview { box-shadow: none !important; }
+body .input:focus, body .input:focus-visible, body input:focus, body select:focus, body textarea:focus {
+  box-shadow: 0 0 0 3px rgba(180, 190, 200, .16) !important;
+}
+body:not(.light-mode) input, body:not(.light-mode) textarea, body:not(.light-mode) select,
+body:not(.light-mode) input:-webkit-autofill, body:not(.light-mode) textarea:-webkit-autofill {
+  color: #f6f3ec !important;
+  -webkit-text-fill-color: #f6f3ec !important;
+  caret-color: #f6f3ec;
+}
+/* Keep browser autofill readable and consistent with the active theme. */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus,
+textarea:-webkit-autofill, textarea:-webkit-autofill:hover, textarea:-webkit-autofill:focus,
+select:-webkit-autofill, select:-webkit-autofill:hover, select:-webkit-autofill:focus {
+  color: var(--daimi-ink) !important;
+  -webkit-text-fill-color: var(--daimi-ink) !important;
+  caret-color: var(--daimi-ink) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--daimi-surface) inset !important;
+  box-shadow: 0 0 0 1000px var(--daimi-surface) inset !important;
+  transition: background-color 99999s ease-out 0s;
+}
+
+html { min-height: 100%; background: var(--daimi-bg); }
+body {
+  min-height: 100vh;
+  color: var(--daimi-ink);
+  background: var(--daimi-bg) !important;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+body::before, body::after { display: none !important; }
+#authCard::before { display: none !important; }
+button, input, textarea, select { font: inherit; }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible,
+select:focus-visible, summary:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--daimi-focus) 60%, transparent);
+  outline-offset: 3px;
+}
+
+/* Customer card and account entry */
+body.daimi-customer { padding: max(22px, env(safe-area-inset-top)) 24px 36px; }
+body.daimi-customer .app {
+  width: min(100%, 800px);
+  max-width: none;
+  margin: 0 auto;
+  box-sizing: border-box;
+  gap: 22px;
+  align-items: stretch;
+}
+.top-bar {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 76px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--daimi-line);
+}
+.brand-pill { gap: 12px; }
+.brand-logo-frame {
+  position: relative;
+  display: block;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: none;
+}
+.brand-logo-frame img { position: absolute; top: 50%; left: 50%; display: block; width: 102px; height: 102px; max-width: none; padding: 0; border: 0; border-radius: 0; background: transparent; object-fit: contain; transform: translate(-50%,-50%); }
+.brand-pill strong { font-size: 22px; font-weight: 760; letter-spacing: -.8px; }
+.brand-pill span { margin-top: 2px; color: var(--daimi-muted); font-size: 11px; font-weight: 650; letter-spacing: .08em; }
+.top-actions { flex-flow: row wrap; align-items: center; gap: 8px; }
+body.daimi-customer .top-actions .theme-appearance-switch .theme-btn { display: inline-flex; flex: 0 0 40px; align-items: center; justify-content: center; width: 40px; height: 38px; padding: 7px; gap: 0; font-size: 0; }
+body.daimi-customer .top-actions .theme-appearance-switch .theme-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.theme-switch {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--daimi-line);
+  border-radius: 12px;
+  background: var(--daimi-surface);
+  box-shadow: none;
+}
+.theme-btn { min-height: 38px; padding: 8px 12px; border-radius: 9px; color: var(--daimi-muted); font-size: 13px; }
+.theme-btn.active { background: var(--daimi-ink); color: var(--daimi-surface); box-shadow: none; }
+.top-actions .theme-btn.active {
+  border: 1px solid var(--daimi-accent);
+  background: var(--daimi-accent);
+  color: var(--daimi-accent-ink);
+  box-shadow: none;
+}
+.top-actions .theme-btn.active:hover { background: var(--daimi-accent-strong); }
+body.daimi-customer:not([data-restaurant-theme]) .top-actions .theme-btn.active { border-color: var(--daimi-ink); background: var(--daimi-ink); color: var(--daimi-surface); }
+.cashier-link {
+  min-height: 42px;
+  padding: 10px 15px;
+  border: 1px solid var(--daimi-ink);
+  border-radius: 11px;
+  background: var(--daimi-ink);
+  color: var(--daimi-surface);
+  font-size: 13px;
+  box-shadow: none;
+}
+.cashier-link:hover, .cashier-link:focus-visible { background: var(--daimi-accent); border-color: var(--daimi-accent); color: var(--daimi-accent-ink); }
+.venue-badge {
+  align-self: flex-start;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--daimi-line);
+  border-radius: 10px;
+  background: var(--daimi-surface);
+  box-shadow: none;
+  font-size: 13px;
+}
+.venue-badge svg { color: var(--daimi-accent-strong); }
+body.daimi-customer .card {
+  border: 1px solid var(--daimi-line);
+  border-radius: 22px;
+  padding: clamp(20px, 4vw, 34px);
+  background: var(--daimi-surface);
+  box-shadow: var(--daimi-shadow);
+}
+#authCard { width: min(100%, 620px); margin: clamp(16px, 6vh, 64px) auto; }
+body.daimi-customer.light-mode #authCard,
+body.daimi-customer:not(.light-mode) #authCard {
+  border: 1px solid var(--daimi-line);
+  border-radius: 22px;
+  background: var(--daimi-surface) !important;
+  box-shadow: var(--daimi-shadow);
+}
+#authCard .about-title { color: var(--daimi-ink); font-size: clamp(28px, 4vw, 38px); letter-spacing: -1.2px; }
+#authCard .about-desc { max-width: 48ch; color: var(--daimi-muted); font-size: 16px; }
+.auth-modes { width: fit-content; margin: 24px 0 22px; }
+.auth-modes .theme-btn { min-width: 112px; }
+body.daimi-customer #authCard .auth-mode-btn.active { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-text); box-shadow: 0 6px 16px var(--accent-shadow); }
+body.daimi-customer #authCard .btn-primary { min-height: 48px; border-radius: 11px; box-shadow: none; }
+body.daimi-customer #authCard .input { min-height: 50px; border-radius: 11px; background: var(--daimi-surface) !important; box-shadow: none; }
+.input, body.daimi-customer .input {
+  min-height: 50px;
+  padding: 12px 15px;
+  border: 1px solid var(--daimi-line);
+  border-radius: 11px;
+  background: var(--daimi-surface);
+  color: var(--daimi-ink);
+  box-shadow: none;
+}
+.input::placeholder { color: color-mix(in srgb, var(--daimi-muted) 76%, transparent); }
+.phone-prefix-wrap .input::placeholder,
+#authCard .phone-prefix-wrap .input::placeholder { color: color-mix(in srgb, var(--daimi-muted) 35%, transparent); opacity: 1; }
+body.light-mode .input { background: #ffffff !important; border-color: #cbd4dc; }
+.input:focus, .input:focus-visible { border-color: var(--daimi-focus); background: var(--daimi-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--daimi-focus) 15%, transparent); }
+.field label, label { color: var(--daimi-ink); font-size: 13px; font-weight: 650; }
+.btn-primary, .btn.btn-primary {
+  min-height: 48px;
+  border: 1px solid var(--daimi-accent);
+  border-radius: 11px;
+  background: var(--daimi-accent);
+  color: var(--daimi-accent-ink);
+  font-weight: 750;
+  box-shadow: none;
+}
+.btn-primary:hover:not(:disabled), .btn.btn-primary:hover:not(:disabled) { background: var(--daimi-accent-strong); border-color: var(--daimi-accent-strong); transform: translateY(-1px); box-shadow: 0 8px 18px color-mix(in srgb, var(--daimi-accent) 20%, transparent); }
+.btn:not(.btn-primary), .theme-btn:not(.active) { transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+.about-card, .slug-error { border: 1px solid var(--daimi-line); border-radius: 18px; background: var(--daimi-surface); box-shadow: var(--daimi-shadow); }
+.about-title, .title { color: var(--daimi-ink); letter-spacing: -.035em; }
+.about-desc, .sub, .about-meta { color: var(--daimi-muted); }
+body.daimi-customer .loyalty-card-top {
+  isolation: isolate;
+  border: 1px solid var(--loyalty-border);
+  border-top-width: 2px;
+  border-radius: 22px;
+  background: var(--loyalty-panel) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.13), 0 18px 38px color-mix(in srgb, var(--loyalty-border) 18%, transparent);
+}
+body.daimi-customer .loyalty-card-top::after {
+  position: absolute;
+  z-index: 0;
+  top: -61px;
+  right: -40px;
+  width: 150px;
+  height: 150px;
+  border: 1px solid color-mix(in srgb, var(--loyalty-ink) 7%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--loyalty-ink) 1.5%, transparent), 0 0 0 28px color-mix(in srgb, var(--loyalty-ink) 1%, transparent);
+  content: "";
+  pointer-events: none;
+}
+body.daimi-customer .loyalty-card-top > * { position: relative; z-index: 1; }
+body.daimi-customer .loyalty-card-top .merchant-heading {
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 21px;
+}
+body.daimi-customer #venueBadge { display: none !important; }
+body.daimi-customer .customer-card-venue { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: 72%; min-width: 0; padding: 6px 11px; border: 1px solid color-mix(in srgb, var(--loyalty-ink) 24%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--loyalty-ink) 9%, transparent); }
+body.daimi-customer .customer-card-venue > svg { width: 15px; height: 15px; flex: 0 0 15px; fill: var(--daimi-accent); }
+.loyalty-card-top .rest-name, .loyalty-card-top .progress-text { color: var(--loyalty-ink); }
+body.daimi-customer .loyalty-card-top .rest-name { min-width: 0; overflow: hidden; color: var(--loyalty-ink); font-size: 14px; font-weight: 850; letter-spacing: -.1px; text-overflow: ellipsis; white-space: nowrap; }
+.loyalty-card-top .reward-banner { min-height: 29px; padding: 6px 13px; background: var(--badge-bg); color: var(--badge-ink); border-color: var(--badge-border); box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 4px 12px rgba(0,0,0,.12); }
+.stamps-grid { width: 100%; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 9px 10px; }
+.stamp-slot { flex: 0 0 46px; width: 46px; height: 46px; border-width: 1.5px; box-shadow: inset 0 2px 3px rgba(255,255,255,.7), 0 5px 12px color-mix(in srgb, var(--stamp-empty-border) 20%, transparent); }
+body.daimi-customer #customerCard .stamp-slot:not(.filled) {
+  border: 1.5px dashed color-mix(in srgb, var(--loyalty-ink) 62%, transparent);
+  background: transparent !important;
+  box-shadow: none;
+  color: transparent;
+  transform: scale(1.08);
+}
+body.daimi-customer #customerCard .stamp-slot.filled { transform: scale(1.16); }
+.stamp-slot.filled { border-color: color-mix(in srgb, var(--stamp-filled-ink) 28%, var(--stamp-filled)); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -4px 8px rgba(0,0,0,.16), 0 0 0 3px color-mix(in srgb, var(--stamp-filled) 22%, transparent), 0 7px 15px color-mix(in srgb, var(--stamp-filled) 38%, transparent); }
+.loyalty-card-top .progress-text { width: max-content; max-width: 100%; margin: 3px auto 0; padding: 7px 13px; border: 1px solid color-mix(in srgb, var(--loyalty-ink) 27%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--loyalty-ink) 11%, transparent); font-size: 11px; font-weight: 850; letter-spacing: .2px; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--loyalty-ink) 12%, transparent); }
+.stamp-progress-overview, .stamp-progress-track { display: none; }
+.qr-show-prompt { display:flex; align-items:center; gap:12px; width:100%; margin:10px 0 0; padding:12px 16px; border:1px solid var(--daimi-line); border-radius:14px; background:var(--surface); color:var(--text-main); box-shadow:0 6px 18px color-mix(in srgb,var(--text-main) 9%,transparent); font:inherit; text-align:left; cursor:pointer; transition:transform .16s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease; }
+.qr-show-prompt:hover { transform:translateY(-1px); border-color:var(--daimi-line); background:var(--surface-soft); box-shadow:0 6px 18px color-mix(in srgb,var(--text-main) 9%,transparent); }
+.qr-show-prompt:active { transform:translateY(0) scale(.995); box-shadow:0 4px 12px color-mix(in srgb,var(--text-main) 9%,transparent); }
+.qr-show-icon { display:grid; width:20px; height:20px; flex:0 0 20px; place-items:center; border-radius:0; background:transparent; color:var(--daimi-accent); }
+.qr-show-icon svg { width:19px; height:19px; }
+.qr-show-copy { display:block; min-width:0; }
+.qr-show-copy strong { color:var(--text-main); font-size:13px; font-weight:750; line-height:1.3; }
+.qr-show-chevron { width:18px; height:18px; flex:0 0 18px; margin-left:auto; color:var(--daimi-accent); transition:transform .18s ease; }
+.qr-show-prompt[aria-expanded="true"] .qr-show-chevron { transform:rotate(90deg); }
+.qr-details { padding-top:14px; }
+.qr-show-icon { display:grid; width:42px; height:42px; flex:0 0 42px; place-items:center; border:1px solid transparent; border-radius:13px; background:color-mix(in srgb,var(--daimi-accent) 12%,var(--surface-soft)); color:var(--daimi-accent); }
+.qr-show-icon svg { width:22px; height:22px; }
+.qr-show-copy { display:grid; gap:3px; min-width:0; }
+.qr-show-copy strong { color:var(--text-main); font-size:15px; font-weight:900; line-height:1.3; }
+.qr-show-copy small { color:var(--text-muted); font-size:11px; font-weight:600; line-height:1.4; }
+.stamp-theme-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stamp-theme-preview[class*="theme-"] { background: var(--loyalty-panel); color: var(--loyalty-ink); }
+.stamp-theme-preview[class*="theme-"] strong, .stamp-theme-preview[class*="theme-"] b { position: relative; z-index: 1; color: inherit; }
+.stamp-theme-preview[class*="theme-"] .preview-stamps i { background: var(--stamp-empty); border-color: var(--stamp-empty-border); color: var(--stamp-empty-ink); }
+.stamp-theme-preview[class*="theme-"] .preview-stamps i:nth-child(-n+2) { background: var(--stamp-filled); border-color: var(--stamp-filled); color: var(--stamp-filled-ink); }
+
+@media (max-width: 430px) {
+  body.daimi-customer .loyalty-card-top { padding: 15px 13px 13px; border-radius: 20px; }
+  body.daimi-customer .loyalty-card-top .merchant-heading { margin-bottom: 16px; }
+  .stamps-grid { gap: 9px 10px; }
+  .stamp-slot { flex-basis: 45px; width: 45px; height: 45px; }
+}
+
+@media (max-width: 360px) {
+  body.daimi-customer .loyalty-card-top { padding-inline: 11px; }
+  body.daimi-customer .loyalty-card-top .merchant-heading { align-items: flex-start; }
+  .stamp-slot { flex-basis: 43px; width: 43px; height: 43px; }
+}
+
+.loyalty-card-top[data-card-theme="sunset-ember"], .stamp-theme-preview.theme-sunset-ember {
+  --loyalty-panel: radial-gradient(circle at 88% 14%, rgba(255,197,135,.13) 0 2px, transparent 3px), repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,241,221,.025) 22px 23px), linear-gradient(135deg,#123a3d 0%,#167e78 56%,#102b32 100%);
+  --loyalty-ink: #fff8ef; --loyalty-border: #f08b58; --stamp-empty: #fff4e7; --stamp-empty-border: #ffd0a6; --stamp-empty-ink: #603014; --stamp-filled: #28140e; --stamp-filled-ink: #fff4e6; --badge-bg: #32150e; --badge-ink: #ffe0b2; --badge-border: #6f321e;
+}
+.loyalty-card-top[data-card-theme="midnight-carbon"], .stamp-theme-preview.theme-midnight-carbon {
+  --loyalty-panel: radial-gradient(circle at 88% 16%, rgba(125,137,255,.24), transparent 26%), repeating-linear-gradient(90deg, transparent 0 30px, rgba(224,228,255,.018) 30px 31px), linear-gradient(135deg,#11141b 0%,#292d3a 54%,#171a22 100%);
+  --loyalty-ink: #f7f8ff; --loyalty-border: #777fba; --stamp-empty: #f5f4ff; --stamp-empty-border: #c6c9ff; --stamp-empty-ink: #33376f; --stamp-filled: #767fff; --stamp-filled-ink: #11152b; --badge-bg: #10121b; --badge-ink: #e3e5ff; --badge-border: #686fc0;
+}
+.loyalty-card-top[data-card-theme="emerald-matcha"], .stamp-theme-preview.theme-emerald-matcha {
+  --loyalty-panel: repeating-radial-gradient(circle at 92% 12%, transparent 0 18px, rgba(207,255,224,.025) 19px 20px), linear-gradient(135deg,#0d352b 0%,#1b6045 55%,#102c27 100%);
+  --loyalty-ink: #f2fff7; --loyalty-border: #69bd92; --stamp-empty: #edfff4; --stamp-empty-border: #b8f3cf; --stamp-empty-ink: #1d5039; --stamp-filled: #9af0bd; --stamp-filled-ink: #113528; --badge-bg: #09271f; --badge-ink: #dfffea; --badge-border: #57a57b;
+}
+.loyalty-card-top[data-card-theme="royal-cobalt"], .stamp-theme-preview.theme-royal-cobalt {
+  --loyalty-panel: radial-gradient(circle at 92% 13%, rgba(121,201,255,.2) 0 2px, transparent 3px), repeating-linear-gradient(0deg, transparent 0 27px, rgba(218,239,255,.022) 27px 28px), linear-gradient(135deg,#08294e 0%,#145da1 55%,#071b36 100%);
+  --loyalty-ink: #f5fbff; --loyalty-border: #65a9e2; --stamp-empty: #f6fbff; --stamp-empty-border: #c1ddf6; --stamp-empty-ink: #154778; --stamp-filled: #8dcaff; --stamp-filled-ink: #082849; --badge-bg: #061d39; --badge-ink: #d9efff; --badge-border: #4e92cf;
+}
+.loyalty-card-top[data-card-theme="berry-velvet"], .stamp-theme-preview.theme-berry-velvet {
+  --loyalty-panel: radial-gradient(ellipse at 98% 4%, rgba(255,176,204,.16), transparent 38%), repeating-linear-gradient(45deg, transparent 0 28px, rgba(255,231,238,.02) 28px 29px), linear-gradient(140deg,#41172d 0%,#782b4c 55%,#2c1028 100%);
+  --loyalty-ink: #fff4f7; --loyalty-border: #bd7190; --stamp-empty: #fff3f6; --stamp-empty-border: #edbfd0; --stamp-empty-ink: #6a2c45; --stamp-filled: #f0bfd1; --stamp-filled-ink: #39172b; --badge-bg: #2c1023; --badge-ink: #ffe7ef; --badge-border: #aa587a;
+}
+.loyalty-card-top[data-card-theme="espresso-roast"], .stamp-theme-preview.theme-espresso-roast {
+  --loyalty-panel: radial-gradient(ellipse at 90% 14%, rgba(255,225,187,.15), transparent 28%), repeating-linear-gradient(125deg, transparent 0 25px, rgba(255,242,223,.02) 25px 26px), linear-gradient(135deg,#392117 0%,#70432c 55%,#291914 100%);
+  --loyalty-ink: #fff5e8; --loyalty-border: #bd8d68; --stamp-empty: #f9ead5; --stamp-empty-border: #e8c8a4; --stamp-empty-ink: #5c3927; --stamp-filled: #dfbd98; --stamp-filled-ink: #342014; --badge-bg: #24140d; --badge-ink: #f5d9b8; --badge-border: #9a6c4c;
+}
+.loyalty-card-top[data-card-theme="ocean-teal"], .stamp-theme-preview.theme-ocean-teal {
+  --loyalty-panel: repeating-radial-gradient(ellipse at 100% 100%, transparent 0 17px, rgba(190,255,252,.03) 18px 19px), linear-gradient(135deg,#063a40 0%,#08747a 54%,#052c38 100%);
+  --loyalty-ink: #efffff; --loyalty-border: #4bc5c2; --stamp-empty: #f0ffff; --stamp-empty-border: #b9eeee; --stamp-empty-ink: #10545a; --stamp-filled: #8ce7e2; --stamp-filled-ink: #073b40; --badge-bg: #042d32; --badge-ink: #d7ffff; --badge-border: #36aaa9;
+}
+.loyalty-card-top[data-card-theme="solar-amber"], .stamp-theme-preview.theme-solar-amber {
+  --loyalty-panel: radial-gradient(circle at 88% 14%, rgba(255,245,182,.22), transparent 24%), repeating-linear-gradient(135deg, transparent 0 24px, rgba(85,37,4,.028) 24px 25px), linear-gradient(135deg,#2e4c35 0%,#64824b 55%,#243f32 100%);
+  --loyalty-ink: #2d1708; --loyalty-border: #b83f04; --stamp-empty: #fff1d9; --stamp-empty-border: #f6d0a1; --stamp-empty-ink: #67310b; --stamp-filled: #21160e; --stamp-filled-ink: #fff3df; --badge-bg: #21160e; --badge-ink: #ffe08a; --badge-border: #58341a;
+}
+.loyalty-card-top[data-card-theme="slate-minimal"], .stamp-theme-preview.theme-slate-minimal {
+  --loyalty-panel: radial-gradient(circle at 90% 10%, rgba(255,255,255,.85), transparent 28%), repeating-linear-gradient(135deg, transparent 0 30px, rgba(45,62,79,.018) 30px 31px), linear-gradient(145deg,#f7fafc 0%,#e4ebf2 58%,#d3dde7 100%);
+  --loyalty-ink: #172433; --loyalty-border: #6d8193; --stamp-empty: #ffffff; --stamp-empty-border: #778b9d; --stamp-empty-ink: #273d50; --stamp-filled: #263b4e; --stamp-filled-ink: #ffffff; --badge-bg: #172433; --badge-ink: #f5f9fc; --badge-border: #405568;
+}
+.loyalty-card-top[data-card-theme="neon-violet"], .stamp-theme-preview.theme-neon-violet {
+  --loyalty-panel: radial-gradient(circle at 90% 12%, rgba(205,165,255,.21), transparent 26%), repeating-linear-gradient(135deg, transparent 0 23px, rgba(247,229,255,.024) 23px 24px), linear-gradient(135deg,#241039 0%,#57308a 56%,#1d0e31 100%);
+  --loyalty-ink: #fff8ff; --loyalty-border: #ba94e6; --stamp-empty: #fbf5ff; --stamp-empty-border: #e0caf6; --stamp-empty-ink: #51356f; --stamp-filled: #d2b1ff; --stamp-filled-ink: #2a1645; --badge-bg: #190c2b; --badge-ink: #f2e4ff; --badge-border: #9e75cf;
+}
+#bonusMainAmount {
+  color: #a66b00 !important;
+  background-image: linear-gradient(105deg,#9b6200 0%,#dfa900 30%,#ffe16b 49%,#c88400 72%,#9b6200 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -.025em;
+}
+body:not(.light-mode) #bonusMainAmount {
+  color: #ffd84d !important;
+  background-image: linear-gradient(105deg,#f0b91e 0%,#ffe875 34%,#fff4b0 50%,#f5c535 74%,#ffe875 100%);
+}
+#bonusCarryoverText {
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  color: #a66b00 !important;
+  box-shadow: none;
+  font-weight: 750;
+}
+body:not(.light-mode) #bonusCarryoverText { color: #ffd84d !important; }
+.stat-box:has(#bonusBalanceText) > small,
+.stat-box:has(#bonusBalanceText) > small .stat-icon { color: #a66b00; }
+body:not(.light-mode) .stat-box:has(#bonusBalanceText) > small,
+body:not(.light-mode) .stat-box:has(#bonusBalanceText) > small .stat-icon { color: #ffd84d; }
+#bonusCarryoverText::before {
+  content: "";
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 2.64-6.36'/%3E%3Cpath d='M3 4v5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 2.64-6.36'/%3E%3Cpath d='M3 4v5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.stat-box small { display: flex; align-items: center; gap: 8px; color: var(--daimi-muted); }
+.stat-box .stat-icon { width: 20px; height: 20px; flex: 0 0 20px; color: var(--daimi-accent-strong); }
+body.daimi-customer #pushOptInBtn { border-color: var(--border); background: var(--surface); color: var(--text-main); box-shadow: none; }
+body.daimi-customer #pushOptInBtn:hover:not(:disabled) { border-color: var(--text-muted); background: var(--surface-soft); color: var(--text-main); transform: translateY(-1px); }
+.reward-banner { border-radius: 10px; }
+.stamps-grid > * { transition: transform .18s ease; }
+.stamps-grid > *:hover { transform: translateY(-2px); }
+.member-qr-card, #customerQr { border-radius: 16px; }
+.msg[role="alert"], .err { color: var(--daimi-danger); }
+
+.account-offers-section { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--daimi-line); }
+.account-offers-heading { display: grid; gap: 5px; margin-bottom: 13px; }
+.account-offers-heading .directory-kicker { font-size: 10px; }
+.account-offers-heading h1 { margin: 0; color: var(--accent); font-size: clamp(19px, 4vw, 23px); letter-spacing: -.035em; }
+.account-offers-list { display: grid; gap: 11px; }
+.account-offers-loading { display:flex; align-items:center; gap:11px; min-height:70px; padding:15px 16px; border:1px solid var(--daimi-line); border-radius:14px; background:var(--daimi-surface-2); color:var(--daimi-muted); font-size:13px; font-weight:700; }
+.account-offers-spinner { display:block; flex:0 0 20px; width:20px; height:20px; border:2px solid color-mix(in srgb,var(--daimi-accent) 24%,var(--daimi-line)); border-top-color:var(--daimi-accent); border-radius:50%; animation:account-offers-spin .72s linear infinite; }
+@keyframes account-offers-spin { to { transform:rotate(360deg); } }
+.account-offer-card { min-width: 0; padding: 15px 16px; border: 1px solid var(--daimi-line); border-inline-start: 3px solid var(--daimi-accent); border-radius: 15px; background: color-mix(in srgb, var(--daimi-surface-2) 66%, var(--daimi-surface)); }
+.account-offer-card h3 { margin: 0; color: var(--daimi-ink); font-size: clamp(18px, 4.5vw, 21px); font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+.account-offer-name { margin-top: 4px; color: var(--daimi-accent-strong); font-size: 12px; font-weight: 800; }
+.account-offer-message { margin: 9px 0 0; color: var(--daimi-ink); font-size: 14px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.account-offer-expiry { display: block; margin-top: 11px; color: var(--daimi-muted); font-size: 11px; font-weight: 700; }
+.account-offers-empty { margin: 0; padding: 15px 16px; border: 1px dashed var(--daimi-line); border-radius: 14px; color: var(--daimi-muted); font-size: 13px; line-height: 1.5; }
+
+/* Desktop customer experience: wider, calmer layout; the phone layout stays isolated. */
+@media (min-width: 1024px) {
+  body.daimi-customer {
+    padding: max(30px, env(safe-area-inset-top)) clamp(28px, 4vw, 64px) 60px;
+    background:
+      radial-gradient(ellipse 68% 32% at 50% 0%, color-mix(in srgb, var(--daimi-accent) 9%, transparent), transparent 76%),
+      var(--daimi-bg) !important;
+  }
+  body.daimi-customer .app {
+    width: min(100%, 1360px);
+    max-width: 1360px;
+    gap: 20px;
+    padding-top: 8px;
+  }
+  body.daimi-customer .top-bar {
+    min-height: 92px;
+    padding: 14px 26px;
+    border: 1px solid color-mix(in srgb, var(--daimi-line) 82%, var(--daimi-accent));
+    border-radius: 25px;
+    background: color-mix(in srgb, var(--daimi-surface) 96%, var(--daimi-accent));
+    box-shadow: 0 16px 40px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  body.daimi-customer .brand-logo-frame { flex-basis: 66px; width: 66px; height: 66px; }
+  body.daimi-customer .brand-logo-frame img { width: 106px; height: 106px; }
+  body.daimi-customer .brand-pill strong { font-size: 24px; letter-spacing: -.9px; }
+  body.daimi-customer .brand-pill span { font-size: 10px; letter-spacing: .15em; }
+  body.daimi-customer .top-actions { gap: 10px; }
+  body.daimi-customer .theme-switch { border-radius: 14px; }
+  body.daimi-customer .theme-btn { min-height: 40px; padding-inline: 14px; }
+  body.daimi-customer .cashier-link { min-height: 44px; padding-inline: 18px; border-radius: 13px; }
+  body.daimi-customer .customer-page-nav {
+    width: min(100%, 500px);
+    justify-self: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    box-shadow: none;
+  }
+  body.daimi-customer .customer-page-tab { position:relative; min-height: 48px; border-radius: 999px; font-size: 14px; }
+  body.daimi-customer .customer-page-tab.active { background: var(--surface); color: var(--text-main); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+  body.daimi-customer #customerCard {
+    grid-template-columns: minmax(0, 1.12fr) minmax(360px, .88fr);
+    column-gap: 28px;
+    row-gap: 18px;
+    padding: clamp(26px, 3vw, 38px);
+    border-radius: 30px;
+    box-shadow: 0 26px 70px rgba(0,0,0,.17), inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  body.daimi-customer #customerCard > .loyalty-card-top {
+    aspect-ratio: 1.55 / 1;
+    min-height: 370px;
+    padding: clamp(26px, 3vw, 38px);
+    border-radius: 28px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 20px 45px color-mix(in srgb, var(--loyalty-border) 19%, transparent);
+  }
+  body.daimi-customer #customerCard .loyalty-card-top .merchant-heading { margin-bottom: clamp(20px, 2.2vw, 32px); }
+  body.daimi-customer #customerCard .customer-card-venue { padding: 8px 13px; }
+  body.daimi-customer #customerCard .loyalty-card-top .rest-name { font-size: 15px; }
+  body.daimi-customer #customerCard .reward-banner { min-height: 32px; padding: 8px 15px; font-size: 11px; }
+  body.daimi-customer #customerCard .stamps-grid { gap: 12px; }
+  body.daimi-customer #customerCard .stamps-row { gap: clamp(9px, 1.1vw, 16px); }
+  body.daimi-customer #customerCard .stamp-slot { box-shadow: inset 0 2px 3px rgba(255,255,255,.64), 0 5px 12px color-mix(in srgb, var(--stamp-empty-border) 20%, transparent); }
+  body.daimi-customer #customerCard > .stats-row { gap: 14px; }
+  body.daimi-customer #customerCard .stat-box { padding: 18px; border-radius: 18px; }
+  body.daimi-customer #customerCard .stat-box small { min-height: 28px; font-size: 12px; }
+  body.daimi-customer #customerCard .stat-box .stat-icon { width: 18px; height: 18px; flex-basis: 18px; }
+  body.daimi-customer #customerCard .stat-box strong { font-size: clamp(18px, 1.45vw, 23px); }
+  body.daimi-customer #customerCard > .member-qr-card {
+    align-self: stretch;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body.daimi-customer #customerCard .member-qr-card .about-title { font-size: 26px; letter-spacing: -.8px; }
+  body.daimi-customer #customerCard .qr-show-prompt { width: 100%; max-width: none; min-height: 54px; margin: 0; padding: 10px 14px; border-radius: 15px; }
+  body.daimi-customer #customerCard .qr-show-copy strong { font-size: 15px; }
+  body.daimi-customer #customerCard #customerQr { min-width: 224px; min-height: 224px; }
+  body.daimi-customer #customerCard .qr-frame { padding: 18px; border-radius: 26px; }
+  body.daimi-customer .venue-about-card { border-radius: 20px; }
+  body.daimi-customer .venue-about-toggle { min-height: 76px; padding: 16px 20px; }
+  body.daimi-customer .venue-details { padding: 0 20px 20px 76px; }
+
+  body.daimi-customer .directory-panel {
+    width: min(100%, 1240px);
+    margin: 0 auto;
+    padding: clamp(32px, 4vw, 52px);
+    border-radius: 30px;
+    box-shadow: 0 26px 70px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  body.daimi-customer #accountDetails { width: min(100%, 1080px); margin: 0 auto; padding: clamp(32px, 4vw, 48px); }
+  body.daimi-customer #accountDetails .directory-page-heading { margin-bottom: 26px; }
+  body.daimi-customer #accountDetails .directory-title { font-size: clamp(38px, 3.3vw, 48px); letter-spacing: -.055em; }
+  body.daimi-customer #accountDetails .account-profile-summary { padding: 25px 28px; border-radius: 20px; }
+  body.daimi-customer #accountDetails .account-profile-label { margin-bottom: 13px; font-size: 11px; letter-spacing: .14em; }
+  body.daimi-customer #accountDetails .account-settings-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+  body.daimi-customer #accountDetails .account-primary-actions,
+  body.daimi-customer #accountDetails .account-secondary-actions { gap: 12px; }
+  body.daimi-customer #accountDetails .account-settings-actions .btn-secondary { min-height: 58px; border-radius: 15px; font-size: 14px; }
+}
+
+@media (min-width: 1024px) {
+  body.daimi-customer .app {
+    width: min(100%, 1180px);
+    max-width: 1180px;
+  }
+  body.daimi-customer #customerCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(360px, .8fr);
+    grid-template-areas:
+      "actions actions"
+      "loyalty loyalty"
+      "stats stats"
+      "description description"
+      "qr qr"
+      "message message";
+    align-items: stretch;
+    column-gap: 22px;
+    row-gap: 16px;
+    padding: 24px;
+  }
+  body.daimi-customer #customerCard > .customer-card-actions { grid-area: actions; margin-bottom: 0; }
+  body.daimi-customer #customerCard > .loyalty-card-top { grid-area: loyalty; margin: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  body.daimi-customer #customerCard > .stats-row { grid-area: stats; align-self: start; gap: 12px; margin: 0; }
+  body.daimi-customer #customerCard > #bonusDescription { grid-area: description; margin: 0; }
+  body.daimi-customer #customerCard > .member-qr-card { grid-area: qr; align-self: start; justify-content: stretch; margin: 0; padding: 0; }
+  body.daimi-customer #customerCard > #mainMsg { grid-area: message; }
+  body.daimi-customer #customerCard .stat-box { padding: 16px; }
+  body.daimi-customer #customerCard .stat-box strong { font-size: clamp(16px, 1.4vw, 21px); }
+  body.daimi-customer #customerCard .qr-frame { padding: 16px; }
+  body.daimi-customer #customerCard #customerQr { min-width: 208px; min-height: 208px; }
+}
+
+/* Staff tools: roomy operator dashboard with touch-sized controls. */
+body:not(.daimi-customer) { padding: max(20px, env(safe-area-inset-top)) 22px 40px; }
+body:not(.daimi-customer) .app { width: min(100%, 820px); gap: 20px; }
+body:not(.daimi-customer) .app.admin-expanded { width: min(100%, 1160px); }
+.topbar {
+  position: relative;
+  min-height: 76px;
+  padding: 12px 16px;
+  border: 1px solid var(--daimi-line);
+  border-radius: 16px;
+  background: var(--daimi-surface);
+  box-shadow: none;
+}
+.brand { gap: 12px; }
+.brand > img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  object-fit: contain;
+  object-position: center;
+  box-shadow: 0 6px 16px rgba(20,35,47,.13);
+}
+.brand strong { color: var(--daimi-ink); font-size: 20px; letter-spacing: -.7px; }
+.brand span { color: var(--daimi-muted); font-size: 10px; letter-spacing: .11em; }
+.card, #cashierPanel, #adminPanel {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--daimi-line);
+  border-radius: 20px;
+  background: var(--daimi-surface);
+  box-shadow: var(--daimi-shadow);
+}
+.title { margin-bottom: 8px; font-size: clamp(23px, 3vw, 30px); font-weight: 760; }
+.sub { max-width: 72ch; margin-bottom: 22px; font-size: 15px; line-height: 1.6; }
+.tabs {
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 22px 0;
+  padding: 5px;
+  border: 1px solid var(--daimi-line);
+  border-radius: 12px;
+  background: var(--daimi-surface-2);
+  overflow-x: auto;
+}
+.tab { min-height: 42px; padding: 9px 15px; border: 0; border-radius: 9px; background: transparent; color: var(--daimi-muted); font-weight: 650; white-space: nowrap; }
+.tab.active { background: var(--daimi-surface); color: var(--daimi-ink); box-shadow: 0 1px 4px rgba(20,35,47,.1); }
+.btn {
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid var(--daimi-line);
+  border-radius: 11px;
+  background: var(--daimi-surface);
+  color: var(--daimi-ink);
+  font-weight: 650;
+  box-shadow: none;
+}
+.btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--daimi-accent) 65%, var(--daimi-line)); background: var(--daimi-surface-2); transform: translateY(-1px); box-shadow: none; }
+.btn-danger, .btn-danger-secondary { color: var(--daimi-danger); border-color: color-mix(in srgb, var(--daimi-danger) 35%, var(--daimi-line)); background: var(--daimi-surface); }
+.theme-switch { border-radius: 12px; box-shadow: none; }
+.theme-btn { min-height: 38px; color: var(--daimi-muted); }
+.theme-btn.active { background: var(--daimi-ink); color: var(--daimi-surface); box-shadow: none; }
+.field { margin-bottom: 18px; }
+.input { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid var(--daimi-line); border-radius: 11px; background: var(--daimi-surface); color: var(--daimi-ink); }
+.input:hover { border-color: color-mix(in srgb, var(--daimi-accent) 55%, var(--daimi-line)); }
+.input:focus { border-color: var(--daimi-focus); background: var(--daimi-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--daimi-focus) 15%, transparent); }
+.field-error, .err { color: var(--daimi-danger); }
+.ok { color: var(--daimi-success); }
+.customer, .campaign-panel, .customer-filters, .customer-selection-toolbar, .table-wrap,
+.settings-theme-field, #settingsForm .field {
+  border-color: var(--daimi-line);
+  border-radius: 14px;
+  background: var(--daimi-surface-2);
+  box-shadow: none;
+}
+.campaign-panel { border-top: 2px solid var(--daimi-accent); }
+.campaign-recipient-count { border-radius: 999px; }
+.table-wrap { overflow-x: auto; }
+table { border-color: var(--daimi-line); }
+thead, th { background: var(--daimi-surface-2); color: var(--daimi-muted); }
+td, th { border-color: var(--daimi-line); }
+tbody tr:hover { background: var(--accent-soft); }
+.confirmation-overlay { padding: 18px; background: rgba(6, 10, 14, .56); backdrop-filter: blur(8px); }
+.confirmation-panel {
+  width: min(100%, 480px);
+  padding: 26px;
+  border: 1px solid var(--daimi-line);
+  border-radius: 20px;
+  background: var(--daimi-surface);
+  color: var(--daimi-ink);
+  box-shadow: var(--daimi-shadow);
+}
+.confirmation-title { color: var(--daimi-ink); }
+.toast { border: 1px solid var(--daimi-line); border-radius: 14px; background: var(--daimi-surface); color: var(--daimi-ink); box-shadow: var(--daimi-shadow); }
+.msg, [role="alert"], [role="status"] { overflow-wrap: anywhere; }
+.sa-overlay { background: rgba(6, 10, 14, .58); backdrop-filter: blur(8px); }
+.sa-panel { border-color: var(--daimi-line); border-radius: 22px; background: var(--daimi-surface); color: var(--daimi-ink); box-shadow: var(--daimi-shadow); }
+.sa-panel input, .sa-panel select { border-color: var(--daimi-line); border-radius: 10px; background: var(--daimi-surface); color: var(--daimi-ink); }
+.sa-restaurant, .sa-credentials { border-color: var(--daimi-line); background: var(--daimi-surface-2); color: var(--daimi-ink); }
+
+/* Quiet depth and consistent touch targets across account and staff screens. */
+body:not(.daimi-customer) .topbar,
+body:not(.daimi-customer) .card,
+body:not(.daimi-customer) #cashierPanel,
+body:not(.daimi-customer) #adminPanel {
+  border-radius: 22px;
+  box-shadow: 0 18px 44px rgba(10, 16, 22, .09), inset 0 1px 0 rgba(255,255,255,.48);
+}
+body:not(.daimi-customer):not(.light-mode) .topbar,
+body:not(.daimi-customer):not(.light-mode) .card,
+body:not(.daimi-customer):not(.light-mode) #cashierPanel,
+body:not(.daimi-customer):not(.light-mode) #adminPanel {
+  box-shadow: 0 22px 52px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.045);
+}
+body:not(.daimi-customer) .btn,
+body:not(.daimi-customer) .btn-primary,
+body:not(.daimi-customer) .btn.btn-primary { border-radius: 12px; letter-spacing: .005em; }
+body:not(.daimi-customer) .btn:active:not(:disabled),
+body:not(.daimi-customer) .btn-primary:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+body:not(.daimi-customer) .tabs { scrollbar-width: thin; scrollbar-color: var(--daimi-line) transparent; }
+body:not(.daimi-customer) .tab { transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
+body:not(.daimi-customer) .customer,
+body:not(.daimi-customer) .campaign-panel,
+body:not(.daimi-customer) .settings-theme-field { border-radius: 18px; }
+body:not(.daimi-customer) .table-wrap { border-radius: 15px; }
+body:not(.daimi-customer) thead th { position: sticky; top: 0; z-index: 1; }
+body:not(.daimi-customer) input:not([type="checkbox"]):not([type="radio"]),
+body:not(.daimi-customer) textarea,
+body:not(.daimi-customer) select { min-width: 0; }
+
+@media (min-width: 681px) and (max-width: 900px) {
+  body:not(.daimi-customer) { padding-inline: 16px; }
+  body:not(.daimi-customer) .app.admin-expanded { width: 100%; }
+  body:not(.daimi-customer) .stamp-theme-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+}
+
+@media (min-width: 681px) and (max-width: 900px) {
+  body.daimi-customer .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) max-content max-content;
+    grid-template-areas: "brand theme ." "brand language ." "brand cashier .";
+    align-items: center;
+    gap: 10px 12px;
+    min-height: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--daimi-line);
+    border-radius: 20px;
+    background: var(--daimi-surface);
+    box-shadow: var(--daimi-shadow);
+  }
+  body.daimi-customer .top-actions { display: contents; }
+  body.daimi-customer .brand-pill { grid-area: brand; gap: 12px; min-width: 0; }
+  body.daimi-customer .brand-pill strong { font-size: 21px; }
+  body.daimi-customer .brand-pill span { font-size: 10px; letter-spacing: .12em; }
+  body.daimi-customer .brand-logo-frame { flex-basis: 56px; width: 56px; height: 56px; border-radius: 15px; }
+  body.daimi-customer .brand-logo-frame img { width: 90px; height: 90px; }
+  body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; justify-self: end; width: max-content; min-width: 0; gap: 2px; padding: 3px; }
+  body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; justify-self: start; width: max-content; min-width: 0; gap: 2px; padding: 3px; }
+  body.daimi-customer .top-actions .theme-appearance-switch .theme-btn { display: inline-flex; flex: 0 0 40px; align-items: center; justify-content: center; width: 40px; height: 38px; padding: 7px; font-size: 0; }
+  body.daimi-customer .top-actions .theme-appearance-switch .theme-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: start; width: auto; min-height: 40px; padding: 9px 12px; font-size: 12px; white-space: nowrap; }
+}
+
+@media (min-width: 901px) {
+  body.daimi-customer .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) max-content max-content;
+    grid-template-areas: "brand theme ." "brand language ." "brand cashier .";
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+  body.daimi-customer .top-actions { display: contents; }
+  body.daimi-customer .brand-pill { grid-area: brand; min-width: 0; gap: 12px; }
+  body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; justify-self: end; width: max-content; min-width: 0; }
+  body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; justify-self: start; width: max-content; min-width: 0; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: start; width: max-content; white-space: nowrap; }
+}
+
+@media (min-width: 901px) {
+  body.daimi-customer .top-bar {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "brand theme language cashier";
+    gap: 10px 14px;
+    min-height: 88px;
+    padding: 12px 24px;
+  }
+  body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; justify-self: end; }
+  body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; justify-self: end; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: end; }
+  body.daimi-customer .app:has(#venueBadge:not(.hidden)) #authCard { margin: 0 auto; }
+}
+
+@media (max-width: 680px) {
+  body.daimi-customer, body:not(.daimi-customer) { padding: max(12px, env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); }
+  .brand-logo-frame { flex-basis: 54px; width: 54px; height: 54px; border-radius: 16px; }
+  .brand-logo-frame img { width: 86px; height: 86px; }
+  body.daimi-customer .app, body:not(.daimi-customer) .app { width: 100%; gap: 14px; }
+  body.daimi-customer #customerCard .loyalty-card-top {
+    box-sizing: border-box;
+    aspect-ratio: 1.46 / 1;
+    min-height: 204px;
+    padding: 12px 14px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  body.daimi-customer #customerCard .loyalty-card-top .merchant-heading { align-items: center; gap: 8px; margin: 0; }
+  body.daimi-customer #customerCard .stamps-grid { --stamp-max-size: 48px; }
+  body.daimi-customer #customerCard .stamp-progress-overview { display: flex; align-items: flex-end; justify-content: flex-start; gap: 10px; margin: 0 2px 2px; }
+  body.daimi-customer #customerCard .loyalty-card-top .progress-text { display: flex; align-items: baseline; gap: 4px; width: auto; max-width: 68%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; line-height: .95; }
+  body.daimi-customer #customerCard .progress-current { font-size: clamp(34px, 10vw, 46px); font-weight: 900; letter-spacing: -.07em; }
+  body.daimi-customer #customerCard .progress-goal { font-size: 19px; font-weight: 650; opacity: .78; }
+  body.daimi-customer #customerCard .progress-unit { align-self: flex-end; padding-bottom: 3px; font-size: 10px; font-weight: 700; opacity: .8; }
+  body.daimi-customer #customerCard .stamps-grid { align-self: center; gap: 12px; margin: 0 auto; }
+  body.daimi-customer #customerCard .stamps-row { width: 100%; min-width: 0; justify-content: center; gap: var(--stamp-row-gap, 10px); }
+  body.daimi-customer #customerCard .stamp-slot { font-size: clamp(10px, 3.4vw, 13px); }
+  body.daimi-customer #customerCard .stamp-slot.filled { font-size: clamp(10px, 3.6vw, 15px); }
+  body.daimi-customer #customerCard .stamp-progress-track { display: block; flex: 0 0 5px; width: calc(100% - 4px); height: 5px; align-self: flex-start; margin: 2px 2px 2px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--loyalty-ink) 20%, transparent); }
+  body.daimi-customer #customerCard .stamp-progress-track > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--stamp-empty); box-shadow: 0 0 10px color-mix(in srgb, var(--stamp-empty) 45%, transparent); transition: width .3s ease; }
+  body.daimi-customer #customerCard .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  body.daimi-customer #customerCard .stat-box { min-width: 0; padding: 11px 9px; }
+  body.daimi-customer #customerCard .stat-box small { display: flex; align-items: flex-start; gap: 6px; min-height: 2.5em; margin-bottom: 5px; font-size: 10px; line-height: 1.25; }
+  body.daimi-customer #customerCard .stat-box .stat-icon { width: 16px; height: 16px; flex-basis: 16px; }
+  body.daimi-customer #customerCard .stat-box strong { display: block; min-width: 0; font-size: clamp(15px, 4.4vw, 18px); line-height: 1.15; letter-spacing: -.035em; overflow-wrap: anywhere; }
+  body.daimi-customer .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas: "brand theme" "language language" "cashier cashier";
+    align-items: center;
+    gap: 9px 8px;
+    min-height: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--daimi-line);
+    border-radius: 20px;
+    background: var(--daimi-surface);
+    box-shadow: var(--daimi-shadow);
+  }
+  body.daimi-customer .top-actions { display: contents; }
+  body.daimi-customer .brand-pill { grid-area: brand; gap: 14px; margin-left: 3px; }
+  body.daimi-customer .brand-pill strong { font-size: 21px; }
+  body.daimi-customer .brand-pill span { margin-top: 3px; font-size: 10px; letter-spacing: .13em; }
+  body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; width: max-content; justify-self: end; min-width: 0; justify-content: center; gap: 2px; padding: 3px; }
+  body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; width: max-content; justify-self: end; min-width: 0; justify-content: center; gap: 2px; padding: 3px; }
+  body.daimi-customer .top-actions .theme-btn { min-width: 0; min-height: 38px; padding: 8px 9px; font-size: 12px; }
+  body.daimi-customer .top-actions .theme-appearance-switch .theme-btn { display: inline-flex; flex: 0 0 40px; align-items: center; justify-content: center; gap: 0; width: 40px; height: 38px; padding: 7px; font-size: 0; }
+  body.daimi-customer .top-actions .theme-appearance-switch .theme-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: end; width: auto; min-height: 40px; padding: 9px 13px; }
+  body.daimi-customer #authCard { width: 100%; margin: 4px auto 18px; padding: 24px 20px; border-radius: 24px; }
+  body.daimi-customer #authCard .about-title { font-size: clamp(26px,7vw,31px); }
+  body.daimi-customer .auth-modes { width: 100%; margin: 20px 0; }
+  body.daimi-customer .auth-modes .auth-mode-btn { flex: 1 1 0; min-width: 0; min-height: 46px; }
+  body.daimi-customer #authCard .btn-primary { min-height: 50px; }
+  .top-bar, .topbar { min-height: 0; padding: 8px 0 12px; gap: 12px; }
+  body:not(.daimi-customer) .topbar { padding: 10px 12px; }
+  .top-actions { justify-content: flex-end; gap: 6px; }
+  .cashier-link { min-height: 40px; padding: 8px 11px; }
+  body.daimi-customer .card, .card, #cashierPanel, #adminPanel { padding: 18px; border-radius: 17px; }
+  #authCard { margin: 16px auto; }
+  #settingsForm, .customer-filters, .campaign-fields { grid-template-columns: minmax(0, 1fr); }
+  #settingsForm .field, #settingsForm .settings-menu-field, #settingsForm #saveSettingsBtn { grid-column: 1; }
+  .panel-head { align-items: flex-start; flex-wrap: wrap; }
+  .tabs { margin: 16px 0; }
+  .btn, .btn-primary, .btn.btn-primary { min-height: 48px; }
+  .customer-selection-toolbar { align-items: stretch; }
+  .customer-selection-actions { display: grid; grid-template-columns: 1fr; }
+  body:not(.daimi-customer) .topbar,
+  body:not(.daimi-customer) .card,
+  body:not(.daimi-customer) #cashierPanel,
+  body:not(.daimi-customer) #adminPanel { border-radius: 19px; }
+  .confirmation-panel { padding: 22px 18px; border-radius: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Center the customer experience at phone width on desktop; operator screens are excluded. */
+@media (min-width: 681px) {
+  body.daimi-customer {
+    padding: 30px 24px 48px;
+    background:
+      radial-gradient(ellipse 70% 34% at 50% 0%, color-mix(in srgb, var(--daimi-accent) 8%, transparent), transparent 76%),
+      var(--daimi-bg) !important;
+  }
+  body.daimi-customer .app {
+    width: min(100%, 480px);
+    max-width: 480px;
+    gap: 14px;
+    padding-top: 8px;
+  }
+  body.daimi-customer .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand theme" "language language" "cashier cashier";
+    align-items: center;
+    gap: 9px 8px;
+    min-height: 0;
+    padding: 14px 16px;
+    border-radius: 22px;
+  }
+  body.daimi-customer .top-actions { display: contents; }
+  body.daimi-customer .brand-pill { grid-area: brand; gap: 12px; min-width: 0; }
+  body.daimi-customer .brand-logo-frame { flex-basis: 56px; width: 56px; height: 56px; border-radius: 15px; }
+  body.daimi-customer .brand-logo-frame img { width: 90px; height: 90px; }
+  body.daimi-customer .brand-pill strong { font-size: 21px; }
+  body.daimi-customer .brand-pill span { font-size: 10px; letter-spacing: .13em; }
+  body.daimi-customer .top-bar > .top-actions > .theme-appearance-switch { grid-area: theme; justify-self: end; width: max-content; min-width: 0; gap: 2px; padding: 3px; }
+  body.daimi-customer .top-bar > .top-actions > .theme-language-switch { grid-area: language; justify-self: end; width: max-content; min-width: 0; gap: 2px; padding: 3px; }
+  body.daimi-customer .top-actions .theme-btn { min-height: 38px; padding: 8px 9px; font-size: 12px; }
+  body.daimi-customer .top-actions .theme-appearance-switch .theme-btn { display: inline-flex; flex: 0 0 40px; align-items: center; justify-content: center; width: 40px; height: 38px; padding: 7px; font-size: 0; }
+  body.daimi-customer .top-actions .theme-appearance-switch .theme-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  body.daimi-customer #cashierLink { grid-area: cashier; justify-self: end; width: auto; min-height: 40px; padding: 9px 13px; }
+  body.daimi-customer .customer-page-nav { width: 100%; justify-self: stretch; }
+  body.daimi-customer #customerCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "actions" "loyalty" "stats" "description" "qr" "message";
+    gap: 12px;
+    padding: 14px;
+    border-radius: 27px;
+  }
+  body.daimi-customer #customerCard > .loyalty-card-top {
+    aspect-ratio: 1.46 / 1;
+    min-height: 204px;
+    padding: 12px 14px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 0;
+    border-radius: 23px;
+    overflow: hidden;
+  }
+  body.daimi-customer #customerCard .loyalty-card-top .merchant-heading { align-items: center; gap: 8px; margin: 0; }
+  body.daimi-customer #customerCard .stamp-progress-overview { display: flex; align-items: flex-end; justify-content: flex-start; gap: 10px; margin: 0 2px 2px; }
+  body.daimi-customer #customerCard .loyalty-card-top .progress-text { display: flex; align-items: baseline; gap: 4px; width: auto; max-width: 68%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; line-height: .95; }
+  body.daimi-customer #customerCard .progress-current { font-size: clamp(34px, 8vw, 46px); font-weight: 900; letter-spacing: -.07em; }
+  body.daimi-customer #customerCard .progress-goal { font-size: 19px; font-weight: 650; opacity: .78; }
+  body.daimi-customer #customerCard .progress-unit { align-self: flex-end; padding-bottom: 3px; font-size: 10px; font-weight: 700; opacity: .8; }
+  body.daimi-customer #customerCard .stamps-grid { --stamp-max-size: 48px; align-self: center; gap: 12px; margin: 0 auto; }
+  body.daimi-customer #customerCard .stamps-row { width: 100%; min-width: 0; justify-content: center; gap: var(--stamp-row-gap, 10px); }
+  body.daimi-customer #customerCard .stamp-slot { font-size: 13px; }
+  body.daimi-customer #customerCard .stamp-slot.filled { font-size: 15px; }
+  body.daimi-customer #customerCard .stamp-progress-track { display: block; flex: 0 0 5px; width: calc(100% - 4px); height: 5px; align-self: flex-start; margin: 2px 2px 2px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--loyalty-ink) 20%, transparent); }
+  body.daimi-customer #customerCard .stamp-progress-track > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--stamp-empty); transition: width .3s ease; }
+  body.daimi-customer #customerCard > .member-qr-card { align-self: start; gap: 0; margin: 0; padding: 0; border-radius: 0; }
+  body.daimi-customer #customerCard .member-qr-card .about-title { font-size: 22px; }
+  body.daimi-customer #customerCard .qr-show-prompt { width: 100%; max-width: none; min-height: 54px; margin: 0; padding: 10px 12px; border-radius: 13px; }
+  body.daimi-customer #customerCard #customerQr { min-width: 208px; min-height: 208px; }
+  body.daimi-customer #customerCard .qr-frame { padding: 15px; border-radius: 23px; }
+  body.daimi-customer #customerCard > .stats-row { gap: 8px; margin: 0; }
+  body.daimi-customer #customerCard .stat-box { padding: 12px 10px; border-radius: 15px; }
+  body.daimi-customer #customerCard .stat-box small { min-height: 2.5em; font-size: 10px; }
+  body.daimi-customer #customerCard .stat-box .stat-icon { width: 16px; height: 16px; flex-basis: 16px; }
+  body.daimi-customer #customerCard .stat-box strong { font-size: clamp(15px, 3.8vw, 18px); }
+  body.daimi-customer .venue-about-card { border-radius: 18px; }
+  body.daimi-customer .venue-about-toggle { min-height: 64px; padding: 12px 14px; }
+  body.daimi-customer .venue-details { padding: 0 14px 16px 62px; }
+  body.daimi-customer .directory-panel,
+  body.daimi-customer #accountDetails { width: min(100%, 480px); margin: 0 auto; padding: 22px; border-radius: 24px; }
+  body.daimi-customer #accountDetails .directory-title { font-size: 32px; }
+  body.daimi-customer #accountDetails .account-settings-actions { grid-template-columns: 1fr; gap: 10px; }
+  body.daimi-customer #accountDetails .account-primary-actions,
+  body.daimi-customer #accountDetails .account-secondary-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
+  body.daimi-customer #accountDetails .account-settings-actions .btn-secondary { min-height: 48px; border-radius: 13px; font-size: 12px; }
+  body.daimi-customer.global-home .global-home-content { width: min(100%, 480px); }
+  body.daimi-customer.global-home .global-home-content > .directory-panel { width: 100%; }
+}
+
+/* Final token bridge over legacy inline palettes; all screens read one system. */
+body.daimi-customer, body.daimi-customer.light-mode {
+  --page-bg:var(--daimi-bg); --page:var(--daimi-bg); --surface:var(--daimi-surface); --surface-soft:var(--daimi-surface-2); --soft:var(--daimi-surface-2); --border:var(--daimi-line);
+  --text-main:var(--daimi-ink); --text:var(--daimi-ink); --text-muted:var(--daimi-muted); --muted:var(--daimi-muted); --accent:var(--daimi-accent); --accent-text:var(--daimi-accent-ink);
+  --gold:var(--daimi-accent); --bonus-gold:var(--daimi-accent-strong); --danger:var(--daimi-danger); --success:var(--daimi-success); --toggle-active:var(--daimi-accent); --toggle-active-text:var(--daimi-accent-ink);
+  --stamp-empty:color-mix(in srgb,var(--daimi-accent) 10%,var(--daimi-surface)); --stamp-empty-border:color-mix(in srgb,var(--daimi-accent) 38%,var(--daimi-line)); --stamp-empty-ink:var(--daimi-accent-strong); --accent-soft:color-mix(in srgb,var(--daimi-accent) 12%,var(--daimi-surface));
+}
+body.daimi-customer:not(.light-mode) { --page-bg:var(--daimi-bg); --page:var(--daimi-bg); --surface:var(--daimi-surface); --soft:var(--daimi-surface-2); --surface-soft:var(--daimi-surface-2); --border:var(--daimi-line); --text:var(--daimi-ink); --text-main:var(--daimi-ink); --muted:var(--daimi-muted); --text-muted:var(--daimi-muted); --accent:var(--daimi-accent); --accent-text:var(--daimi-accent-ink); --gold:var(--daimi-accent); --bonus-gold:var(--daimi-accent-strong); --toggle-active:var(--daimi-accent); --toggle-active-text:var(--daimi-accent-ink); --accent-soft:color-mix(in srgb,var(--daimi-accent) 16%,var(--daimi-surface)); }
+body.cashier-mode, body.cashier-mode.light-mode { --page:#f2f6f7; --surface:#fff; --soft:#eaf0f2; --border:#d5e0e4; --text:#20231a; --muted:#59604f; --accent:#91bd25; --accent-text:#fff; --bonus-gold:#6c911c; --gold:#91bd25; --accent-soft:#eaf3d7; --danger:#b42332; --success:#18734c; --toggle-active:#91bd25; --toggle-active-text:#fff; --shadow:0 18px 48px rgba(25,48,57,.08); }
+body.cashier-mode:not(.light-mode) { color-scheme:dark; --page:#12130f; --surface:#1b1d17; --soft:#25271d; --border:#414536; --text:#f4f5e9; --muted:#b8bea5; --accent:#b7d943; --accent-text:#202510; --bonus-gold:#c8ed56; --gold:#b7d943; --accent-soft:#343b20; --danger:#ff787b; --success:#80d9aa; --toggle-active:#b7d943; --toggle-active-text:#202510; --shadow:0 22px 56px rgba(0,0,0,.3); }
+body.daimi-customer .card, body.daimi-customer #customerCard, body.cashier-mode .card, body.cashier-mode #cashierPanel, body.cashier-mode #adminPanel, body.daimi-customer #accountDetails, body.daimi-customer .directory-panel { border-color:var(--daimi-line,var(--border)); box-shadow:0 18px 48px rgba(21,45,54,.075); }
+body.daimi-customer .customer-page-nav, body.daimi-customer .tabs, body.cashier-mode .tabs { border-color:var(--daimi-line,var(--border)); background:var(--daimi-surface-2,var(--soft)); }
+body.daimi-customer .customer-page-tab.active, body.cashier-mode .tab.active { background:var(--daimi-surface,var(--surface)); color:var(--daimi-ink,var(--text)); box-shadow:0 1px 5px rgba(18,40,48,.12); }
+body.daimi-customer .btn-primary, body.cashier-mode .btn-primary { font-weight:750; letter-spacing:.01em; }
+body.daimi-customer .btn-danger, body.daimi-customer .btn-danger-secondary, body.cashier-mode .btn-danger, body.cashier-mode .btn-danger-secondary { color:var(--daimi-danger,var(--danger)); border-color:color-mix(in srgb,var(--daimi-danger,var(--danger)) 45%,var(--daimi-line,var(--border))); background:color-mix(in srgb,var(--daimi-danger,var(--danger)) 8%,var(--daimi-surface,var(--surface))); }
+body.daimi-customer .loyalty-card-top { box-shadow:0 16px 34px rgba(12,63,65,.18); }
+body.daimi-customer .stat-box, body.cashier-mode .campaign-panel, body.cashier-mode .customer-filters, body.cashier-mode .customer-selection-toolbar, body.cashier-mode .settings-theme-field { border-color:var(--daimi-line,var(--border)); }
+body.daimi-customer button, body.cashier-mode button { transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease; }
+body.daimi-customer button:hover:not(:disabled), body.cashier-mode button:hover:not(:disabled) { transform:translateY(-1px); }
+body.daimi-customer button:active:not(:disabled), body.cashier-mode button:active:not(:disabled) { transform:translateY(0) scale(.985); }
+body.daimi-customer :focus-visible, body.cashier-mode :focus-visible { outline:3px solid color-mix(in srgb,var(--daimi-accent,var(--accent)) 62%,transparent); outline-offset:3px; }
+
+/* Refreshed loyalty card finishes, retained under their stored preset IDs. */
+.loyalty-card-top[data-card-theme="sunset-ember"], .stamp-theme-preview.theme-sunset-ember { --loyalty-panel:linear-gradient(140deg,#123a3d,#167e78 58%,#102b32); --loyalty-ink:#f4fffd; --loyalty-border:#56c6b9; --stamp-empty:#eafffa; --stamp-empty-border:#88d7ce; --stamp-empty-ink:#145550; --stamp-filled:#123a3d; --stamp-filled-ink:#fff; --badge-bg:#0d2c30; --badge-ink:#d9fffa; --badge-border:#318d85; }
+.loyalty-card-top[data-card-theme="midnight-carbon"], .stamp-theme-preview.theme-midnight-carbon { --loyalty-panel:linear-gradient(140deg,#14223d,#304f94 58%,#182640); --loyalty-ink:#f5f7ff; --loyalty-border:#8ca5ed; --stamp-empty:#f2f5ff; --stamp-empty-border:#b9c8f6; --stamp-empty-ink:#344e94; --stamp-filled:#6d8de8; --stamp-filled-ink:#101d3c; --badge-bg:#101a30; --badge-ink:#e7edff; --badge-border:#5775c8; }
+.loyalty-card-top[data-card-theme="emerald-matcha"], .stamp-theme-preview.theme-emerald-matcha { --loyalty-panel:linear-gradient(140deg,#123c35,#287858 58%,#142f2c); --loyalty-ink:#f3fff7; --loyalty-border:#78c99e; --stamp-empty:#effff5; --stamp-empty-border:#a4e1bb; --stamp-empty-ink:#205f40; --stamp-filled:#75d4a0; --stamp-filled-ink:#123c2c; --badge-bg:#0c2e25; --badge-ink:#dfffee; --badge-border:#4ba477; }
+.loyalty-card-top[data-card-theme="royal-cobalt"], .stamp-theme-preview.theme-royal-cobalt { --loyalty-panel:linear-gradient(140deg,#0d3455,#1877ad 58%,#102d49); --loyalty-ink:#f2faff; --loyalty-border:#70b7df; --stamp-empty:#effaff; --stamp-empty-border:#add8ef; --stamp-empty-ink:#185a7c; --stamp-filled:#80c6e7; --stamp-filled-ink:#10334c; --badge-bg:#0a2942; --badge-ink:#ddf5ff; --badge-border:#4797c2; }
+.loyalty-card-top[data-card-theme="berry-velvet"], .stamp-theme-preview.theme-berry-velvet { --loyalty-panel:linear-gradient(140deg,#411c38,#863e63 58%,#32182f); --loyalty-ink:#fff5fa; --loyalty-border:#cc8daa; --stamp-empty:#fff3f8; --stamp-empty-border:#e9bdd0; --stamp-empty-ink:#6a3450; --stamp-filled:#e8adc7; --stamp-filled-ink:#401e35; --badge-bg:#30162c; --badge-ink:#ffe6f0; --badge-border:#ad6487; }
+.loyalty-card-top[data-card-theme="espresso-roast"], .stamp-theme-preview.theme-espresso-roast { --loyalty-panel:linear-gradient(140deg,#33291f,#70563f 58%,#2b261f); --loyalty-ink:#fff8ee; --loyalty-border:#c5a47c; --stamp-empty:#faf1e4; --stamp-empty-border:#dfc49f; --stamp-empty-ink:#5c4632; --stamp-filled:#d3b48c; --stamp-filled-ink:#302417; --badge-bg:#251e18; --badge-ink:#f5dfc1; --badge-border:#987653; }
+.loyalty-card-top[data-card-theme="ocean-teal"], .stamp-theme-preview.theme-ocean-teal { --loyalty-panel:linear-gradient(140deg,#103c49,#087d83 58%,#12343f); --loyalty-ink:#efffff; --loyalty-border:#62ceca; --stamp-empty:#edffff; --stamp-empty-border:#a6e4e2; --stamp-empty-ink:#15595b; --stamp-filled:#79dfd8; --stamp-filled-ink:#103b40; --badge-bg:#0b2f37; --badge-ink:#d8ffff; --badge-border:#48a9aa; }
+.loyalty-card-top[data-card-theme="solar-amber"], .stamp-theme-preview.theme-solar-amber { --loyalty-panel:linear-gradient(140deg,#2e4c35,#64824b 58%,#243f32); --loyalty-ink:#f6fff2; --loyalty-border:#a4c889; --stamp-empty:#f4ffed; --stamp-empty-border:#c4dda8; --stamp-empty-ink:#41602e; --stamp-filled:#acd087; --stamp-filled-ink:#263f25; --badge-bg:#223a2b; --badge-ink:#e5f6d5; --badge-border:#7ea864; }
+.loyalty-card-top[data-card-theme="slate-minimal"], .stamp-theme-preview.theme-slate-minimal { --loyalty-panel:linear-gradient(140deg,#f2f6f7,#dce6e9 58%,#cbd8dd); --loyalty-ink:#172d35; --loyalty-border:#78919a; --stamp-empty:#f9fcfc; --stamp-empty-border:#8aa2aa; --stamp-empty-ink:#294853; --stamp-filled:#315b66; --stamp-filled-ink:#fff; --badge-bg:#172d35; --badge-ink:#f4fbfb; --badge-border:#567580; }
+.loyalty-card-top[data-card-theme="neon-violet"], .stamp-theme-preview.theme-neon-violet { --loyalty-panel:linear-gradient(140deg,#172a3e,#345b88 58%,#1d2d43); --loyalty-ink:#f5f9ff; --loyalty-border:#8eafd4; --stamp-empty:#f1f7ff; --stamp-empty-border:#b9d1ec; --stamp-empty-ink:#345981; --stamp-filled:#a1c5e7; --stamp-filled-ink:#1e3854; --badge-bg:#15263b; --badge-ink:#e4f1ff; --badge-border:#668eb9; }
+#bonusMainAmount { color:var(--daimi-accent-strong) !important; background-image:none !important; -webkit-text-fill-color:currentColor !important; }
+body:not(.light-mode) #bonusMainAmount { color:var(--daimi-accent-strong) !important; background-image:none !important; -webkit-text-fill-color:currentColor !important; }
+#bonusCarryoverText, body:not(.light-mode) #bonusCarryoverText { color:var(--daimi-accent-strong) !important; }
+
+/* Operator authentication and admin mode share the cashier palette. */
+body.daimi-operations, body.daimi-operations.admin-mode:not(.light-mode), body.daimi-operations.cashier-mode:not(.light-mode) { color-scheme:dark; --page:#12130f; --surface:#1b1d17; --soft:#25271d; --border:#414536; --text:#f4f5e9; --muted:#b8bea5; --accent:#b7d943; --accent-text:#202510; --bonus-gold:#c8ed56; --gold:#b7d943; --accent-soft:#343b20; --danger:#ff787b; --success:#80d9aa; --toggle-active:#b7d943; --toggle-active-text:#202510; --shadow:0 22px 56px rgba(0,0,0,.3); background:var(--page); }
+body.daimi-operations.light-mode, body.daimi-operations.admin-mode.light-mode, body.daimi-operations.cashier-mode.light-mode { color-scheme:light; --page:#f2f6f7; --surface:#fff; --soft:#eaf0f2; --border:#d5e0e4; --text:#20231a; --muted:#59604f; --accent:#91bd25; --accent-text:#fff; --bonus-gold:#6c911c; --gold:#91bd25; --accent-soft:#eaf3d7; --danger:#b42332; --success:#18734c; --toggle-active:#91bd25; --toggle-active-text:#fff; --shadow:0 18px 48px rgba(25,48,57,.08); background:var(--page); }
+body.admin-mode .card, body.admin-mode #cashierPanel, body.admin-mode #adminPanel { border-color:var(--border); box-shadow:var(--shadow); }
+body.admin-mode .tabs { border-color:var(--border); background:var(--soft); }
+body.admin-mode .tab.active { color:var(--text); background:var(--surface); box-shadow:0 1px 5px rgba(18,40,48,.12); }
+body.admin-mode .btn-primary { background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
+body.admin-mode .btn-danger, body.admin-mode .btn-danger-secondary { color:var(--danger); border-color:color-mix(in srgb,var(--danger) 45%,var(--border)); background:color-mix(in srgb,var(--danger) 8%,var(--surface)); }
+body.admin-mode button { transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease; }
+body.admin-mode button:hover:not(:disabled) { transform:translateY(-1px); }
+body.admin-mode button:active:not(:disabled) { transform:translateY(0) scale(.985); }
+body.admin-mode :focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 62%,transparent); outline-offset:3px; }
+
+/* Brand direction from the supplied black and lime reference. */
+body[data-restaurant-theme] { --daimi-accent:#b7d943 !important; --daimi-accent-strong:#c8ed56 !important; --daimi-accent-ink:#202510 !important; --daimi-focus:#c8ed56 !important; --accent-soft:#343b20 !important; }
+.loyalty-card-top[data-card-theme], .stamp-theme-preview[class*="theme-"] {
+  --loyalty-panel:linear-gradient(145deg,#151710 0%,#25281d 62%,#171912 100%) !important;
+  --loyalty-ink:#f4f5e9 !important; --loyalty-border:#879f3b !important;
+  --stamp-empty:#2d3320 !important; --stamp-empty-border:#738b35 !important; --stamp-empty-ink:#e4f4b4 !important;
+  --stamp-filled:#b7d943 !important; --stamp-filled-ink:#202510 !important;
+  --badge-bg:#10110d !important; --badge-ink:#e4f4b4 !important; --badge-border:#687d2e !important;
+}
+
+/* The stamp progress fill uses the reference lime at every viewport size. */
+body.daimi-customer #customerCard .stamp-progress-track > span { background:#b7d943 !important; box-shadow:0 0 10px rgba(183,217,67,.42); }
+
+/* Give the bonus metric a clear, restrained highlight. */
+body.daimi-customer #customerCard .bonus-stat-box > small { color:#efd45a; font-size:clamp(12px,1.05vw,14px); font-weight:800; letter-spacing:.01em; }
+body.daimi-customer #customerCard .bonus-stat-box > small .stat-icon { width:17px; height:17px; flex-basis:17px; color:#efd45a; }
+body.daimi-customer.light-mode #customerCard .bonus-stat-box > small,
+body.daimi-customer.light-mode #customerCard .bonus-stat-box > small .stat-icon { color:#896d00; }
+
+/* The supplied logo has transparent padding, so scale its canvas to the 56–64px mark slot. */
+body.daimi-customer .brand-logo-frame { overflow:hidden; }
+body.daimi-customer .brand-logo-frame img,
+body.daimi-operations .brand-logo-frame img { width:80px; height:80px; object-fit:contain; }
+
+/* Keep the upper-right arrow tip inside the brand mark slot. */
+body.daimi-customer .brand-logo-frame,
+body.daimi-operations .brand-logo-frame { overflow:visible; }
+body.daimi-customer .brand-logo-frame img,
+body.daimi-operations .brand-logo-frame img { width:70px; height:70px; object-fit:contain; }
+
+/* Let the page surface show through the logo's transparent pixels. */
+body.daimi-customer .brand-logo-frame,
+body.daimi-operations .brand-logo-frame,
+body.daimi-customer .brand-logo-frame img,
+body.daimi-operations .brand-logo-frame img {
+  background:transparent !important;
+  background-color:transparent !important;
+  box-shadow:none !important;
+  mix-blend-mode:normal;
+}
+
+/* Keep the bonus summary in the brand palette, without the old gold treatment. */
+body.daimi-customer #customerCard .bonus-stat-box > small,
+body.daimi-customer #customerCard .bonus-stat-box > small .stat-icon { color:var(--daimi-accent-strong) !important; }
+body.daimi-customer #customerCard .bonus-stat-box > small { font-size:clamp(13px,1.1vw,15px) !important; font-weight:800 !important; }
+body.daimi-customer #customerCard .bonus-stat-box #bonusMainAmount,
+body.daimi-customer #customerCard .bonus-stat-box #bonusModeTextValue { color:var(--daimi-accent-strong) !important; background-image:none !important; -webkit-text-fill-color:currentColor !important; }
+body.daimi-customer #customerCard .bonus-stat-box #bonusCarryoverText { color:var(--daimi-muted) !important; background-image:none !important; -webkit-text-fill-color:currentColor !important; }
+body.daimi-customer .brand-logo-frame img,
+body.daimi-operations .brand-logo-frame img { width:78px; height:78px; object-fit:contain; }
+
+/* Bonus focus card: black typography on a soft neutral surface with a slim lime edge. */
+body.daimi-customer #customerCard .bonus-stat-box {
+  border:1.5px solid #91bd25 !important;
+  background:#f4f6ee !important;
+  box-shadow:0 5px 14px rgba(36,53,20,.06) !important;
+}
+body.daimi-customer #customerCard .bonus-stat-box > small {
+  color:#202510 !important;
+  font-size:clamp(15px,1.2vw,17px) !important;
+  line-height:1.25 !important;
+}
+body.daimi-customer #customerCard .bonus-stat-box > small .stat-icon { color:#6c911c !important; }
+body.daimi-customer #customerCard .bonus-stat-box #bonusMainAmount,
+body.daimi-customer #customerCard .bonus-stat-box #bonusModeTextValue {
+  color:#202510 !important;
+  font-size:clamp(21px,5.1vw,25px) !important;
+  background-image:none !important;
+  -webkit-text-fill-color:#202510 !important;
+}
+body.daimi-customer #customerCard .bonus-stat-box #bonusCarryoverText {
+  color:#59604f !important;
+  font-size:clamp(11px,2.9vw,13px) !important;
+  -webkit-text-fill-color:#59604f !important;
+}
+
+/* Match the paid-total card to the refreshed bonus summary. */
+body.daimi-customer #customerCard .stat-box-spent {
+  border:1.5px solid #91bd25 !important;
+  background:#f4f6ee !important;
+  box-shadow:0 5px 14px rgba(36,53,20,.06) !important;
+}
+body.daimi-customer #customerCard .stat-box-spent > small {
+  color:#202510 !important;
+  font-size:clamp(14px,1.15vw,16px) !important;
+  line-height:1.3 !important;
+}
+body.daimi-customer #customerCard .stat-box-spent > small .stat-icon { color:#6c911c !important; }
+body.daimi-customer #customerCard .stat-box-spent > strong {
+  color:#202510 !important;
+  font-size:clamp(16px,4.2vw,20px) !important;
+  -webkit-text-fill-color:#202510 !important;
+}
+
+/* Remove the gray inner highlight along the top edge of the loyalty card. */
+body.daimi-customer #customerCard .loyalty-card-top {
+  box-shadow: 0 16px 34px rgba(12,63,65,.18) !important;
+}
+
+/* Keep the customer card design controls in the form code, but hide them in the admin UI. */
+#stampThemeField {
+  display: none !important;
+}
+
+
+/* Customer identity badge placed below the reward badge with clear space around it. */
+body.daimi-customer .customer-card-name {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 40%;
+  min-width: 0;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--loyalty-ink) 15%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--loyalty-ink) 8%, transparent);
+  color: var(--loyalty-ink);
+}
+body.daimi-customer .customer-card-name svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: var(--daimi-accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+body.daimi-customer .customer-card-name strong {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Swap the card owner and bonus badge positions. */
+body.daimi-customer #customerCard #rewardBanner {
+  position: absolute;
+  top: 50px;
+  right: 14px;
+  z-index: 2;
+}
+
+
+/* Align the three loyalty card header badges as one compact system. */
+body.daimi-customer .customer-card-venue {
+  box-sizing: border-box;
+  min-height: 32px;
+  max-width: 50%;
+  padding: 6px 12px;
+}
+body.daimi-customer .customer-card-name {
+  box-sizing: border-box;
+  top: 10px;
+  min-height: 32px;
+  max-width: 40%;
+  padding: 6px 10px;
+}
+body.daimi-customer #customerCard #rewardBanner {
+  top: 50px;
+  min-height: 30px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .55px;
+  line-height: 1.15;
+}
+
+
+/* Stack matching venue and customer labels on the card's upper-right. */
+body.daimi-customer #customerCard .loyalty-card-top .merchant-heading {
+  position: static;
+  min-height: 32px;
+  margin: 0;
+}
+body.daimi-customer #customerCard .customer-card-venue {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 2;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 50%;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--loyalty-ink) 24%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--loyalty-ink) 9%, transparent);
+}
+body.daimi-customer #customerCard .customer-card-venue > svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+body.daimi-customer #customerCard .customer-card-venue .rest-name,
+body.daimi-customer #customerCard .customer-card-name strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--loyalty-ink);
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: -.1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.daimi-customer #customerCard .customer-card-name {
+  top: 50px;
+  right: 14px;
+  box-sizing: border-box;
+  max-width: 50%;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-color: color-mix(in srgb, var(--loyalty-ink) 24%, transparent);
+  background: color-mix(in srgb, var(--loyalty-ink) 9%, transparent);
+}
+body.daimi-customer #customerCard .customer-card-name svg {
+  width: 15px;
+  height: 15px;
+  flex-basis: 15px;
+}
+body.daimi-customer #customerCard #rewardBanner {
+  top: 10px;
+  right: auto;
+  left: 14px;
+}
+
+/* Slightly enlarge the bonus badge while keeping it aligned with the header. */
+body.daimi-customer #customerCard #rewardBanner {
+  min-height: 32px;
+  padding: 7px 15px;
+  font-size: 11px;
+}
+
+
+
+/* Let the loyalty card breathe on phones and keep the paid metrics aligned. */
+@media (max-width: 680px) {
+  body.daimi-customer #customerCard {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  body.daimi-customer #customerCard .loyalty-card-top {
+    aspect-ratio: 1.42 / 1;
+    min-height: 236px;
+    padding: 14px 16px 12px;
+  }
+  body.daimi-customer #customerCard > .stats-row {
+    gap: 9px;
+    margin: 0 0 14px;
+  }
+  body.daimi-customer #customerCard .stat-box {
+    min-height: 104px;
+    padding: 11px 9px;
+  }
+  body.daimi-customer #customerCard .stat-box-spent > small,
+  body.daimi-customer #customerCard .bonus-stat-box > small {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 36px;
+    margin-bottom: 6px;
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+  body.daimi-customer #customerCard .stat-box-spent > small .stat-icon,
+  body.daimi-customer #customerCard .bonus-stat-box > small .stat-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+  }
+  body.daimi-customer #customerCard .stat-box-spent > strong,
+  body.daimi-customer #customerCard .bonus-stat-box #bonusMainAmount {
+    font-size: 18px !important;
+    line-height: 1.15;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box #bonusCarryoverText {
+    font-size: 10px !important;
+    line-height: 1.25;
+  }
+}
+
+
+
+/* Promote the bonus balance on small screens. */
+@media (max-width: 680px) {
+  body.daimi-customer #customerCard > .stats-row {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 9px;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box {
+    order: -1;
+    min-height: 120px;
+    padding: 14px 16px;
+    border-width: 2px !important;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box > small {
+    min-height: 0;
+    margin-bottom: 8px;
+    font-size: 15px !important;
+    line-height: 1.25 !important;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box > small .stat-icon {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box #bonusMainAmount,
+  body.daimi-customer #customerCard .bonus-stat-box #bonusModeTextValue {
+    font-size: 24px !important;
+    line-height: 1.15;
+  }
+  body.daimi-customer #customerCard .bonus-stat-box #bonusCarryoverText {
+    margin-top: 2px;
+    font-size: 11px !important;
+    line-height: 1.3;
+  }
+}
+
+
+
+/* Keep the total-paid label on two intentional, bold lines. */
+body.daimi-customer #customerCard .stat-box-spent > small {
+  font-weight: 850 !important;
+}
+body.daimi-customer #customerCard .stat-box-spent .spent-label-copy {
+  display: block;
+  min-width: 0;
+  font-size: inherit;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+
+
+/* Give three-row stamp goals enough breathing room on phones. */
+@media (max-width: 680px) {
+  body.daimi-customer #customerCard .loyalty-card-top[data-stamp-rows="3"] {
+    aspect-ratio: auto;
+    min-height: 292px;
+  }
+}
+
+/* Keep bonus before total paid on tablet and desktop. */
+@media (min-width: 681px) {
+  body.daimi-customer #customerCard .bonus-stat-box { order: -1; }
+  body.daimi-customer #customerCard .stat-box-spent { order: 0; }
+}
+
+/* The updated logo has more visual weight; keep it smaller in the header. */
+body.daimi-customer .brand-logo-frame img,
+body.daimi-operations .brand-logo-frame img { width:64px; height:64px; }
+

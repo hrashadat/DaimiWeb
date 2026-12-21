@@ -1,0 +1,25 @@
+[Unit]
+Description=Daimi Spring Boot API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=daimi
+Group=daimi
+WorkingDirectory=/opt/daimi
+EnvironmentFile=/etc/daimi/daimi.env
+Environment=PORT=8080
+ExecStart=/usr/bin/java -XX:+UseG1GC -XX:MaxRAMPercentage=75 -jar /opt/daimi/daimi-api.jar
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+SuccessExitStatus=143
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/daimi
+
+[Install]
+WantedBy=multi-user.target
