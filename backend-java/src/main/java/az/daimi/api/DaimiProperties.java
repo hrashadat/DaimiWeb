@@ -11,6 +11,7 @@ public class DaimiProperties {
     private String superAdminCode = "";
     private final Supabase supabase = new Supabase();
     private final Push push = new Push();
+    private final Gemini gemini = new Gemini();
 
     public String getFrontendUrl() { return frontendUrl; }
     public void setFrontendUrl(String value) { frontendUrl = value == null ? "" : value.trim(); }
@@ -20,6 +21,7 @@ public class DaimiProperties {
     public void setSuperAdminCode(String value) { superAdminCode = value == null ? "" : value.trim(); }
     public Supabase getSupabase() { return supabase; }
     public Push getPush() { return push; }
+    public Gemini getGemini() { return gemini; }
 
     public static class Supabase {
         private String url = "";
@@ -39,5 +41,16 @@ public class DaimiProperties {
         public void setPrivateKey(String value) { privateKey = value == null ? "" : value.trim(); }
         public String getSubject() { return subject; }
         public void setSubject(String value) { subject = value == null ? "" : value.trim(); }
+    }
+    public static class Gemini {
+        private String apiKey = "";
+        private String model = "gemini-2.5-flash";
+        private int timeoutMillis = 8000;
+        public String getApiKey() { return apiKey; }
+        public void setApiKey(String value) { apiKey = value == null ? "" : value.trim(); }
+        public String getModel() { return model; }
+        public void setModel(String value) { model = value == null ? "" : value.trim(); }
+        public int getTimeoutMillis() { return timeoutMillis; }
+        public void setTimeoutMillis(int value) { timeoutMillis = Math.max(1000, Math.min(value, 60000)); }
     }
 }

@@ -839,6 +839,7 @@
     @media (max-width: 520px) { .localized-bonus-fields { grid-template-columns:1fr; } }
   </style>
   <link rel="stylesheet" href="./brand-system.css?v=33" />
+  <link rel="stylesheet" href="./daimi-ai.css?v=1" />
 </head>
 <body class="daimi-operations">
   <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-label="Yüklənir">
@@ -858,6 +859,10 @@
         <div><strong>Daimi</strong><span>PERSONEL VƏ ADMİN</span></div>
       </div>
       <div class="top-actions">
+        <button id="adminAiButton" class="daimi-ai-trigger daimi-ai-trigger-admin hidden" type="button" aria-haspopup="dialog" aria-controls="daimiAiDrawer" aria-expanded="false">
+          <img src="/assets/daimi-ai-avatar.png" alt="" aria-hidden="true" />
+          <span>DaimiAi Admin Köməkçi</span>
+        </button>
         <button id="topSettingsOpenBtn" class="top-settings-button" type="button" aria-label="Ayarları aç" aria-haspopup="dialog" aria-expanded="false" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 2.8h2.8l.6 2.3 1.8.8 2.1-1.1 2 2-1.1 2.1.8 1.8 2.3.6v2.8l-2.3.6-.8 1.8 1.1 2.1-2 2-2.1-1.1-1.8.8-.6 2.3h-2.8L10 20.3l-1.8-.8-2.1 1.1-2-2 1.1-2.1-.8-1.8-2.3-.6v-2.8l2.3-.6.8-1.8-1.1-2.1 2-2 2.1 1.1 1.8-.8.6-2.3Z"></path><circle cx="12" cy="12" r="3.1"></circle></svg></button>
       </div>
     </header>
@@ -1206,6 +1211,7 @@
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="pwa.js" defer></script>
+  <script src="daimi-ai.js?v=1"></script>
   <script>
     (function () {
       const requestedSlug = new URLSearchParams(window.location.search).get('slug');
@@ -1399,7 +1405,7 @@
       topSettingsOverlay.addEventListener('click', event => { if (event.target === topSettingsOverlay) closeTopSettings(); });
       document.addEventListener('keydown', event => { if (event.key === 'Escape' && !topSettingsOverlay.classList.contains('hidden')) closeTopSettings(); });
       applyTheme(savedOperationsTheme());
-      requestJson(window.apiUrl(`/.netlify/functions/get-card?slug=${encodeURIComponent(slug)}`), {}, false)
+      requestJson(window.apiUrl(`/api/get-card?slug=${encodeURIComponent(slug)}`), {}, false)
         .then(data => { if (data.restaurant && !restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme); })
         .catch(error => console.warn('Restoran rəng mövzusu yüklənmədi:', error));
 
@@ -1687,7 +1693,7 @@
         const button = document.getElementById('openBonusRedeemBtn');
         button.disabled = true;
         try {
-          const data = await requestJson(window.apiUrl('/.netlify/functions/redeem-bonus'), {
+          const data = await requestJson(window.apiUrl('/api/redeem-bonus'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ slug, pin: cashierPin, customer_id: selectedCustomer.id, amount: 0 })
@@ -1713,7 +1719,7 @@
         pinBtn.disabled = true;
         try {
           const enteredPin = pinInput.value.trim();
-          const data = await requestJson(window.apiUrl('/.netlify/functions/cashier-login'), {
+          const data = await requestJson(window.apiUrl('/api/cashier-login'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ slug, pin: enteredPin })
@@ -1842,7 +1848,7 @@
             if (!window.confirm(t('Bu kampaniyanı silmək istəyirsiniz?'))) return;
             deleteButton.disabled = true;
             try {
-              await requestJson(window.apiUrl('/.netlify/functions/admin-campaigns'), {
+              await requestJson(window.apiUrl('/api/admin-campaigns'), {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ slug, accessCode: adminCode, action: 'delete', campaignId: campaign.campaign_id || campaign.id })
               });
@@ -1899,7 +1905,7 @@
         const status = document.getElementById('campaignHistoryStatus');
         showMessage(status, 'Kampaniyalar yüklənir...', false);
         try {
-          const data = await requestJson(window.apiUrl('/.netlify/functions/admin-campaigns'), {
+          const data = await requestJson(window.apiUrl('/api/admin-campaigns'), {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ slug, accessCode: adminCode })
           });
@@ -1921,7 +1927,7 @@
         const status = document.getElementById('reportStatus');
         showMessage(status, 'Hesabat yüklənir...', false);
         try {
-          const data = await requestJson(window.apiUrl('/.netlify/functions/admin-report'), {
+          const data = await requestJson(window.apiUrl('/api/admin-report'), {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ slug, accessCode: adminCode, report_scope: document.getElementById('reportScopeSelect').value || 'all' })
           });
@@ -2033,7 +2039,7 @@
 
       async function lookupCustomer(customerId) {
         showMessage(document.getElementById('scannerMsg'), 'Müştəri kartı yoxlanılır...', false);
-        const data = await requestJson(window.apiUrl('/.netlify/functions/cashier-customer'), {
+        const data = await requestJson(window.apiUrl('/api/cashier-customer'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ slug, pin: cashierPin, customer_id: customerId })
@@ -2316,7 +2322,7 @@
             stamp_delta: stampDelta
           };
           if (stampDelta === 1) payload.amount = amount;
-          const result = await requestJson(window.apiUrl('/.netlify/functions/cashier-stamp'), {
+          const result = await requestJson(window.apiUrl('/api/cashier-stamp'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -2403,7 +2409,7 @@
         button.disabled = true;
         showMessage(message, '', false);
         try {
-          const data = await requestJson(window.apiUrl('/.netlify/functions/redeem-bonus'), {
+          const data = await requestJson(window.apiUrl('/api/redeem-bonus'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -2653,7 +2659,7 @@
           return;
         }
         try {
-          const result = await requestJson(window.apiUrl('/.netlify/functions/verify-campaign-code'), {
+          const result = await requestJson(window.apiUrl('/api/verify-campaign-code'), {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ slug, pin: cashierPin, customer_id: customerId, offer_code: offerCode })
           });
@@ -2711,7 +2717,7 @@
           for (let offset = 0; offset < selected.length; offset += 500) {
             const customer_ids = selected.slice(offset, offset + 500);
             chunks.push(customer_ids);
-            const campaign = await requestJson(window.apiUrl('/.netlify/functions/create-campaign'), {
+            const campaign = await requestJson(window.apiUrl('/api/create-campaign'), {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ slug, accessCode: adminCode, hours, customer_ids, message: `${campaignMessage}\n\nBonus: ${bonusMultiplier} qat${bonusMultiplier > 1 ? ' bonus' : ''}\n\nEtibarlıdır: ${hours} saat`, offer_code: offerCode, offer_type: bonusMultiplier > 1 ? `multiplier_${bonusMultiplier}` : 'custom', bonus_multiplier: bonusMultiplier, offer_name: offerName })
             });
@@ -2719,7 +2725,7 @@
             campaignWarning = campaign.warning || campaignWarning;
           }
           for (const customer_ids of chunks) {
-            await requestJson(window.apiUrl('/.netlify/functions/broadcast-push'), {
+            await requestJson(window.apiUrl('/api/broadcast-push'), {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ slug, accessCode: adminCode, customer_ids, title: offerName, message: notificationMessage })
             });
@@ -2743,7 +2749,7 @@
         const message = document.getElementById('customerListMsg');
         showMessage(message, 'Müştəri siyahısı yüklənir...', false);
         try {
-          const data = await requestJson(window.apiUrl('/.netlify/functions/admin-customers'), {
+          const data = await requestJson(window.apiUrl('/api/admin-customers'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ slug, accessCode: adminCode })
@@ -2824,7 +2830,7 @@
         loginButton.disabled = true;
         showMessage(message, '', false);
         try {
-          const data = await requestJson(window.apiUrl('/.netlify/functions/admin-login'), {
+          const data = await requestJson(window.apiUrl('/api/admin-login'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ slug, accessCode: adminCode })
@@ -2842,6 +2848,7 @@
           fillSettings(restaurant);
           if (data.warning) showMessage(document.getElementById('settingsMsg'), data.warning, true);
           document.getElementById('adminLogin').classList.add('hidden');
+          window.DaimiAi?.setAdminCredentials(slug, adminCode, restaurant.name);
           showAdminSection('settings');
           document.getElementById('adminContent').classList.remove('hidden');
         } catch (error) {
@@ -2852,6 +2859,7 @@
       });
 
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        window.DaimiAi?.clearAdminSession();
         adminCode = '';
         adminReportRequestId += 1;
         adminBranches = [];
@@ -2905,7 +2913,7 @@
         button.disabled = true;
         showMessage(message, '', false);
         try {
-          const data = await requestJson(window.apiUrl('/.netlify/functions/update-restaurant'), {
+          const data = await requestJson(window.apiUrl('/api/update-restaurant'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)

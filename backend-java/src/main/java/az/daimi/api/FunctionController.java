@@ -20,7 +20,7 @@ public class FunctionController {
     private final FunctionService functions;
     public FunctionController(FunctionService functions) { this.functions = functions; }
 
-    @GetMapping(value = {"/api/card-stream", "/.netlify/functions/card-stream"}, produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @GetMapping(value = "/api/card-stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter cardStream(@RequestParam String slug,
                                  @RequestParam(required = false) String visitorId,
                                  @RequestParam(required = false) String visitorToken,
@@ -31,7 +31,7 @@ public class FunctionController {
         return functions.openCardStream(slug, token);
     }
 
-    @RequestMapping({"/api/{name}", "/.netlify/functions/{name}"})
+    @RequestMapping("/api/{name}")
     public ResponseEntity<String> invoke(@PathVariable String name, HttpServletRequest request,
                                          @RequestBody(required = false) String body) {
         Map<String,String> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -49,7 +49,6 @@ public class FunctionController {
             String[] values = forwarded.split(",");
             return values[values.length - 1].trim();
         }
-        String netlify = request.getHeader("x-nf-client-connection-ip");
-        return netlify == null || netlify.isBlank() ? request.getRemoteAddr() : netlify.trim();
+        return request.getRemoteAddr();
     }
 }

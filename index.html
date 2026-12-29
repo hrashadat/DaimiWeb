@@ -13,6 +13,7 @@
   <link rel="icon" type="image/png" href="./icons/icon-192.png?v=5" />
   <link rel="manifest" href="./manifest.json?v=5" />
   <link rel="stylesheet" href="./pwa.css" />
+  <link rel="stylesheet" href="./daimi-ai.css?v=1" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=5" />
   <meta name="theme-color" content="#12130f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1593,6 +1594,10 @@
           <button id="lightThemeBtn" type="button" class="theme-btn" aria-label="İşıqlı görünüş" title="İşıqlı görünüş" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>İşıqlı</button>
           <button id="darkThemeBtn" type="button" class="theme-btn active" aria-label="Qaranlıq görünüş" title="Qaranlıq görünüş" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.7 8.7 0 1 0 20.2 15.2Z"></path></svg>Qaranlıq</button>
         </div>
+        <button id="customerAiButton" class="daimi-ai-trigger" type="button" aria-haspopup="dialog" aria-controls="daimiAiDrawer" aria-expanded="false">
+          <img src="/assets/daimi-ai-avatar.png" alt="" aria-hidden="true" />
+          <span>Daimi AI Köməkçi</span>
+        </button>
         <a id="cashierLink" class="cashier-link" href="kassir.html" aria-label="Personel/Admin girişi">Personel/Admin girişi</a>
         <button id="settingsOpenBtn" class="settings-open-btn hidden" type="button" aria-label="Ayarlar" aria-haspopup="dialog" aria-controls="siteSettingsOverlay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 2.8h2.8l.6 2.3 1.8.8 2.1-1.1 2 2-1.1 2.1.8 1.8 2.3.6v2.8l-2.3.6-.8 1.8 1.1 2.1-2 2-2.1-1.1-1.8.8-.6 2.3h-2.8L10 20.3l-1.8-.8-2.1 1.1-2-2 1.1-2.1-.8-1.8-2.3-.6v-2.8l2.3-.6.8-1.8-1.1-2.1 2-2 2.1 1.1 1.8-.8.6-2.3Z"></path><circle cx="12" cy="12" r="3.1"></circle></svg></button>
       </div>
@@ -1726,6 +1731,7 @@
   <script src="bonus-text.js?v=1"></script>
   <script src="translations.js?v=7"></script>
   <script src="pwa.js" defer></script>
+  <script src="daimi-ai.js?v=1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     window.qrCodeLibraryReady = typeof window.QRCode === 'function'
@@ -1823,7 +1829,7 @@
         const code = prompt('Super Admin kodunu daxil edin');
         if (code === null) return;
         const call = async (payload, actionCode = code) => {
-          const response = await fetch(window.apiUrl('/.netlify/functions/super-admin'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, code: actionCode }) });
+          const response = await fetch(window.apiUrl('/api/super-admin'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, code: actionCode }) });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || 'Əməliyyat alınmadı.');
           return data;
@@ -2276,7 +2282,7 @@
           const profile = getProfile(); if (!profile?.id) return;
           const submit = document.getElementById('submitChangeAccessCodeBtn'); submit.disabled = true;
           try {
-            const response = await fetch(window.apiUrl('/.netlify/functions/customer-account-manage'), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ action:'change_code', customer_id:profile.id, current_code:document.getElementById('currentAccountCodeInput').value, new_code:document.getElementById('newAccountCodeInput').value }) });
+            const response = await fetch(window.apiUrl('/api/customer-account-manage'), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ action:'change_code', customer_id:profile.id, current_code:document.getElementById('currentAccountCodeInput').value, new_code:document.getElementById('newAccountCodeInput').value }) });
             const data = await response.json().catch(() => ({}));
             if (!response.ok) throw new Error(data.error || 'Giriş kodunu dəyişmək mümkün olmadı.');
             form.reset(); setAccountCodeEditor(false);
@@ -2346,7 +2352,7 @@
         document.getElementById('loginModeBtn').onclick = () => setMode(true);
         document.getElementById('registerModeBtn').onclick = () => setMode(false);
         setMode(params.get('mode') === 'login');
-        const logout = () => { localStorage.removeItem(accountKey); setSettingsAccountAvailable(false); document.getElementById('changeAccessCodeForm').reset(); setAccountCodeEditor(false); accountSection.classList.add('hidden'); accountDetails.classList.add('hidden'); directory.classList.add('hidden'); accountPageNav.classList.add('hidden'); globalHomeContent.classList.add('hidden'); auth.classList.remove('hidden'); setMode(true); };
+        const logout = () => { window.DaimiAi?.clearCustomerSession(); localStorage.removeItem(accountKey); setSettingsAccountAvailable(false); document.getElementById('changeAccessCodeForm').reset(); setAccountCodeEditor(false); accountSection.classList.add('hidden'); accountDetails.classList.add('hidden'); directory.classList.add('hidden'); accountPageNav.classList.add('hidden'); globalHomeContent.classList.add('hidden'); auth.classList.remove('hidden'); setMode(true); };
         document.getElementById('accountLogoutBtn').onclick = logout;
         document.getElementById('directoryLogoutBtn').onclick = logout;
         document.getElementById('logoutBtn').onclick = logout;
@@ -2387,7 +2393,7 @@
           const loadVersion = ++accountPlacesLoadVersion;
           setSettingsAccountAvailable(true); localStorage.setItem(accountKey, JSON.stringify(profile)); auth.classList.add('hidden'); showAccountPage('registered'); accountList.replaceChildren(); const initialLoading = document.createElement('p'); initialLoading.className = 'account-list-loading'; initialLoading.setAttribute('role', 'status'); initialLoading.textContent = 'Obyektlər yüklənir…'; accountList.append(initialLoading); accountOffers = []; accountOffersLoaded = false; accountOffersLoading = false; accountOffersLoadError = ''; renderAccountOffers(accountOffers); renderAccountProfileInfo(profile); updatePushOptInLabel();
           try {
-            const response = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1`), { cache: 'no-store' });
+            const response = await fetch(window.apiUrl(`/api/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1`), { cache: 'no-store' });
             const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Restoranlar yüklənmədi.');
             if (loadVersion !== accountPlacesLoadVersion) return;
             const uniquePlaces = new Map();
@@ -2406,7 +2412,7 @@
               let card = restaurantRef.card || null;
               if (!card) {
                 try {
-                  const cardResponse = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&restaurantId=${encodeURIComponent(restaurant.id)}`), { cache: 'no-store' });
+                  const cardResponse = await fetch(window.apiUrl(`/api/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&restaurantId=${encodeURIComponent(restaurant.id)}`), { cache: 'no-store' });
                   const cardData = await cardResponse.json();
                   if (!cardResponse.ok) throw new Error(cardData.error || 'Kart yüklənmədi.');
                   restaurant = cardData.restaurant || restaurantRef;
@@ -2444,7 +2450,7 @@
           if (!profile?.id || accountOffersLoading) return;
           accountOffersLoading = true; accountOffersLoadError = ''; renderAccountOffers([]);
           try {
-            const response = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1&offersOnly=1`), { cache: 'no-store' });
+            const response = await fetch(window.apiUrl(`/api/customer-restaurants?customerId=${encodeURIComponent(profile.id)}&summary=1&offersOnly=1`), { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || 'Mesajlar yüklənmədi.');
             accountOffers = data.offers || [];
@@ -2456,7 +2462,7 @@
             accountOffersLoading = false; renderAccountOffers(accountOffers);
           }
         };
-        fetch(window.apiUrl('/.netlify/functions/public-restaurants')).then(response => response.json()).then(async data => {
+        fetch(window.apiUrl('/api/public-restaurants')).then(response => response.json()).then(async data => {
           restaurants = data.restaurants || [];
           if (!restaurants.length) { list.textContent = 'Hazırda aktiv restoran yoxdur.'; return; }
           restaurants.forEach(place => {
@@ -2474,16 +2480,16 @@
         }).catch(() => { list.textContent = 'Restoran siyahısını yükləmək mümkün olmadı.'; });
         loginForm.addEventListener('submit', async event => {
           event.preventDefault(); loginBtn.disabled = true; authMsg.textContent = '';
-          try { const response = await fetch(window.apiUrl('/.netlify/functions/customer-account-login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: document.getElementById('loginPhoneInput').value, access_code: document.getElementById('loginAccessCodeInput').value }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Giriş alınmadı.'); await showAccount(data.customer); }
+          try { const response = await fetch(window.apiUrl('/api/customer-account-login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: document.getElementById('loginPhoneInput').value, access_code: document.getElementById('loginAccessCodeInput').value }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Giriş alınmadı.'); await showAccount(data.customer); window.DaimiAi?.authenticateCustomer(document.getElementById('loginPhoneInput').value, document.getElementById('loginAccessCodeInput').value, data.customer); }
           catch (error) { authMsg.textContent = error.message; authMsg.className = 'msg err'; } finally { loginBtn.disabled = false; }
         });
         registrationForm.addEventListener('submit', async event => {
           event.preventDefault(); registerBtn.disabled = true; authMsg.textContent = '';
-          try { const response = await fetch(window.apiUrl('/.netlify/functions/customer-register'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, full_name: document.getElementById('fullNameInput').value, phone: document.getElementById('customerPhoneInput').value, access_code: document.getElementById('accessCodeInput').value }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Qeydiyyat tamamlanmadı.'); await showAccount(data.customer); }
+          try { const response = await fetch(window.apiUrl('/api/customer-register'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, full_name: document.getElementById('fullNameInput').value, phone: document.getElementById('customerPhoneInput').value, access_code: document.getElementById('accessCodeInput').value }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Qeydiyyat tamamlanmadı.'); await showAccount(data.customer); window.DaimiAi?.authenticateCustomer(document.getElementById('customerPhoneInput').value, document.getElementById('accessCodeInput').value, data.customer); }
           catch (error) { authMsg.textContent = error.message; authMsg.className = 'msg err'; } finally { registerBtn.disabled = false; }
         });
         const manageAccount = async payload => {
-          const response = await fetch(window.apiUrl('/.netlify/functions/customer-account-manage'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          const response = await fetch(window.apiUrl('/api/customer-account-manage'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
           const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Əməliyyatı tamamlamaq mümkün olmadı.'); return data;
         };
         document.getElementById('deleteCustomerAccountBtn').onclick = async () => {
@@ -2558,7 +2564,7 @@
           accountOffersLoadError = '';
           renderAccountOffers([]);
           updatePushOptInLabel();
-          fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(customer?.id || '')}&summary=1&offersOnly=1`), { cache:'no-store' })
+          fetch(window.apiUrl(`/api/customer-restaurants?customerId=${encodeURIComponent(customer?.id || '')}&summary=1&offersOnly=1`), { cache:'no-store' })
             .then(response => response.json().then(data => ({ response, data }))).then(({ response, data }) => { if (!response.ok) throw new Error(data.error || 'Mesajlar yüklənmədi.'); accountRestaurantSlugs = data.restaurant_refs?.map(item => item.slug).filter(Boolean) || [slug]; accountSubscriptionSlugs = [...new Set([...(data.registered_slugs || []), ...accountRestaurantSlugs])]; accountOffersLoading = false; accountOffersLoadError = ''; renderAccountOffers(data.offers || []); })
             .catch(() => { accountOffersLoading = false; accountOffersLoadError = 'Mesajlar yüklənmədi. Bir az sonra yenidən yoxlayın.'; renderAccountOffers([]); });
         }
@@ -2566,7 +2572,7 @@
       document.getElementById('customerCardTab').addEventListener('click', () => setCustomerPage(false));
       document.getElementById('customerAccountTab').addEventListener('click', () => setCustomerPage(true));
       const manageCustomerAccount = async payload => {
-        const response = await fetch(window.apiUrl('/.netlify/functions/customer-account-manage'), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(payload) });
+        const response = await fetch(window.apiUrl('/api/customer-account-manage'), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(payload) });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || 'Hesab əməliyyatını tamamlamaq mümkün olmadı.');
       };
@@ -3000,7 +3006,7 @@
         if (cardEventSource) return;
 
         const streamUrl = window.apiUrl(
-          `/.netlify/functions/card-stream?slug=${encodeURIComponent(slug)}&visitorId=${encodeURIComponent(customer.id)}`
+          `/api/card-stream?slug=${encodeURIComponent(slug)}&visitorId=${encodeURIComponent(customer.id)}`
         );
         const es = new EventSource(streamUrl);
         cardEventSource = es;
@@ -3054,7 +3060,7 @@
         const requestedCustomerId = customer.id;
         const refresh = (async () => {
           const data = await requestJson(
-            window.apiUrl(`/.netlify/functions/get-card?slug=${encodeURIComponent(slug)}&visitorToken=${encodeURIComponent(requestedCustomerId)}`),
+            window.apiUrl(`/api/get-card?slug=${encodeURIComponent(slug)}&visitorToken=${encodeURIComponent(requestedCustomerId)}`),
             {},
             withLoading
           );
@@ -3168,7 +3174,7 @@
         loginBtn.disabled = true;
         beginLoading();
         try {
-          const data = await requestJson(window.apiUrl('/.netlify/functions/customer-login'), {
+          const data = await requestJson(window.apiUrl('/api/customer-login'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -3180,6 +3186,11 @@
           }, false);
           if (!data.customer) throw new Error(data.error || 'Giriş alınmadı.');
           await completeAuthentication(data.customer, false);
+          window.DaimiAi?.authenticateCustomer(
+            normalizeCustomerPhone(document.getElementById('loginPhoneInput').value),
+            document.getElementById('loginAccessCodeInput').value,
+            data.customer
+          );
         } catch (error) {
           showMessage(authMsg, error.message || 'Serverlə əlaqə alınmadı.', true);
         } finally {
@@ -3201,7 +3212,7 @@
         registerBtn.disabled = true;
         beginLoading();
         try {
-          const data = await requestJson(window.apiUrl('/.netlify/functions/customer-register'), {
+          const data = await requestJson(window.apiUrl('/api/customer-register'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -3214,6 +3225,11 @@
           }, false);
           if (!data.customer) throw new Error(data.error || 'Qeydiyyat tamamlanmadı.');
           await completeAuthentication(data.customer, false);
+          window.DaimiAi?.authenticateCustomer(
+            normalizeCustomerPhone(document.getElementById('customerPhoneInput').value),
+            document.getElementById('accessCodeInput').value,
+            data.customer
+          );
         } catch (error) {
           showMessage(authMsg, error.message || 'Serverlə əlaqə alınmadı.', true);
         } finally {
@@ -3247,6 +3263,7 @@
       });
 
       document.getElementById('logoutBtn').addEventListener('click', () => {
+        window.DaimiAi?.clearCustomerSession();
         try {
           localStorage.removeItem(localKey);
           localStorage.removeItem('daimi_customer_account');
@@ -3294,7 +3311,7 @@
             } else {
               authCard.classList.add('hidden');
               beginLoading();
-              requestJson(window.apiUrl('/.netlify/functions/customer-join-restaurant'), {
+              requestJson(window.apiUrl('/api/customer-join-restaurant'), {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ customer_id: parsed.id, slug })
               }, false).then(async result => {
@@ -3313,7 +3330,7 @@
         showMessage(authMsg, 'Bu cihazda müştəri məlumatını oxumaq mümkün olmadı.', true);
       }
 
-      requestJson(window.apiUrl(`/.netlify/functions/get-card?slug=${encodeURIComponent(slug)}`), {}, false)
+      requestJson(window.apiUrl(`/api/get-card?slug=${encodeURIComponent(slug)}`), {}, false)
         .then(data => {
           if (data.restaurant) applyRestaurantTheme(data.restaurant.stamp_card_theme);
           else if (!document.body.dataset.restaurantTheme) applyRestaurantTheme('slate-minimal');

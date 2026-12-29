@@ -1,0 +1,351 @@
+(function () {
+  'use strict';
+
+  const CUSTOMER_CHIPS = [
+    'Harada yemək daha məntiqlidir?',
+    'Möhürlərim və bonuslarım',
+    'Hədəfə ən yaxın obyekt'
+  ];
+  const ADMIN_CHIPS = [
+    'Müştəri saxlama göstəricilərini izah et',
+    'Möhür tamamlanmasını necə artırım?',
+    'Push kampaniyası mətni yaz'
+  ];
+  const threads = { customer: [], admin: [] };
+  const state = {
+    customerToken: '', customerId: '', customerAuthPromise: null, customerAuthController: null,
+    customerRequestController: null, customerAuthGeneration: 0,
+    adminSlug: '', adminCode: '', adminName: '', adminRequestController: null
+  };
+  let activeMode = 'customer';
+  let root;
+  let dialog;
+  let thread;
+  let chips;
+  let form;
+  let input;
+  let sendButton;
+  let status;
+  let title;
+  let subtitle;
+  let returnFocus;
+
+  function apiUrl(path) {
+    return typeof window.apiUrl === 'function' ? window.apiUrl(path) : path;
+  }
+
+  function encodeBasic(value) {
+    const bytes = new TextEncoder().encode(value);
+    let binary = '';
+    bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+    return `Basic ${btoa(binary)}`;
+  }
+
+  function slug() {
+    const value = new URLSearchParams(window.location.search).get('slug') || '';
+    return /^[a-z0-9-]{1,80}$/.test(value) ? value : '';
+  }
+
+  function readCustomer() {
+    try {
+      const currentSlug = slug();
+      const keys = currentSlug ? [`daimi_customer_${currentSlug}`, 'daimi_customer_account'] : ['daimi_customer_account'];
+      for (const key of keys) {
+        const value = JSON.parse(localStorage.getItem(key) || 'null');
+        if (value && typeof value.id === 'string') return value;
+      }
+    } catch {}
+    return null;
+  }
+
+  function customerName(customer) {
+    const fullName = [customer?.first_name, customer?.last_name].filter(Boolean).join(' ').trim();
+    return fullName || customer?.account_name || 'dostum';
+  }
+
+  function loadSavedToken() {
+    const customer = readCustomer();
+    if (!customer?.id) return;
+    try {
+      state.customerId = customer.id;
+      state.customerToken = sessionStorage.getItem(`daimi_ai_customer_token_${customer.id}`) || '';
+    } catch {}
+  }
+
+  function makeDrawer() {
+    if (root) return;
+    root = document.createElement('div');
+    root.id = 'daimiAiRoot';
+    root.className = 'daimi-ai-root';
+    root.hidden = true;
+    root.innerHTML = `
+      <div class="daimi-ai-backdrop" data-close></div>
+      <section id="daimiAiDrawer" class="daimi-ai-drawer" role="dialog" aria-modal="true" aria-labelledby="daimiAiTitle" tabindex="-1">
+        <header class="daimi-ai-header">
+          <img class="daimi-ai-header-avatar" src="/assets/daimi-ai-avatar.png" alt="" aria-hidden="true" />
+          <div class="daimi-ai-heading">
+            <h2 id="daimiAiTitle"></h2>
+            <p><span class="daimi-ai-online" aria-hidden="true"></span><span data-subtitle></span></p>
+          </div>
+          <button class="daimi-ai-close" type="button" aria-label="Bağla" data-close>×</button>
+        </header>
+        <div class="daimi-ai-content">
+          <nav class="daimi-ai-quick-actions" aria-label="Sürətli suallar"></nav>
+          <div class="daimi-ai-thread" role="log" aria-live="polite" aria-relevant="additions text"></div>
+          <div class="daimi-ai-composer">
+            <form class="daimi-ai-form">
+              <textarea class="daimi-ai-input" maxlength="1200" rows="1" aria-label="Mesajınız" placeholder="Sualınızı yazın..."></textarea>
+              <button class="daimi-ai-send" type="submit" aria-label="Göndər">↑</button>
+            </form>
+            <p class="daimi-ai-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>`;
+    document.body.append(root);
+    dialog = root.querySelector('.daimi-ai-drawer');
+    thread = root.querySelector('.daimi-ai-thread');
+    chips = root.querySelector('.daimi-ai-quick-actions');
+    form = root.querySelector('.daimi-ai-form');
+    input = root.querySelector('.daimi-ai-input');
+    sendButton = root.querySelector('.daimi-ai-send');
+    status = root.querySelector('.daimi-ai-status');
+    title = root.querySelector('#daimiAiTitle');
+    subtitle = root.querySelector('[data-subtitle]');
+    root.querySelectorAll('[data-close]').forEach(element => element.addEventListener('click', close));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      submit(input.value);
+    });
+    root.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+      }
+    });
+  }
+
+  function open(mode, trigger) {
+    makeDrawer();
+    activeMode = mode;
+    returnFocus = trigger;
+    root.hidden = false;
+    requestAnimationFrame(() => root.classList.add('is-open'));
+    document.body.classList.add('daimi-ai-open');
+    trigger?.setAttribute('aria-expanded', 'true');
+    updateHeader();
+    renderChips();
+    if (!threads[mode].length) {
+      if (mode === 'customer') {
+        const customer = readCustomer();
+        const name = customerName(customer);
+        addMessage('assistant', `Salam, ${name}! Mən DaimiAi-yəm. Kartların, möhürlərin və aktiv təkliflərinlə bağlı sual verə bilərsən.`);
+        if (!customer?.id || (!state.customerToken && !state.customerAuthPromise)) {
+          addMessage('assistant', 'Şəxsi məlumatlarını görmək üçün hesabına daxil ol. Bu söhbət yalnız sənin hesab məlumatlarınla işləyir.');
+        } else if (state.customerAuthPromise && !state.customerToken) {
+          setStatus('Hesab sessiyası təsdiqlənir...', false);
+        }
+      } else {
+        addMessage('assistant', `Salam${state.adminName ? `, ${state.adminName}` : ''}! Mən DaimiAi-yəm. Obyektinizin göstəriciləri, müştəri saxlama və kampaniya mətnləri barədə sual verə bilərsiniz.`);
+      }
+    } else {
+      renderThread();
+    }
+    window.setTimeout(() => input.focus({ preventScroll: true }), 80);
+  }
+
+  function close() {
+    if (!root || root.hidden) return;
+    root.classList.remove('is-open');
+    document.body.classList.remove('daimi-ai-open');
+    document.getElementById(activeMode === 'admin' ? 'adminAiButton' : 'customerAiButton')?.setAttribute('aria-expanded', 'false');
+    window.setTimeout(() => { if (!root.classList.contains('is-open')) root.hidden = true; }, 250);
+    returnFocus?.focus?.({ preventScroll: true });
+  }
+
+  function updateHeader() {
+    const admin = activeMode === 'admin';
+    title.textContent = admin ? 'DaimiAi Admin Köməkçi' : 'Daimi AI Köməkçi';
+    subtitle.textContent = admin ? (state.adminName || 'Admin paneli üçün analitika və kampaniyalar') : 'Sadiqlik kartınız üçün ağıllı köməkçi';
+  }
+
+  function renderChips() {
+    chips.replaceChildren();
+    (activeMode === 'admin' ? ADMIN_CHIPS : CUSTOMER_CHIPS).forEach(label => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'daimi-ai-chip';
+      button.textContent = label;
+      button.addEventListener('click', () => submit(label));
+      chips.append(button);
+    });
+  }
+
+  function addMessage(role, text) {
+    threads[activeMode].push({ role, text });
+    threads[activeMode] = threads[activeMode].slice(-30);
+    renderThread();
+  }
+
+  function renderThread() {
+    thread.replaceChildren();
+    threads[activeMode].forEach(message => {
+      const bubble = document.createElement('div');
+      bubble.className = `daimi-ai-message${message.role === 'user' ? ' daimi-ai-message-user' : ''}`;
+      bubble.textContent = message.text;
+      thread.append(bubble);
+    });
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function setStatus(message, isError) {
+    status.textContent = message;
+    status.dataset.state = isError ? 'error' : '';
+  }
+
+  async function submit(rawText) {
+    const text = String(rawText || '').trim();
+    if (!text || sendButton.disabled) return;
+    input.value = '';
+    setStatus('', false);
+    addMessage('user', text);
+    sendButton.disabled = true;
+    const waiting = document.createElement('div');
+    waiting.className = 'daimi-ai-message';
+    waiting.textContent = 'DaimiAi düşünür...';
+    thread.append(waiting);
+    thread.scrollTop = thread.scrollHeight;
+    try {
+      if (activeMode === 'customer' && !state.customerToken && state.customerAuthPromise) {
+        await state.customerAuthPromise;
+      }
+      const authorization = activeMode === 'customer'
+        ? `Bearer ${state.customerToken || ''}`
+        : encodeBasic(`${state.adminSlug}:${state.adminCode}`);
+      if (activeMode === 'customer' && !state.customerToken) {
+        throw new Error('Hesab sessiyası yoxdur. Hesaba yenidən daxil olun.');
+      }
+      if (activeMode === 'admin' && (!state.adminSlug || !state.adminCode)) {
+        throw new Error('Admin sessiyası yoxdur. Admin panelinə yenidən daxil olun.');
+      }
+      const requestController = new AbortController();
+      const controllerKey = activeMode === 'customer' ? 'customerRequestController' : 'adminRequestController';
+      state[controllerKey] = requestController;
+      const response = await fetch(apiUrl(activeMode === 'customer' ? '/api/ai/customer/chat' : '/api/ai/admin/chat'), {
+        method: 'POST',
+        credentials: 'omit',
+        signal: requestController.signal,
+        headers: { 'Content-Type': 'application/json', Authorization: authorization },
+        body: JSON.stringify({
+          messages: threads[activeMode].slice(-8).map(message => ({
+            role: message.role.toUpperCase(),
+            text: message.text.slice(0, 1600)
+          }))
+        })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 401 && activeMode === 'customer') clearCustomerSession();
+        throw new Error(response.status === 401 || response.status === 403
+          ? 'Sessiya təsdiqlənmədi. Yenidən daxil olub cəhd edin.'
+          : 'Cavab alınmadı. Bir az sonra yenidən yoxlayın.');
+      }
+      addMessage('assistant', typeof payload.answer === 'string' ? payload.answer : 'Cavab boş gəldi. Bir az sonra yenidən yoxlayın.');
+      if (payload.fallback) setStatus('AI xidməti hazırda məhduddur; müvəqqəti cavab göstərildi.', false);
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      addMessage('assistant', error.message || 'Cavab alınmadı. Bir az sonra yenidən yoxlayın.');
+      setStatus(error.message || 'Cavab alınmadı.', true);
+    } finally {
+      if (activeMode === 'customer' && state.customerRequestController) state.customerRequestController = null;
+      if (activeMode === 'admin' && state.adminRequestController) state.adminRequestController = null;
+      waiting.remove();
+      sendButton.disabled = false;
+      input.focus({ preventScroll: true });
+    }
+  }
+
+  async function authenticateCustomer(phone, accessCode, profile) {
+    if (!profile?.id || !phone || !accessCode) return false;
+    const generation = state.customerAuthGeneration + 1;
+    state.customerAuthGeneration = generation;
+    state.customerId = profile.id;
+    state.customerAuthController?.abort();
+    const authController = new AbortController();
+    state.customerAuthController = authController;
+    const attempt = (async () => {
+      try {
+        const response = await fetch(apiUrl('/api/ai/customer/session'), {
+          method: 'POST',
+          credentials: 'omit',
+          signal: authController.signal,
+          headers: { Authorization: encodeBasic(`${phone}:${accessCode}`) }
+        });
+        if (!response.ok) throw new Error(`AI session authentication failed (${response.status})`);
+        const payload = await response.json();
+        if (state.customerAuthGeneration !== generation) return false;
+        if (typeof payload.token !== 'string' || !payload.token) throw new Error('AI session token missing');
+        state.customerToken = payload.token;
+        sessionStorage.setItem(`daimi_ai_customer_token_${profile.id}`, payload.token);
+        if (root && activeMode === 'customer' && root.classList.contains('is-open')) {
+          setStatus('Hesabınız təsdiqləndi. Sualınızı göndərə bilərsiniz.', false);
+        }
+        return true;
+      } catch (error) {
+        if (error.name !== 'AbortError') console.warn('DaimiAi müştəri sessiyası qurulmadı.');
+        if (state.customerAuthGeneration === generation) state.customerToken = '';
+        return false;
+      }
+    })();
+    state.customerId = profile.id;
+    state.customerAuthPromise = attempt;
+    try { return await attempt; }
+    finally {
+      if (state.customerAuthPromise === attempt) state.customerAuthPromise = null;
+      if (state.customerAuthController === authController) state.customerAuthController = null;
+    }
+  }
+
+  function clearCustomerSession() {
+    if (state.customerId) {
+      try { sessionStorage.removeItem(`daimi_ai_customer_token_${state.customerId}`); } catch {}
+    }
+    state.customerId = '';
+    state.customerToken = '';
+    state.customerAuthGeneration += 1;
+    state.customerAuthController?.abort();
+    state.customerAuthController = null;
+    state.customerRequestController?.abort();
+    state.customerRequestController = null;
+    state.customerAuthPromise = null;
+    threads.customer = [];
+    if (root && activeMode === 'customer') renderThread();
+  }
+
+  function setAdminCredentials(venueSlug, accessCode, venueName) {
+    state.adminSlug = venueSlug || '';
+    state.adminCode = accessCode || '';
+    state.adminName = venueName || '';
+    const button = document.getElementById('adminAiButton');
+    if (button) button.classList.toggle('hidden', !state.adminSlug || !state.adminCode);
+  }
+
+  function clearAdminSession() {
+    state.adminSlug = '';
+    state.adminCode = '';
+    state.adminName = '';
+    state.adminRequestController?.abort();
+    state.adminRequestController = null;
+    threads.admin = [];
+    if (root && activeMode === 'admin') renderThread();
+    document.getElementById('adminAiButton')?.classList.add('hidden');
+    if (activeMode === 'admin') close();
+  }
+
+  document.getElementById('customerAiButton')?.addEventListener('click', event => {
+    loadSavedToken();
+    open('customer', event.currentTarget);
+  });
+  document.getElementById('adminAiButton')?.addEventListener('click', event => open('admin', event.currentTarget));
+  loadSavedToken();
+  window.DaimiAi = { authenticateCustomer, clearCustomerSession, setAdminCredentials, clearAdminSession };
+})();

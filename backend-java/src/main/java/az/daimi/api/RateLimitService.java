@@ -42,7 +42,7 @@ public class RateLimitService {
         try {
             Object result = db.rpc("consume_public_rate_limit", Map.of("p_rate_key",digest,"p_limit",rule.limit(),"p_window_seconds",rule.seconds()));
             if (result instanceof Boolean allowed) return allowed;
-        } catch (Exception ignored) { /* Netlify uses a local fallback when the rate-limit RPC is unavailable. */ }
+        } catch (Exception ignored) { /* Fall back locally when the shared rate-limit RPC is unavailable. */ }
         long now = System.currentTimeMillis(), window = Math.max(1,rule.seconds()) * 1000L, slot = now / window;
         Bucket bucket = local.compute(name + ":" + digest + ":" + slot,(key,value) -> value == null ? new Bucket(slot,1) : new Bucket(slot,value.count()+1));
         if (local.size() > 10000) local.entrySet().removeIf(e -> e.getValue().slot() < (now / window) - 1);

@@ -15,7 +15,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            // Netlify handlers authenticate using restaurant/customer/super-admin codes in their request bodies.
+            // API controllers and handlers enforce their own customer, venue, or admin authorization.
             .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
             .httpBasic(basic -> basic.disable())
             .formLogin(form -> form.disable())
