@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: daimi-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
