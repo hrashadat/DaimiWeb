@@ -1,3 +1,5 @@
 package az.daimi.api.ai;
 
-public record AiChatResponse(String answer, boolean fallback) {}
+import java.time.Instant;
+
+public record AiChatResponse(String reply, boolean fallbackUsed, Instant timestamp) {}

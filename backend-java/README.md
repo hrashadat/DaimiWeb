@@ -32,14 +32,14 @@ VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=mailto:admin@example.com
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-2.5-flash
-GEMINI_TIMEOUT_MS=8000
+GEMINI_TIMEOUT_MS=12000
 ```
 
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are required for database calls. The VAPID values are required for web push. `PORT` defaults to 8080; CORS origins and `SUPER_ADMIN_CODE` must match your existing deployment configuration. The root `.env.example` contains placeholders only.
 
 ### DaimiAi
 
-Set `GEMINI_API_KEY` on the backend only; `GEMINI_MODEL` defaults to the free-tier-friendly `gemini-2.5-flash`, and `GEMINI_TIMEOUT_MS` defaults to 8000. Without an API key, or when Gemini is rate-limited (HTTP 429), times out, or cannot be reached, the AI endpoints return a short Azerbaijani fallback instead of failing. Customer AI sign-in exchanges the customer's existing phone/access code for a 12-hour signed token; the code is not stored. Admin chat validates the current venue admin code and only summarizes that venue. Both AI endpoints are read-only.
+Set `GEMINI_API_KEY` on the backend only; `GEMINI_MODEL` defaults to the free-tier-friendly `gemini-2.5-flash`, and `GEMINI_TIMEOUT_MS` defaults to 12000. Without an API key, or when Gemini is rate-limited (HTTP 429), times out, or cannot be reached, the AI endpoints return an Azerbaijani fallback built from the available database context instead of failing. Customer AI sign-in exchanges the customer's existing phone/access code for a 12-hour signed token; the code is not stored. Admin chat validates the current venue admin code and only summarizes that venue. Both AI endpoints are read-only.
 
 To test, start the Java backend with Supabase configured, sign in on the customer page or admin panel, then open the corresponding DaimiAi button and send a prompt. With `GEMINI_API_KEY` unset, verify that chat remains available and returns the fallback response; with a valid key, it calls the configured Gemini model. No customer ID or admin code is sent in the chat message body.
 

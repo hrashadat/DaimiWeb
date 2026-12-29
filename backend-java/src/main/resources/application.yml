@@ -30,7 +30,7 @@ daimi:
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-2.5-flash}
-    timeout-millis: ${GEMINI_TIMEOUT_MS:8000}
+    timeout-millis: ${GEMINI_TIMEOUT_MS:12000}
 logging:
   level:
     root: INFO

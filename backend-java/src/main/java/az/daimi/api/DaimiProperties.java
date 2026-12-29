@@ -45,7 +45,7 @@ public class DaimiProperties {
     public static class Gemini {
         private String apiKey = "";
         private String model = "gemini-2.5-flash";
-        private int timeoutMillis = 8000;
+        private int timeoutMillis = 12000;
         public String getApiKey() { return apiKey; }
         public void setApiKey(String value) { apiKey = value == null ? "" : value.trim(); }
         public String getModel() { return model; }
