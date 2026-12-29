@@ -2,6 +2,7 @@ package az.daimi.api.ai;
 
 import az.daimi.api.DaimiProperties;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -18,15 +19,21 @@ public class GeminiClientService {
     private final DaimiProperties.Gemini configuration;
     private final RestClient client;
 
-    public GeminiClientService(DaimiProperties properties) {
+    @Autowired
+    public GeminiClientService(DaimiProperties properties, RestClient.Builder builder) {
         this.configuration = properties.getGemini();
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(configuration.getTimeoutMillis());
         requestFactory.setReadTimeout(configuration.getTimeoutMillis());
-        this.client = RestClient.builder()
+        this.client = builder
             .baseUrl("https://generativelanguage.googleapis.com")
             .requestFactory(requestFactory)
             .build();
+    }
+
+    GeminiClientService(DaimiProperties properties, RestClient client) {
+        this.configuration = properties.getGemini();
+        this.client = client;
     }
 
     public Generation generate(String systemPrompt, String contextJson, AiChatRequest request, String fallbackAnswer) {
@@ -38,7 +45,7 @@ public class GeminiClientService {
         }
         try {
             String contextPrompt = systemPrompt + "\n\nYalnız bu JSON kontekstindən istifadə et:\n" + contextJson;
-            List<Map<String,Object>> contents = request.messages().stream()
+            List<Map<String,Object>> contents = request.recentMessages().stream()
                 .map(message -> Map.<String,Object>of(
                     "role", message.role() == AiChatRequest.Role.ASSISTANT ? "model" : "user",
                     "parts", List.of(Map.of("text", message.text()))))

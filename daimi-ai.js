@@ -1,15 +1,16 @@
 (function () {
   'use strict';
 
+  const AVATAR_URL = '/assets/daimi-ai-avatar.png';
   const CUSTOMER_CHIPS = [
     'Harada yemək daha məntiqlidir?',
     'Möhürlərim və bonuslarım',
     'Hədəfə ən yaxın obyekt'
   ];
   const ADMIN_CHIPS = [
-    'Müştəri saxlama göstəricilərini izah et',
-    'Möhür tamamlanmasını necə artırım?',
-    'Push kampaniyası mətni yaz'
+    'Retention üçün nə edək?',
+    'Bugünkü statistika xülasəsi',
+    'Push bildiriş mətni yaz'
   ];
   const threads = { customer: [], admin: [] };
   const state = {
@@ -26,9 +27,11 @@
   let input;
   let sendButton;
   let status;
+  let retryButton;
   let title;
   let subtitle;
   let returnFocus;
+  let retryMessage = null;
 
   function apiUrl(path) {
     return typeof window.apiUrl === 'function' ? window.apiUrl(path) : path;
@@ -43,7 +46,7 @@
 
   function slug() {
     const value = new URLSearchParams(window.location.search).get('slug') || '';
-    return /^[a-z0-9-]{1,80}$/.test(value) ? value : '';
+    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : '';
   }
 
   function readCustomer() {
@@ -72,6 +75,26 @@
     } catch {}
   }
 
+  function makeAvatar(className) {
+    const avatar = document.createElement('span');
+    avatar.className = `daimi-ai-avatar ${className || ''}`.trim();
+    avatar.setAttribute('aria-hidden', 'true');
+    const fallback = document.createElement('span');
+    fallback.className = 'daimi-ai-avatar-fallback';
+    fallback.textContent = '✦';
+    const image = document.createElement('img');
+    image.src = AVATAR_URL;
+    image.alt = '';
+    image.addEventListener('error', () => image.remove(), { once: true });
+    avatar.append(image, fallback);
+    return avatar;
+  }
+
+  document.querySelectorAll('.daimi-ai-trigger .daimi-ai-avatar img').forEach(image => {
+    if (image.complete && !image.naturalWidth) image.remove();
+    else image.addEventListener('error', () => image.remove(), { once: true });
+  });
+
   function makeDrawer() {
     if (root) return;
     root = document.createElement('div');
@@ -82,7 +105,7 @@
       <div class="daimi-ai-backdrop" data-close></div>
       <section id="daimiAiDrawer" class="daimi-ai-drawer" role="dialog" aria-modal="true" aria-labelledby="daimiAiTitle" tabindex="-1">
         <header class="daimi-ai-header">
-          <img class="daimi-ai-header-avatar" src="/assets/daimi-ai-avatar.png" alt="" aria-hidden="true" />
+          <div class="daimi-ai-header-avatar-slot"></div>
           <div class="daimi-ai-heading">
             <h2 id="daimiAiTitle"></h2>
             <p><span class="daimi-ai-online" aria-hidden="true"></span><span data-subtitle></span></p>
@@ -98,23 +121,29 @@
               <button class="daimi-ai-send" type="submit" aria-label="Göndər">↑</button>
             </form>
             <p class="daimi-ai-status" role="status" aria-live="polite"></p>
+            <button class="daimi-ai-retry" type="button" hidden>Yenidən cəhd et</button>
           </div>
         </div>
       </section>`;
     document.body.append(root);
     dialog = root.querySelector('.daimi-ai-drawer');
+    root.querySelector('.daimi-ai-header-avatar-slot').append(makeAvatar('daimi-ai-header-avatar'));
     thread = root.querySelector('.daimi-ai-thread');
     chips = root.querySelector('.daimi-ai-quick-actions');
     form = root.querySelector('.daimi-ai-form');
     input = root.querySelector('.daimi-ai-input');
     sendButton = root.querySelector('.daimi-ai-send');
     status = root.querySelector('.daimi-ai-status');
+    retryButton = root.querySelector('.daimi-ai-retry');
     title = root.querySelector('#daimiAiTitle');
     subtitle = root.querySelector('[data-subtitle]');
     root.querySelectorAll('[data-close]').forEach(element => element.addEventListener('click', close));
     form.addEventListener('submit', event => {
       event.preventDefault();
       submit(input.value);
+    });
+    retryButton.addEventListener('click', () => {
+      if (retryMessage && retryMessage.mode === activeMode) submit(retryMessage.text, true);
     });
     root.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
@@ -134,21 +163,20 @@
     trigger?.setAttribute('aria-expanded', 'true');
     updateHeader();
     renderChips();
+    renderThread();
     if (!threads[mode].length) {
       if (mode === 'customer') {
         const customer = readCustomer();
         const name = customerName(customer);
-        addMessage('assistant', `Salam, ${name}! Mən DaimiAi-yəm. Kartların, möhürlərin və aktiv təkliflərinlə bağlı sual verə bilərsən.`);
+        addMessage('assistant', `Salam, ${name}! Mən DaimiAi-yəm. Kartların, möhürlərin və aktiv təkliflərinlə bağlı sual verə bilərsən.`, mode);
         if (!customer?.id || (!state.customerToken && !state.customerAuthPromise)) {
-          addMessage('assistant', 'Şəxsi məlumatlarını görmək üçün hesabına daxil ol. Bu söhbət yalnız sənin hesab məlumatlarınla işləyir.');
+          addMessage('assistant', 'Şəxsi məlumatlarını görmək üçün hesabına daxil ol. Bu söhbət yalnız sənin hesab məlumatlarınla işləyir.', mode);
         } else if (state.customerAuthPromise && !state.customerToken) {
           setStatus('Hesab sessiyası təsdiqlənir...', false);
         }
       } else {
-        addMessage('assistant', `Salam${state.adminName ? `, ${state.adminName}` : ''}! Mən DaimiAi-yəm. Obyektinizin göstəriciləri, müştəri saxlama və kampaniya mətnləri barədə sual verə bilərsiniz.`);
+        addMessage('assistant', `Salam${state.adminName ? `, ${state.adminName}` : ''}! Mən DaimiAi-yəm. Obyektinizin göstəriciləri, müştəri saxlama və kampaniya mətnləri barədə sual verə bilərsiniz.`, mode);
       }
-    } else {
-      renderThread();
     }
     window.setTimeout(() => input.focus({ preventScroll: true }), 80);
   }
@@ -180,20 +208,34 @@
     });
   }
 
-  function addMessage(role, text) {
-    threads[activeMode].push({ role, text });
-    threads[activeMode] = threads[activeMode].slice(-30);
-    renderThread();
+  function addMessage(role, text, mode = activeMode) {
+    threads[mode].push({ role, text });
+    threads[mode] = threads[mode].slice(-30);
+    if (mode === activeMode) renderThread();
+  }
+
+  function messageElement(role, text, typing = false) {
+    const bubble = document.createElement('div');
+    bubble.className = `daimi-ai-message${role === 'user' ? ' daimi-ai-message-user' : ''}${typing ? ' daimi-ai-typing' : ''}`;
+    if (role === 'assistant') bubble.append(makeAvatar('daimi-ai-message-avatar'));
+    const content = document.createElement('span');
+    content.className = 'daimi-ai-message-text';
+    if (typing) {
+      content.textContent = 'DaimiAi düşünür';
+      const dots = document.createElement('span');
+      dots.className = 'daimi-ai-typing-dots';
+      dots.textContent = '...';
+      content.append(dots);
+    } else {
+      content.textContent = text;
+    }
+    bubble.append(content);
+    return bubble;
   }
 
   function renderThread() {
     thread.replaceChildren();
-    threads[activeMode].forEach(message => {
-      const bubble = document.createElement('div');
-      bubble.className = `daimi-ai-message${message.role === 'user' ? ' daimi-ai-message-user' : ''}`;
-      bubble.textContent = message.text;
-      thread.append(bubble);
-    });
+    threads[activeMode].forEach(message => thread.append(messageElement(message.role, message.text)));
     thread.scrollTop = thread.scrollHeight;
   }
 
@@ -202,65 +244,70 @@
     status.dataset.state = isError ? 'error' : '';
   }
 
-  async function submit(rawText) {
+  async function submit(rawText, isRetry = false) {
     const text = String(rawText || '').trim();
     if (!text || sendButton.disabled) return;
+    const mode = activeMode;
     input.value = '';
     setStatus('', false);
-    addMessage('user', text);
+    retryButton.hidden = true;
+    if (!isRetry) addMessage('user', text, mode);
+    retryMessage = null;
     sendButton.disabled = true;
-    const waiting = document.createElement('div');
-    waiting.className = 'daimi-ai-message';
-    waiting.textContent = 'DaimiAi düşünür...';
+    const waiting = messageElement('assistant', '', true);
     thread.append(waiting);
     thread.scrollTop = thread.scrollHeight;
     try {
-      if (activeMode === 'customer' && !state.customerToken && state.customerAuthPromise) {
+      if (mode === 'customer' && !state.customerToken && state.customerAuthPromise) {
         await state.customerAuthPromise;
       }
-      const authorization = activeMode === 'customer'
+      const authorization = mode === 'customer'
         ? `Bearer ${state.customerToken || ''}`
         : encodeBasic(`${state.adminSlug}:${state.adminCode}`);
-      if (activeMode === 'customer' && !state.customerToken) {
+      if (mode === 'customer' && !state.customerToken) {
         throw new Error('Hesab sessiyası yoxdur. Hesaba yenidən daxil olun.');
       }
-      if (activeMode === 'admin' && (!state.adminSlug || !state.adminCode)) {
+      if (mode === 'admin' && (!state.adminSlug || !state.adminCode)) {
         throw new Error('Admin sessiyası yoxdur. Admin panelinə yenidən daxil olun.');
       }
       const requestController = new AbortController();
-      const controllerKey = activeMode === 'customer' ? 'customerRequestController' : 'adminRequestController';
+      const controllerKey = mode === 'customer' ? 'customerRequestController' : 'adminRequestController';
       state[controllerKey] = requestController;
-      const response = await fetch(apiUrl(activeMode === 'customer' ? '/api/ai/customer/chat' : '/api/ai/admin/chat'), {
+      const priorMessages = threads[mode].slice(0, -1).slice(-7);
+      const response = await fetch(apiUrl(mode === 'customer' ? '/api/ai/customer/chat' : '/api/ai/admin/chat'), {
         method: 'POST',
-        credentials: 'omit',
+        credentials: 'include',
         signal: requestController.signal,
         headers: { 'Content-Type': 'application/json', Authorization: authorization },
         body: JSON.stringify({
-          messages: threads[activeMode].slice(-8).map(message => ({
+          message: text,
+          history: priorMessages.map(message => ({
             role: message.role.toUpperCase(),
-            text: message.text.slice(0, 1600)
+            text: message.text.slice(0, 1200)
           }))
         })
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        if (response.status === 401 && activeMode === 'customer') clearCustomerSession();
+        if (response.status === 401 && mode === 'customer') clearCustomerSession();
         throw new Error(response.status === 401 || response.status === 403
           ? 'Sessiya təsdiqlənmədi. Yenidən daxil olub cəhd edin.'
           : 'Cavab alınmadı. Bir az sonra yenidən yoxlayın.');
       }
-      addMessage('assistant', typeof payload.answer === 'string' ? payload.answer : 'Cavab boş gəldi. Bir az sonra yenidən yoxlayın.');
-      if (payload.fallback) setStatus('AI xidməti hazırda məhduddur; müvəqqəti cavab göstərildi.', false);
+      addMessage('assistant', typeof payload.reply === 'string'
+        ? payload.reply
+        : (typeof payload.answer === 'string' ? payload.answer : 'Cavab boş gəldi. Bir az sonra yenidən yoxlayın.'), mode);
+      if (payload.fallbackUsed || payload.fallback) setStatus('AI xidməti hazırda məhduddur; real məlumatlarla müvəqqəti cavab göstərildi.', false);
     } catch (error) {
       if (error.name === 'AbortError') return;
-      addMessage('assistant', error.message || 'Cavab alınmadı. Bir az sonra yenidən yoxlayın.');
       setStatus(error.message || 'Cavab alınmadı.', true);
+      retryMessage = { mode, text };
+      retryButton.hidden = false;
     } finally {
-      if (activeMode === 'customer' && state.customerRequestController) state.customerRequestController = null;
-      if (activeMode === 'admin' && state.adminRequestController) state.adminRequestController = null;
+      state[mode === 'customer' ? 'customerRequestController' : 'adminRequestController'] = null;
       waiting.remove();
       sendButton.disabled = false;
-      input.focus({ preventScroll: true });
+      if (activeMode === mode) input.focus({ preventScroll: true });
     }
   }
 
@@ -276,7 +323,7 @@
       try {
         const response = await fetch(apiUrl('/api/ai/customer/session'), {
           method: 'POST',
-          credentials: 'omit',
+          credentials: 'include',
           signal: authController.signal,
           headers: { Authorization: encodeBasic(`${phone}:${accessCode}`) }
         });
