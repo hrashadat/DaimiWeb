@@ -66,7 +66,7 @@
     const admin = adminTab && adminTab.getClientRects().length > 0;
     const topics = admin
       ? ['Bonus faizini necə dəyişə bilərəm?', 'Hesabatları haradan görüm?', 'Müştəriyə necə mesaj göndərim?']
-      : ['Salam', 'Sən kimsən?', 'Hansı restorana gedim?', 'Bonuslar necə işləyir?'];
+      : ['Salam', 'Sən kimsən?', 'Bonuslar necə işləyir?'];
     suggestions.replaceChildren(...topics.map(topic => {
       const button = document.createElement('button');
       button.type = 'button';
