@@ -39,7 +39,7 @@
   position: fixed; z-index: 40; left: 50%;
   bottom: max(12px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%); width: min(480px, calc(100vw - 24px));
-  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1.35fr) 44px;
   align-items: center; gap: 7px; padding: 0;
   border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
@@ -76,3 +76,6 @@ body:has(#customerPageNav:not(.hidden)) .mascot-assistant-messages { max-height:
     padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
   }
 }
+
+#customerPageNav .customer-all-bonuses { display: grid; place-items: center; text-align: center; text-decoration: none; }
+#customerPageNav .customer-page-tab { font-size: clamp(11px, 3vw, 14px); line-height: 1.15; }
