@@ -10,7 +10,7 @@
         <div><h2 class="mascot-assistant-title" id="mascotAssistantTitle">Daimi AI</h2><p class="mascot-assistant-caption">Daimi köməkçisi</p></div>
         <button class="mascot-assistant-close" type="button" aria-label="Bağla">×</button>
       </header>
-      <div class="mascot-assistant-messages" aria-live="polite"><p class="mascot-assistant-message">Salam! Mən Daimi köməkçisiyəm. Aşağıdakı mövzulardan birini seçə bilərsən.</p></div>
+      <div class="mascot-assistant-messages" aria-live="polite"><p class="mascot-assistant-message">Salam! Necəsən?</p></div>
       <div class="mascot-assistant-suggestions">
         <button type="button">Bonuslar necə işləyir?</button><button type="button">Möhür nədir?</button><button type="button">Məkanları necə tapım?</button>
       </div>

@@ -149,3 +149,9 @@ body:not(:has(#customerPageNav:not(.hidden))) .top-actions { width: auto; flex: 
 .daimi-assistant-pair .daimi-assistant-trigger img {
   display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.35);
 }
+
+/* Keep short chat messages compact. */
+.mascot-assistant-message {
+  width: fit-content; max-width: 90%; box-sizing: border-box; justify-self: start;
+}
+.mascot-assistant-message.user { justify-self: end; margin-left: 0; }
