@@ -107,3 +107,24 @@ body:has(#customerPageNav:not(.hidden)) .mascot-assistant-messages { max-height:
 }
 #customerPageNav .customer-nav-ai img { transform: scale(1.35); }
 #customerPageNav :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Even spacing around the floating navigation controls */
+#customerPageNav:not(.hidden) {
+  grid-template-columns: minmax(0, 1fr) 48px;
+  gap: 8px; padding: 0; align-items: center;
+}
+#customerPageNav:not(.hidden)::before { content: none; }
+#customerPageNav .customer-nav-group {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px; padding: 5px; border: 1px solid var(--border);
+  border-radius: 999px; box-sizing: border-box;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 6px 24px #0003;
+}
+#customerPageNav .customer-nav-group .customer-page-tab {
+  min-height: 46px; margin: 0; padding: 5px 3px; box-sizing: border-box;
+}
+#customerPageNav .customer-nav-ai { justify-self: end; }
+.customer-bonuses-panel { width: 100%; box-sizing: border-box; }
+.customer-bonuses-list { display: grid; gap: 12px; margin-top: 16px; }

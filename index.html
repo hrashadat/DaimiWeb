@@ -1533,7 +1533,7 @@
 
   </style>
   <link rel="stylesheet" href="./brand-system.css?v=33" />
-  <link rel="stylesheet" href="./daimi-assistant.css?v=4">
+  <link rel="stylesheet" href="./daimi-assistant.css?v=5">
 </head>
 <body class="daimi-customer">
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Görünüş yüklənir">
@@ -1598,11 +1598,11 @@
         <button id="settingsOpenBtn" class="settings-open-btn hidden" type="button" aria-label="Ayarlar" aria-haspopup="dialog" aria-controls="siteSettingsOverlay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 2.8h2.8l.6 2.3 1.8.8 2.1-1.1 2 2-1.1 2.1.8 1.8 2.3.6v2.8l-2.3.6-.8 1.8 1.1 2.1-2 2-2.1-1.1-1.8.8-.6 2.3h-2.8L10 20.3l-1.8-.8-2.1 1.1-2-2 1.1-2.1-.8-1.8-2.3-.6v-2.8l2.3-.6.8-1.8-1.1-2.1 2-2 2.1 1.1 1.8-.8.6-2.3Z"></path><circle cx="12" cy="12" r="3.1"></circle></svg></button>
       </div>
     </div>
-    <nav id="customerPageNav" class="customer-page-nav hidden" aria-label="Müştəri səhifələri">
+    <nav id="customerPageNav" class="customer-page-nav hidden" aria-label="Müştəri səhifələri"><div class="customer-nav-group">
       <button id="customerCardTab" class="customer-page-tab active" type="button" aria-current="page"><svg class="customer-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10 12 4l8 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 20v-7h6v7"/></svg>Bonus Kart</button>
-      <a class="customer-page-tab customer-all-bonuses" href="./"><svg class="customer-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h5"/></svg>Bonuslarım</a>
+      <button id="customerBonusesTab" class="customer-page-tab customer-all-bonuses" type="button"><svg class="customer-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h5"/></svg>Bonuslarım</button>
       <button id="customerAccountTab" class="customer-page-tab" type="button"><svg class="customer-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 5.7 6.2.6-4.7 4.1 1.4 6.1-5.4-3.2-5.4 3.2 1.4-6.1L3.3 9.3l6.2-.6z"/></svg>Sizə özəl təkliflər<span id="customerOfferCountBadge" class="offer-count-badge hidden"></span></button>
-      <button class="daimi-assistant-trigger customer-nav-ai" type="button" data-daimi-ai-open aria-label="Daimi AI" title="Daimi AI" aria-haspopup="dialog" aria-expanded="false"><img src="./maskot/aiMaskot.jpg" alt="" aria-hidden="true"></button>
+      </div><button class="daimi-assistant-trigger customer-nav-ai" type="button" data-daimi-ai-open aria-label="Daimi AI" title="Daimi AI" aria-haspopup="dialog" aria-expanded="false"><img src="./maskot/aiMaskot.jpg" alt="" aria-hidden="true"></button>
     </nav>
     <div id="venueBadge" class="venue-badge hidden" aria-label="Aktiv məkan">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Zm0-9.5A3.5 3.5 0 1 1 12 5.5a3.5 3.5 0 0 1 0 7Z"/></svg>
@@ -1713,6 +1713,11 @@
       <div id="mainMsg" class="msg" role="status"></div>
     </main>
 
+    <section id="customerBonusesPanel" class="card hidden customer-bonuses-panel" aria-labelledby="customerBonusesTitle">
+      <h1 id="customerBonusesTitle" class="directory-title">Bonuslarım</h1>
+      <p class="directory-intro">Obyektləriniz üzrə bonuslar və möhürlər.</p>
+      <div id="customerBonusesList" class="customer-bonuses-list" aria-live="polite"></div>
+    </section>
     <section id="aboutBox" class="about-card venue-about-card hidden">
       <button id="venueAboutToggle" class="venue-about-toggle" type="button" aria-expanded="true" aria-controls="venueDetails">
         <span class="venue-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Zm0-9.5A3.5 3.5 0 1 1 12 5.5a3.5 3.5 0 0 1 0 7Z"/></svg></span>
@@ -2545,7 +2550,14 @@
       let accountRestaurantSlugs = [slug];
       let accountSubscriptionSlugs = [slug];
       document.querySelector('.app').append(accountPanel);
-      const setCustomerPage = showAccount => {
+      let bonusListVersion = 0;
+        const bonusPanel = document.getElementById('customerBonusesPanel');
+        const bonusTab = document.getElementById('customerBonusesTab');
+        const setCustomerPage = showAccount => {
+          bonusListVersion++;
+          bonusPanel.classList.add('hidden');
+          bonusTab.classList.remove('active');
+          bonusTab.removeAttribute('aria-current');
         if (!showAccount) { document.getElementById('changeAccessCodeForm').reset(); setAccountCodeEditor(false); }
         setSettingsAccountAvailable(Boolean(customer?.id));
         customerCard.classList.toggle('hidden', showAccount);
@@ -2566,7 +2578,67 @@
             .catch(() => { accountOffersLoading = false; accountOffersLoadError = 'Mesajlar yüklənmədi. Bir az sonra yenidən yoxlayın.'; renderAccountOffers([]); });
         }
       };
-      document.getElementById('customerCardTab').addEventListener('click', () => setCustomerPage(false));
+      bonusTab.addEventListener('click', async () => {
+          setCustomerPage(false);
+          customerCard.classList.add('hidden');
+          document.getElementById('aboutBox').classList.add('hidden');
+          bonusPanel.classList.remove('hidden');
+          document.getElementById('customerCardTab').classList.remove('active');
+          document.getElementById('customerCardTab').removeAttribute('aria-current');
+          bonusTab.classList.add('active');
+          bonusTab.setAttribute('aria-current', 'page');
+          const version = bonusListVersion;
+          const list = document.getElementById('customerBonusesList');
+          list.textContent = 'Obyektlər yüklənir…';
+          try {
+            if (!customer?.id) { list.textContent = 'Hesab məlumatı yoxdur.'; return; }
+            const response = await fetch(window.apiUrl(`/.netlify/functions/customer-restaurants?customerId=${encodeURIComponent(customer.id)}&summary=1`), { cache:'no-store' });
+            const data = await response.json();
+            if (!response.ok) throw new Error('List unavailable');
+            if (version !== bonusListVersion) return;
+            list.replaceChildren();
+            const seen = new Set();
+            for (const place of data.restaurant_refs || []) {
+              const key = String(place.id || place.slug || '').trim().toLowerCase();
+              if (!key || seen.has(key)) continue;
+              seen.add(key);
+              const row = document.createElement('article');
+              row.className = 'account-restaurant-item';
+              const title = document.createElement('h2');
+              title.textContent = place.name || 'Restoran';
+              row.append(title);
+              if (place.address) {
+                const address = document.createElement('p');
+                address.className = 'account-restaurant-place';
+                address.textContent = place.address;
+                row.append(address);
+              }
+              if (place.card) {
+                const metrics = document.createElement('div');
+                metrics.className = 'account-metrics';
+                const balance = Math.max(0, Number(place.card.bonus_cycle_balance ?? place.card.bonus_balance) || 0);
+                const stamps = Math.max(0, Number(place.card.stamps_count) || 0);
+                const goal = Math.max(1, Number(place.stamp_goal) || 5);
+                [[balance.toFixed(2) + ' AZN', 'Bonusunuz'], [stamps + ' / ' + goal, 'Möhür']].forEach(([value, label]) => {
+                  const metric = document.createElement('div');
+                  metric.className = 'account-metric';
+                  const caption = document.createElement('span');
+                  caption.textContent = label;
+                  const number = document.createElement('strong');
+                  number.textContent = value;
+                  metric.append(caption, number);
+                  metrics.append(metric);
+                });
+                row.append(metrics);
+              }
+              list.append(row);
+            }
+            if (!seen.size) list.textContent = 'Hələ obyekt yoxdur.';
+          } catch {
+            if (version === bonusListVersion) list.textContent = 'Bonuslar yüklənmədi. Yenidən yoxlayın.';
+          }
+        });
+        document.getElementById('customerCardTab').addEventListener('click', () => setCustomerPage(false));
       document.getElementById('customerAccountTab').addEventListener('click', () => setCustomerPage(true));
       const manageCustomerAccount = async payload => {
         const response = await fetch(window.apiUrl('/.netlify/functions/customer-account-manage'), { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(payload) });
