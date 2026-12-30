@@ -79,7 +79,22 @@ public class GeminiAssistantService {
                 .header("x-goog-api-key", key.trim())
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(requestBody))).build();
             var response = http.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) return error(502, "AI hazırda cavab verə bilmir. Sonra yenidən yoxlayın.");
+            if (response.statusCode() != 200) {
+                String reason = "";
+                try {
+                    JsonNode upstream = json.readTree(response.body()).path("error");
+                    for (JsonNode detail : upstream.path("details")) {
+                        String candidate = detail.path("reason").asText("");
+                        if (java.util.Set.of("API_KEY_INVALID", "SERVICE_DISABLED", "API_KEY_SERVICE_BLOCKED",
+                                "RATE_LIMIT_EXCEEDED", "BILLING_DISABLED").contains(candidate)) {
+                            reason = candidate;
+                            break;
+                        }
+                    }
+                } catch (Exception ignored) { }
+                return error(502, "Gemini sorğusu alınmadı (HTTP " + response.statusCode()
+                    + (reason.isEmpty() ? "" : ", " + reason) + ").");
+            }
             JsonNode parts = json.readTree(response.body()).path("candidates").path(0).path("content").path("parts");
             StringBuilder answer = new StringBuilder();
             for (JsonNode part : parts) {
