@@ -220,7 +220,12 @@
   function messageElement(role, text, typing = false) {
     const bubble = document.createElement('div');
     bubble.className = `daimi-ai-message${role === 'user' ? ' daimi-ai-message-user' : ''}${typing ? ' daimi-ai-typing' : ''}`;
-    if (role === 'assistant') bubble.append(makeAvatar('daimi-ai-message-avatar'));
+    let message = bubble;
+    if (role === 'assistant') {
+      message = document.createElement('div');
+      message.className = 'daimi-ai-assistant-row';
+      message.append(makeAvatar('daimi-ai-message-avatar'), bubble);
+    }
     const content = document.createElement('span');
     content.className = 'daimi-ai-message-text';
     if (typing) {
@@ -233,7 +238,7 @@
       content.textContent = text;
     }
     bubble.append(content);
-    return bubble;
+    return message;
   }
 
   function renderThread() {

@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.mockito.ArgumentCaptor;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -41,9 +43,10 @@ class CustomerAiServiceTest {
 
         CustomerAiService service = new CustomerAiService(
             db, auth, tokens, gemini, new ObjectMapper(), new AiRateLimiter());
+        AiChatRequest request = new AiChatRequest("Möhürlərim neçədir?", List.of(), null);
         AiChatResponse response = service.chat(
             "signed-token",
-            new AiChatRequest("Möhürlərim neçədir?", List.of(), null),
+            request,
             "127.0.0.1");
 
         assertTrue(response.fallbackUsed());
@@ -51,6 +54,13 @@ class CustomerAiServiceTest {
         assertTrue(response.reply().contains("Mimoza"));
         assertTrue(response.reply().contains("3 möhür/8"));
         assertTrue(response.reply().contains("2.50 AZN bonus"));
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> contextJson = ArgumentCaptor.forClass(String.class);
+        verify(gemini).generate(prompt.capture(), contextJson.capture(), eq(request), anyString());
+        assertTrue(prompt.getValue().contains("JSON kontekstindəki uyğun məlumatı tapıb birbaşa cavab ver"));
+        assertTrue(contextJson.getValue().contains("\"customerName\":\"Aysel\""));
+        assertTrue(contextJson.getValue().contains("\"stampsCount\":3"));
+        assertTrue(contextJson.getValue().contains("\"bonusBalanceAzn\":2.50"));
         verify(db, never()).request(anyString(), anyString(), any(), anyMap());
     }
 }

@@ -195,12 +195,20 @@
   overflow-wrap: anywhere;
 }
 
+.daimi-ai-assistant-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.daimi-ai-assistant-row > .daimi-ai-message { max-width: calc(100% - 34px); }
 .daimi-ai-message-text { min-width: 0; }
 .daimi-ai-message-avatar {
-  width: 21px;
-  height: 21px;
+  width: 26px;
+  height: 26px;
   margin: 1px 0 0;
-  flex: 0 0 21px;
+  flex: 0 0 26px;
   border: 1px solid rgba(183, 217, 67, .36);
   border-radius: 7px;
 }

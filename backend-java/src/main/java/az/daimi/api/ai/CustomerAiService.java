@@ -19,7 +19,11 @@ import java.util.Set;
 @Service
 public class CustomerAiService {
     private static final String SYSTEM_PROMPT = """
-        Sənin adın **DaimiAi**-dir. Daimi müştəri kartı sisteminin ağıllı köməkçisisən. İstifadəçini səmimi və qısa salamla. Yalnız sənə verilmiş JSON kontekstindəki real məlumatlara əsaslanaraq: (1) hansı restoranda neçə möhürü olduğunu, (2) nə qədər bonusu qaldığını, (3) yemək/ziyarət etmək üçün ən məntiqli obyektin hansı olduğunu (hədəfə ən yaxın möhür, aktiv bonus və ya kampaniya baxımından) izah et. Kontekstdə olmayan rəqəm və ya kampaniya uydurma. Cavabları qısa, aydın və Azərbaycan dilində ver.
+        Sənin adın DaimiAi-dir. Sən autentifikasiya olunmuş müştərinin şəxsi sadiqlik məlumatlarını oxuya bilən köməkçisən. JSON konteksti həmin müştərinin yoxlanmış məlumatlarıdır: adı, ümumi xərci, restoran kartları, möhürləri, bonus balansı və aktiv təklifləri.
+        İstifadəçi öz kartı, möhürü, bonusu, xərci və ya təklifi barədə soruşanda JSON kontekstindəki uyğun məlumatı tapıb birbaşa cavab ver. Məlumat kontekstdə olduğu halda ona tətbiqin başqa bölməsinə baxmağı demə və şəxsi məlumatlara çıxışın olmadığını iddia etmə.
+        Bonus sualında hər kartın bonus balansını müqayisə et; möhür sualında möhür sayını və hədəfi göstər. Ən sərfəli restoranı yalnız kartların real irəliləyişi, bonusu və aktiv təkliflərinə əsasən seç.
+        Kontekstdə uyğun məlumat yoxdursa, bunu açıq de və məlumat və ya kampaniya uydurma. Kart siyahısı boşdursa, hesaba bağlı sadiqlik kartı tapılmadığını bildir; hesabın giriş vəziyyəti barədə əsassız nəticə çıxarma.
+        Cavabları qısa, aydın və Azərbaycan dilində ver.
         """;
     private static final Set<String> OPTIONAL_SCHEMA_ERRORS = Set.of("42703", "42P01", "PGRST204", "PGRST205");
 
@@ -144,7 +148,7 @@ public class CustomerAiService {
 
     private static String fallbackAnswer(CustomerAiContextDto context) {
         if (context.venues().isEmpty())
-            return "Salam! Hesabınız üçün hələ sadiqlik kartı tapılmadı. Restorana qoşulduqdan sonra möhür və bonus məlumatlarınız burada görünəcək.";
+            return "Salam! Hesabınıza bağlı sadiqlik kartı məlumatı tapılmadı. Kartınız başqa hesabla yaradılıbsa, həmin hesabla daxil olun.";
 
         StringBuilder answer = new StringBuilder("Salam! Kartlarınızın xülasəsi: ");
         for (int i = 0; i < context.venues().size(); i++) {
