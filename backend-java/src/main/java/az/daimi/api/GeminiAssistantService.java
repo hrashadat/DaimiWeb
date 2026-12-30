@@ -24,7 +24,7 @@ public class GeminiAssistantService {
 
     public Reply reply(Map<String, Object> body) {
         String key = System.getenv("GEMINI_API_KEY");
-        if (key == null || key.isBlank()) return error(503, "AI hələ aktiv deyil.");
+        if (key == null || key.isBlank()) return unavailable();
         String message = body.get("message") instanceof String text ? text.trim() : "";
         if (message.isEmpty() || message.length() > 500) return error(400, "Mesaj 1-500 simvol olmalıdır.");
         try {
@@ -82,36 +82,24 @@ public class GeminiAssistantService {
                 .header("x-goog-api-key", key.trim())
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(requestBody))).build();
             var response = http.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
-                String reason = "";
-                try {
-                    JsonNode upstream = json.readTree(response.body()).path("error");
-                    for (JsonNode detail : upstream.path("details")) {
-                        String candidate = detail.path("reason").asText("");
-                        if (java.util.Set.of("API_KEY_INVALID", "SERVICE_DISABLED", "API_KEY_SERVICE_BLOCKED",
-                                "RATE_LIMIT_EXCEEDED", "BILLING_DISABLED").contains(candidate)) {
-                            reason = candidate;
-                            break;
-                        }
-                    }
-                } catch (Exception ignored) { }
-                return error(502, "Gemini sorğusu alınmadı (HTTP " + response.statusCode()
-                    + (reason.isEmpty() ? "" : ", " + reason) + ").");
-            }
+            if (response.statusCode() != 200) return unavailable();
             JsonNode parts = json.readTree(response.body()).path("candidates").path(0).path("content").path("parts");
             StringBuilder answer = new StringBuilder();
             for (JsonNode part : parts) {
                 if (!part.path("thought").asBoolean(false)) answer.append(part.path("text").asText(""));
             }
-            if (answer.isEmpty()) return error(502, "AI cavab hazırlaya bilmədi.");
+            if (answer.isEmpty()) return unavailable();
             return new Reply(200, Map.of("answer", answer.toString()));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return error(503, "AI sorğusu dayandırıldı.");
+            return unavailable();
         } catch (Exception e) {
-            return error(502, "AI ilə əlaqə qurulmadı. Yenidən yoxlayın.");
+            return unavailable();
         }
     }
 
+    private Reply unavailable() {
+        return error(502, "Hazırda cavab verə bilmirəm. Bir az sonra yenidən yaz.");
+    }
     private Reply error(int status, String message) { return new Reply(status, Map.of("error", message)); }
 }

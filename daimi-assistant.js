@@ -52,8 +52,8 @@
       addMessage(data.answer, 'assistant');
       history.push({ role: 'user', text: message }, { role: 'model', text: data.answer.slice(0, 3000) });
       if (history.length > 6) history.splice(0, history.length - 6);
-    } catch (error) {
-      addMessage(error.message || 'AI ilə əlaqə qurulmadı.', 'assistant');
+    } catch {
+      addMessage("Hazırda cavab verə bilmirəm. Bir az sonra yenidən yaz.", 'assistant');
     } finally {
       pending.remove();
       busy = false;
