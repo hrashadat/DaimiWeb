@@ -133,6 +133,9 @@
     form = root.querySelector('.daimi-ai-form');
     input = root.querySelector('.daimi-ai-input');
     sendButton = root.querySelector('.daimi-ai-send');
+    sendButton.addEventListener('pointerdown', event => {
+      if (document.activeElement === input) event.preventDefault();
+    });
     status = root.querySelector('.daimi-ai-status');
     retryButton = root.querySelector('.daimi-ai-retry');
     title = root.querySelector('#daimiAiTitle');

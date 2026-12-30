@@ -6,17 +6,178 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: daimi-production-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Test SSH connection to OCI
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and test API
+        run: mvn --batch-mode --no-transfer-progress -f backend-java/pom.xml clean package
+
+      - name: Package website
+        run: |
+          mkdir -p "$RUNNER_TEMP/daimi-site"
+          mkdir -p .deploy-artifacts
+          cp backend-java/target/daimi-api.jar .deploy-artifacts/daimi-api.jar
+          cp admin.html api-config.js bonus-text.js brand-system.css daimi-ai.css daimi-ai.js index.html kassir.html manifest.json pwa.css pwa.js service-worker.js translations.js "$RUNNER_TEMP/daimi-site/"
+          cp -a assets icons logo "$RUNNER_TEMP/daimi-site/"
+          tar -czf .deploy-artifacts/daimi-site.tar.gz -C "$RUNNER_TEMP/daimi-site" .
+
+      - name: Prepare deployment directory
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
         with:
           host: ${{ secrets.OCI_HOST }}
           username: ${{ secrets.OCI_USER }}
           key: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          envs: GITHUB_SHA,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT
+          script_stop: true
           script: |
-            echo "OK - Connected to daimi-backend-v2"
-            whoami
-            pwd
+            set -eu
+            sudo -n true
+            sudo test -f /etc/daimi/daimi.env
+            sudo systemctl cat daimi-api >/dev/null
+            sudo test -f /opt/daimi/daimi-api.jar
+            sudo nginx -t
+            install -d -m 0755 "/tmp/daimi-deploy-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+      - name: Copy release files
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.OCI_HOST }}
+          username: ${{ secrets.OCI_USER }}
+          key: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          source: .deploy-artifacts/daimi-api.jar,.deploy-artifacts/daimi-site.tar.gz
+          target: /tmp/daimi-deploy-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}/
+          strip_components: 1
+          overwrite: true
+
+      - name: Install release on OCI
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        with:
+          host: ${{ secrets.OCI_HOST }}
+          username: ${{ secrets.OCI_USER }}
+          key: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          envs: GITHUB_SHA,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT
+          command_timeout: 20m
+          script_stop: true
+          script: |
+            set -eu
+            release="/tmp/daimi-deploy-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            jar="$release/daimi-api.jar"
+            site_archive="$release/daimi-site.tar.gz"
+            backup="/var/backups/daimi/${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+            test -s "$jar"
+            test -s "$site_archive"
+            sudo -n true
+            sudo test -f /etc/daimi/daimi.env
+            sudo systemctl cat daimi-api >/dev/null
+            sudo test -f /opt/daimi/daimi-api.jar
+            sudo /usr/bin/java -version
+            sudo nginx -t
+
+            web_root="$(sudo python3 - <<'PY'
+            import os
+            import re
+            import subprocess
+            import sys
+
+            result = subprocess.run(
+                ["nginx", "-T"],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            lines = result.stdout.splitlines()
+            roots = set()
+            index = 0
+            while index < len(lines):
+                if not re.match(r"^\s*server\s*\{", lines[index]):
+                    index += 1
+                    continue
+                depth = 1
+                block = []
+                index += 1
+                while index < len(lines) and depth:
+                    line = lines[index]
+                    depth += line.count("{") - line.count("}")
+                    if depth == 1:
+                        block.append(line)
+                    index += 1
+                if not any(
+                    re.match(r"^\s*server_name\b[^;]*\bdaimi\.cfd\b", line)
+                    for line in block
+                ):
+                    continue
+                for line in block:
+                    match = re.match(r"^\s*root\s+([^;]+);", line)
+                    if match:
+                        roots.add(os.path.realpath(match.group(1).strip()))
+
+            if len(roots) != 1:
+                sys.exit("Could not uniquely determine the daimi.cfd Nginx web root")
+            root = roots.pop()
+            if not os.path.isdir(root):
+                sys.exit("The detected Nginx web root does not exist")
+            print(root)
+            PY
+            )"
+
+            sudo install -d -m 0750 "$backup"
+            sudo cp -a "$web_root" "$backup/web-root"
+            sudo cp -a /opt/daimi/daimi-api.jar "$backup/daimi-api.jar"
+
+            sudo install -o daimi -g daimi -m 0644 "$jar" /opt/daimi/daimi-api.jar.new
+            sudo mv -f /opt/daimi/daimi-api.jar.new /opt/daimi/daimi-api.jar
+            if ! sudo systemctl restart daimi-api; then
+              sudo cp -a "$backup/daimi-api.jar" /opt/daimi/daimi-api.jar
+              sudo systemctl restart daimi-api || true
+              exit 1
+            fi
+
+            healthy=0
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then
+                healthy=1
+                break
+              fi
+              sleep 2
+            done
+            if [ "$healthy" -ne 1 ]; then
+              sudo cp -a "$backup/daimi-api.jar" /opt/daimi/daimi-api.jar
+              sudo systemctl restart daimi-api || true
+              exit 1
+            fi
+
+            if ! sudo tar -xzf "$site_archive" -C "$web_root"; then
+              sudo cp -a "$backup/web-root/." "$web_root/"
+              sudo cp -a "$backup/daimi-api.jar" /opt/daimi/daimi-api.jar
+              sudo systemctl restart daimi-api || true
+              exit 1
+            fi
+
+      - name: Verify live deployment
+        run: |
+          curl --retry 10 --retry-delay 3 --retry-all-errors --fail --silent https://api.daimi.cfd/health
+          curl --retry 10 --retry-delay 3 --retry-all-errors --fail --silent https://daimi.cfd/ | grep -Fq 'daimi-ai.js'
