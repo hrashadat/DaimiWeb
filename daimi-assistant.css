@@ -33,3 +33,46 @@
 .mascot-assistant-form input { min-width: 0; flex: 1; padding: 11px 12px; border: 1px solid #4b5639; border-radius: 12px; background: #171b13; color: #f0f2e5; font: inherit; font-size: 14px; }
 .mascot-assistant-form button { padding: 10px 15px; border: 0; border-radius: 12px; background: #b5d83f; color: #182006; font: inherit; font-weight: 800; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .daimi-assistant-trigger { transition: none; } }
+
+/* Customer card navigation stays within the phone-width viewport. */
+#customerPageNav:not(.hidden) {
+  position: fixed; z-index: 40; left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); width: min(480px, calc(100vw - 24px));
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center; gap: 7px; padding: 0;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+#customerPageNav .customer-page-tab {
+  min-height: 44px; padding: 6px; border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+#customerPageNav .customer-page-tab.active {
+  background: color-mix(in srgb, var(--surface-soft) 90%, transparent);
+  border-color: var(--accent);
+}
+#customerPageNav .customer-nav-ai {
+  width: 44px; height: 44px; overflow: hidden; padding: 0;
+  border: 1px solid #9dbb48; background: white;
+}
+#customerPageNav .customer-nav-ai img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  transform: scale(1.4); pointer-events: none;
+}
+body:has(#customerPageNav:not(.hidden)) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+body:has(#customerPageNav:not(.hidden)) .mascot-assistant {
+  position: fixed; inset: 0; margin: auto;
+  width: min(480px, 100vw); height: min(780px, 100dvh);
+  max-width: 100vw; max-height: 100dvh;
+}
+body:has(#customerPageNav:not(.hidden)) .mascot-assistant-inner {
+  box-sizing: border-box; height: 100%; grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+body:has(#customerPageNav:not(.hidden)) .mascot-assistant-messages { max-height: none; align-content: start; }
+@media (max-width: 520px) {
+  body:has(#customerPageNav:not(.hidden)) .mascot-assistant { width: 100vw; height: 100dvh; border-radius: 0; }
+  body:has(#customerPageNav:not(.hidden)) .mascot-assistant-inner {
+    padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
+  }
+}
