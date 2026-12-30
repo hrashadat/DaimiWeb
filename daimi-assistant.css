@@ -128,3 +128,9 @@ body:has(#customerPageNav:not(.hidden)) .mascot-assistant-messages { max-height:
 #customerPageNav .customer-nav-ai { justify-self: end; }
 .customer-bonuses-panel { width: 100%; box-sizing: border-box; }
 .customer-bonuses-list { display: grid; gap: 12px; margin-top: 16px; }
+
+/* Keep the header assistant off the customer card screen. */
+.header-ai-trigger { display: none; }
+body.global-home .top-actions:has(#settingsOpenBtn:not(.hidden)) .header-ai-trigger {
+  display: grid;
+}
