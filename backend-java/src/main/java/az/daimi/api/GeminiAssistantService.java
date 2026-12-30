@@ -72,9 +72,9 @@ public class GeminiAssistantService {
                     + "Bonus mode and stamp goal are in Admin ayarlari; reports are in Hesabatlar. Explain steps without claiming to change anything. "
                     + "You cannot access personal accounts or perform admin actions. Never request passwords or codes."))),
                 "contents", contents,
-                "generationConfig", Map.of("maxOutputTokens", 1024, "thinkingConfig", Map.of("thinkingBudget", 0))
+                "generationConfig", Map.of("maxOutputTokens", 2048)
             );
-            var request = HttpRequest.newBuilder(URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"))
+            var request = HttpRequest.newBuilder(URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"))
                 .timeout(Duration.ofSeconds(40)).header("Content-Type", "application/json")
                 .header("x-goog-api-key", key.trim())
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(requestBody))).build();
