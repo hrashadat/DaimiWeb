@@ -21,6 +21,9 @@
 #customerPageNav:not(.hidden) { grid-template-columns: minmax(0,1fr) 56px minmax(0,1fr); align-items: center; border-radius: 18px; }
 #accountPageNav:not(.hidden) { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 56px minmax(0,1fr); align-items: center; gap: 4px; }
 #accountPageNav .mascot-nav-trigger, #customerPageNav .mascot-nav-trigger { justify-self: center; }
+.mascot-top-trigger { width: 42px; height: 42px; flex: 0 0 42px; }
+body:has(#accountPageNav:not(.hidden)) .mascot-top-trigger,
+body:has(#customerPageNav:not(.hidden)) .mascot-top-trigger { display: none; }
 .mascot-assistant {
   box-sizing: border-box;
   width: min(440px, calc(100vw - 24px));
