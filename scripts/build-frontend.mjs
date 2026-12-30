@@ -5,11 +5,13 @@ if (!host || !/^[a-z0-9.-]+\.onrender\.com$/i.test(host)) {
   throw new Error('BACKEND_HOST must be the Render backend hostname');
 }
 const files = [
-  'index.html', 'admin.html', 'kassir.html', 'api-config.js',
+  'daimi-assistant.css', 'daimi-assistant.js', 'index.html', 'admin.html', 'kassir.html', 'api-config.js',
   'bonus-text.js', 'brand-system.css',  
   'manifest.json', 'pwa.css', 'pwa.js', 'service-worker.js', 'translations.js'
 ];
 await mkdir('frontend-dist', { recursive: true });
+await mkdir('frontend-dist/maskot', { recursive: true });
+await cp('maskot/aiMaskot.jpg', 'frontend-dist/maskot/aiMaskot.jpg');
 for (const file of files) await cp(file, 'frontend-dist/' + file);
 for (const dir of ['icons', 'logo']) {
   await cp(dir, 'frontend-dist/' + dir, { recursive: true });
