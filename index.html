@@ -2628,6 +2628,15 @@
                   [stamps + ' / ' + goal, 'Möhür'],
                   [bonusValue, 'Bonusunuz']
                 ];
+                const bonusMode = String(place.bonus_mode || 'fixed').trim().toLowerCase();
+                const percent = Number(place.bonus_percent);
+                const fixed = Number(place.bonus_fixed_amount);
+                const restaurantBonus = bonusMode === 'text'
+                  ? window.DaimiI18n.bonusText(place.bonus_mode_text || place.reward_text, t('Bonus'))
+                  : ['percent', 'percentage', 'faiz'].includes(bonusMode)
+                    ? t('{{percent}}% bonus', { percent: Number.isFinite(percent) ? percent : 0 })
+                    : t('{{amount}} AZN bonus', { amount: Number.isFinite(fixed) ? fixed : 0 });
+                values.push([restaurantBonus, t('Restoranın bonusu')]);
                 if (carryover > 0) values.push([carryover.toFixed(2) + ' AZN', 'Keçmişdən qalan bonus']);
                 values.forEach(([value, label]) => {
                   const metric = document.createElement('div');
