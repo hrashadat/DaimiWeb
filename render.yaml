@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: daimi-backend
+    runtime: docker
+    branch: render-deployment
+    region: frankfurt
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+  - type: web
+    name: daimi-frontend
+    runtime: static
+    branch: render-deployment
+    buildCommand: node scripts/build-frontend.mjs
+    staticPublishPath: ./frontend-dist
+    envVars:
+      - key: BACKEND_HOST
+        fromService:
+          name: daimi-backend
+          type: web
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
