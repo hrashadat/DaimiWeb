@@ -129,17 +129,15 @@ body:has(#customerPageNav:not(.hidden)) .mascot-assistant-messages { max-height:
 .customer-bonuses-panel { width: 100%; box-sizing: border-box; }
 .customer-bonuses-list { display: grid; gap: 12px; margin-top: 16px; }
 
-/* Keep the header assistant off the customer card screen. */
-.header-ai-trigger { display: none; }
-body.global-home .top-actions:has(#settingsOpenBtn:not(.hidden)) .header-ai-trigger {
-  display: grid;
-}
+/* Use the header mascot until the customer card navigation is visible. */
+.header-ai-trigger { display: grid; }
+body:has(#customerPageNav:not(.hidden)) .header-ai-trigger { display: none; }
 
 .header-settings-pair { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .header-settings-pair:has(#settingsOpenBtn.hidden) { display: none; }
-body.global-home .top-bar { flex-wrap: nowrap; }
-body.global-home .top-actions { width: auto; flex: 0 0 auto; }
-body.global-home .top-actions:has(#settingsOpenBtn:not(.hidden)) .header-ai-trigger {
+body:not(:has(#customerPageNav:not(.hidden))) .top-bar { flex-wrap: nowrap; }
+body:not(:has(#customerPageNav:not(.hidden))) .top-actions { width: auto; flex: 0 0 auto; }
+.header-settings-pair .header-ai-trigger {
   width: 44px; height: 44px; flex: 0 0 44px; padding: 0; overflow: hidden;
   border-radius: 50%; background: #fff; border: 1px solid #9dbb48;
 }
