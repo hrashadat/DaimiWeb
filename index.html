@@ -2401,7 +2401,7 @@
             const uniquePlaces = new Map();
             for (const place of data.restaurant_refs || []) {
               const key = String(place.id || place.slug || '').trim().toLowerCase();
-              if (key && Number(place.card?.stamps_count) > 0 && !uniquePlaces.has(key)) uniquePlaces.set(key, place);
+              if (key && (Number(place.card?.stamps_count) > 0 || Number(place.card?.bonus_carryover) > 0) && !uniquePlaces.has(key)) uniquePlaces.set(key, place);
             }
             const accountPlaces = [...uniquePlaces.values()];
             accountRestaurantSlugs = accountPlaces.map(item => item.slug).filter(Boolean);
@@ -2619,8 +2619,15 @@
                 const metrics = document.createElement('div');
                 metrics.className = 'account-metrics';
                 const goal = Math.max(1, Number(place.stamp_goal) || 5);
-                const values = [];
-                if (stamps > 0) values.push([stamps + ' / ' + goal, 'Möhür']);
+                const balance = Math.max(0, Number(place.card.bonus_cycle_balance ?? place.card.bonus_balance) || 0);
+                const textBonus = String(place.bonus_mode || '').toLowerCase() === 'text';
+                const bonusValue = textBonus
+                  ? window.DaimiI18n.bonusText(place.bonus_mode_text || place.reward_text, 'Bonus')
+                  : balance.toFixed(2) + ' AZN';
+                const values = [
+                  [stamps + ' / ' + goal, 'Möhür'],
+                  [bonusValue, 'Bonusunuz']
+                ];
                 if (carryover > 0) values.push([carryover.toFixed(2) + ' AZN', 'Keçmişdən qalan bonus']);
                 values.forEach(([value, label]) => {
                   const metric = document.createElement('div');
