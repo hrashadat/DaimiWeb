@@ -19,6 +19,16 @@
   document.body.append(dialog);
   const messages = dialog.querySelector('.mascot-assistant-messages');
   const input = dialog.querySelector('input');
+  function syncChatViewport() {
+    if (!dialog.open) return;
+    const viewport = window.visualViewport;
+    dialog.style.setProperty('--chat-viewport-height', (viewport?.height || window.innerHeight) + 'px');
+    dialog.style.setProperty('--chat-viewport-top', (viewport?.offsetTop || 0) + 'px');
+    if (document.activeElement === input) messages.scrollTop = messages.scrollHeight;
+  }
+  window.visualViewport?.addEventListener('resize', syncChatViewport);
+  window.visualViewport?.addEventListener('scroll', syncChatViewport);
+  window.addEventListener('resize', syncChatViewport);
   let trigger;
   function addMessage(text, kind) {
     const message = document.createElement('p');
@@ -33,6 +43,7 @@
     const message = text.trim();
     if (!message || busy) return;
     busy = true;
+    dialog.classList.add('has-messages');
     addMessage(message, 'user');
     input.value = '';
     const submit = dialog.querySelector('button[type="submit"]');
@@ -79,6 +90,8 @@
     trigger = button;
     button.setAttribute('aria-expanded', 'true');
     dialog.showModal();
+    syncChatViewport();
+    messages.scrollTop = messages.scrollHeight;
   }));
   dialog.querySelector('.mascot-assistant-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { trigger?.setAttribute('aria-expanded', 'false'); trigger?.focus(); });
