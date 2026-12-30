@@ -2600,7 +2600,9 @@
             const seen = new Set();
             for (const place of data.restaurant_refs || []) {
               const key = String(place.id || place.slug || '').trim().toLowerCase();
-              if (!key || seen.has(key)) continue;
+              const stamps = Math.max(0, Number(place.card?.stamps_count) || 0);
+              const carryover = Math.max(0, Number(place.card?.bonus_carryover) || 0);
+              if (!key || seen.has(key) || (stamps <= 0 && carryover <= 0)) continue;
               seen.add(key);
               const row = document.createElement('article');
               row.className = 'account-restaurant-item';
@@ -2616,10 +2618,11 @@
               if (place.card) {
                 const metrics = document.createElement('div');
                 metrics.className = 'account-metrics';
-                const balance = Math.max(0, Number(place.card.bonus_cycle_balance ?? place.card.bonus_balance) || 0);
-                const stamps = Math.max(0, Number(place.card.stamps_count) || 0);
                 const goal = Math.max(1, Number(place.stamp_goal) || 5);
-                [[balance.toFixed(2) + ' AZN', 'Bonusunuz'], [stamps + ' / ' + goal, 'Möhür']].forEach(([value, label]) => {
+                const values = [];
+                if (stamps > 0) values.push([stamps + ' / ' + goal, 'Möhür']);
+                if (carryover > 0) values.push([carryover.toFixed(2) + ' AZN', 'Keçmişdən qalan bonus']);
+                values.forEach(([value, label]) => {
                   const metric = document.createElement('div');
                   metric.className = 'account-metric';
                   const caption = document.createElement('span');
@@ -2633,7 +2636,7 @@
               }
               list.append(row);
             }
-            if (!seen.size) list.textContent = 'Hələ obyekt yoxdur.';
+            if (!seen.size) list.textContent = 'Hələ möhürünüz və ya keçmişdən qalan bonusunuz yoxdur.';
           } catch {
             if (version === bonusListVersion) list.textContent = 'Bonuslar yüklənmədi. Yenidən yoxlayın.';
           }
