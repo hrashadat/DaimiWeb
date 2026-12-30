@@ -16,4 +16,4 @@ for (const dir of ['icons', 'logo']) {
 }
 const config = await readFile('frontend-dist/api-config.js', 'utf8');
 await writeFile('frontend-dist/api-config.js',
-  config.replace('https://api.daimi.cfd', 'https://' + host));
+  config.replace('https://daimi-backend.onrender.com', 'https://' + host));
