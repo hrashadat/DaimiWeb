@@ -60,13 +60,28 @@
       submit.disabled = false;
     }
   }
+  const suggestions = dialog.querySelector('.mascot-assistant-suggestions');
+  function updateSuggestions() {
+    const adminTab = document.querySelector('[data-admin-section].active');
+    const admin = adminTab && adminTab.getClientRects().length > 0;
+    const topics = admin
+      ? ['Bonus faizini necə dəyişə bilərəm?', 'Hesabatları haradan görüm?', 'Müştəriyə necə mesaj göndərim?']
+      : ['Salam', 'Sən kimsən?', 'Hansı restorana gedim?', 'Bonuslar necə işləyir?'];
+    suggestions.replaceChildren(...topics.map(topic => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = topic;
+      return button;
+    }));
+  }
   document.querySelectorAll('[data-daimi-ai-open]').forEach(button => button.addEventListener('click', () => {
+    updateSuggestions();
     trigger = button;
     button.setAttribute('aria-expanded', 'true');
     dialog.showModal();
   }));
   dialog.querySelector('.mascot-assistant-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { trigger?.setAttribute('aria-expanded', 'false'); trigger?.focus(); });
-  dialog.querySelectorAll('.mascot-assistant-suggestions button').forEach(button => button.addEventListener('click', () => send(button.textContent)));
+  suggestions.addEventListener('click', event => { const button = event.target.closest('button'); if (button) send(button.textContent); });
   dialog.querySelector('form').addEventListener('submit', event => { event.preventDefault(); send(input.value); });
 })();
