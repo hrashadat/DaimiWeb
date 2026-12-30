@@ -7,7 +7,7 @@
     <div class="mascot-assistant-inner">
       <header class="mascot-assistant-header">
         <div class="mascot-assistant-avatar"><img src="./maskot/aiMaskot.jpg" alt=""></div>
-        <div><h2 class="mascot-assistant-title" id="mascotAssistantTitle">Daimi AI</h2><p class="mascot-assistant-caption">Köməkçi · görünüş önbaxışı</p></div>
+        <div><h2 class="mascot-assistant-title" id="mascotAssistantTitle">Daimi AI</h2><p class="mascot-assistant-caption">Daimi köməkçisi</p></div>
         <button class="mascot-assistant-close" type="button" aria-label="Bağla">×</button>
       </header>
       <div class="mascot-assistant-messages" aria-live="polite"><p class="mascot-assistant-message">Salam! Mən Daimi köməkçisiyəm. Aşağıdakı mövzulardan birini seçə bilərsən.</p></div>
@@ -27,18 +27,38 @@
     messages.append(message);
     messages.scrollTop = messages.scrollHeight;
   }
-  function previewReply(text) {
-    const value = text.toLocaleLowerCase('az');
-    if (value.includes('bonus')) return 'Bonus balansını “Bonuslarım” bölməsində görə bilərsən. Məkan kartında irəliləyişin də göstərilir.';
-    if (value.includes('möhür')) return 'Möhürlər məkan kartındakı irəliləyişini göstərir. Kartda hədəfə neçə möhür qaldığını görə bilərsən.';
-    if (value.includes('məkan')) return '“Məkanları kəşf et” bölməsini açaraq restoranları və ünvanları görə bilərsən.';
-    return 'Bu, görünüş önbaxışıdır. Canlı AI cavabları hələ qoşulmayıb.';
-  }
-  function send(text) {
-    if (!text.trim()) return;
-    addMessage(text.trim(), 'user');
-    addMessage(previewReply(text), 'assistant');
+  const history = [];
+  let busy = false;
+  async function send(text) {
+    const message = text.trim();
+    if (!message || busy) return;
+    busy = true;
+    addMessage(message, 'user');
     input.value = '';
+    const submit = dialog.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    const pending = document.createElement('p');
+    pending.className = 'mascot-assistant-message';
+    pending.textContent = 'Cavab hazırlanır…';
+    messages.append(pending);
+    messages.scrollTop = messages.scrollHeight;
+    try {
+      const response = await fetch(window.apiUrl('/.netlify/functions/daimi-assistant'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, history: history.slice(-6) })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.answer) throw new Error(data.error || 'AI cavab verə bilmədi.');
+      addMessage(data.answer, 'assistant');
+      history.push({ role: 'user', text: message }, { role: 'model', text: data.answer.slice(0, 3000) });
+      if (history.length > 6) history.splice(0, history.length - 6);
+    } catch (error) {
+      addMessage(error.message || 'AI ilə əlaqə qurulmadı.', 'assistant');
+    } finally {
+      pending.remove();
+      busy = false;
+      submit.disabled = false;
+    }
   }
   document.querySelectorAll('[data-daimi-ai-open]').forEach(button => button.addEventListener('click', () => {
     trigger = button;

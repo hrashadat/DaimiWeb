@@ -16,7 +16,7 @@ public class FunctionService {
     private static final System.Logger LOG = System.getLogger(FunctionService.class.getName());
     public record Result(int status, Map<String,String> headers, String body) {}
     public static final Set<String> NAMES = Set.of(
-        "add-stamp","admin-campaigns","admin-customers","admin-login","admin-report","broadcast-push",
+        "daimi-assistant","add-stamp","admin-campaigns","admin-customers","admin-login","admin-report","broadcast-push",
         "cashier-customer","cashier-login","cashier-stamp","cleanup-expired-campaigns","create-campaign",
         "customer-account-login","customer-account-manage","customer-join-restaurant","customer-login",
         "customer-register","customer-restaurants","get-card","mobile-login","public-restaurants","push-config",
@@ -29,11 +29,12 @@ public class FunctionService {
     private final AdminReportFunctions reports;
     private final PushBroadcastFunctions pushBroadcast;
     private final CardStreamService cardStream;
+    private final GeminiAssistantService assistant;
     private final ObjectMapper json;
     private final Object[] campaignLocks = new Object[64];
 
-    public FunctionService(SupabaseClient db, DaimiProperties properties, RateLimitService rateLimits, CustomerAuthFunctions customerAuth, AdminReportFunctions reports, PushBroadcastFunctions pushBroadcast, CardStreamService cardStream, ObjectMapper json) {
-        this.db=db; this.properties=properties; this.rateLimits=rateLimits; this.customerAuth=customerAuth; this.reports=reports; this.pushBroadcast=pushBroadcast; this.cardStream=cardStream; this.json=json;
+    public FunctionService(SupabaseClient db, DaimiProperties properties, RateLimitService rateLimits, CustomerAuthFunctions customerAuth, AdminReportFunctions reports, PushBroadcastFunctions pushBroadcast, CardStreamService cardStream, GeminiAssistantService assistant, ObjectMapper json) {
+        this.db=db; this.properties=properties; this.rateLimits=rateLimits; this.customerAuth=customerAuth; this.reports=reports; this.pushBroadcast=pushBroadcast; this.cardStream=cardStream; this.assistant=assistant; this.json=json;
         Arrays.setAll(campaignLocks, ignored -> new Object());
     }
 
@@ -51,6 +52,10 @@ public class FunctionService {
         if(!rateLimits.allow(name,rule,headers,body,ip)) return new Result(429,Map.of("Content-Type","application/json","Retry-After",String.valueOf(rule.seconds())),write(Map.of("error","Sorğular çox tez-tez göndərilir. Bir az sonra yenidən cəhd edin.","code","RATE_LIMITED")));
         try {
             return switch(name) {
+                case "daimi-assistant" -> {
+                    var reply = assistant.reply(body);
+                    yield result(reply.status(), reply.data());
+                }
                 case "public-restaurants" -> publicRestaurants();
                 case "get-card" -> getCard(query);
                 case "push-config" -> pushConfig();
