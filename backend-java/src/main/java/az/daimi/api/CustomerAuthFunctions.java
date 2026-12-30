@@ -13,31 +13,6 @@ public class CustomerAuthFunctions {
     private final SupabaseClient db;
     public CustomerAuthFunctions(SupabaseClient db){this.db=db;}
 
-    public Optional<String> authenticateForAi(String phoneValue, String code) {
-        String normalizedPhone=phone(phoneValue);
-        if(normalizedPhone.isBlank()||!validCode(code))return Optional.empty();
-        Schema schema=schema();
-        return findByPhone(normalizedPhone,schema).stream()
-            .filter(row->verifyAny(code,row,schema.credentials))
-            .map(row->s(row.get("id")))
-            .filter(this::uuid)
-            .findFirst();
-    }
-
-    public String customerNameForAi(String customerId) {
-        Schema schema=schema();
-        List<String> selected=new ArrayList<>(List.of("id"));
-        if(schema.accountColumn!=null)selected.add(schema.accountColumn);
-        for(String column:List.of("first_name","last_name"))if(schema.columns.contains(column))selected.add(column);
-        var rows=db.rows("customers?id=eq."+q(customerId)+"&select="+String.join(",",selected)+"&limit=1");
-        if(rows.isEmpty())return "";
-        Map<String,Object> row=rows.getFirst();
-        String full=(s(row.get("first_name"))+" "+s(row.get("last_name"))).trim();
-        if(!full.isBlank())return full;
-        String account=s(schema.accountColumn==null?null:row.get(schema.accountColumn)).trim();
-        return account.isBlank()?"müştəri":account;
-    }
-
     public FunctionService.Result execute(String name,Map<String,Object> body){
         try{return switch(name){case "customer-account-login"->accountLogin(body);case "customer-login"->restaurantLogin(body);case "customer-register"->register(body);case "customer-account-manage"->manage(body);case "mobile-login"->mobileLogin(body);default->response(404,Map.of("error","Tapılmadı."));};}
         catch(SupabaseClient.SupabaseException e){boolean schema=Set.of("42703","42P01","PGRST204","PGRST205").contains(e.code());return response(schema?503:500,Map.of("error",schema?"Giriş xidməti müvəqqəti əlçatan deyil.":"Xidmət müvəqqəti əlçatan deyil.","code",e.code().isBlank()?"SERVER_ERROR":e.code()));}

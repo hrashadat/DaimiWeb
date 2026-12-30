@@ -27,10 +27,6 @@ daimi:
     public-key: ${VAPID_PUBLIC_KEY:}
     private-key: ${VAPID_PRIVATE_KEY:}
     subject: ${VAPID_SUBJECT:}
-  gemini:
-    api-key: ${GEMINI_API_KEY:}
-    model: ${GEMINI_MODEL:gemini-2.5-flash}
-    timeout-millis: ${GEMINI_TIMEOUT_MS:12000}
 logging:
   level:
     root: INFO

@@ -6,12 +6,12 @@ if (!host || !/^[a-z0-9.-]+\.onrender\.com$/i.test(host)) {
 }
 const files = [
   'index.html', 'admin.html', 'kassir.html', 'api-config.js',
-  'bonus-text.js', 'brand-system.css', 'daimi-ai.css', 'daimi-ai.js',
+  'bonus-text.js', 'brand-system.css',  
   'manifest.json', 'pwa.css', 'pwa.js', 'service-worker.js', 'translations.js'
 ];
 await mkdir('frontend-dist', { recursive: true });
 for (const file of files) await cp(file, 'frontend-dist/' + file);
-for (const dir of ['assets', 'icons', 'logo']) {
+for (const dir of ['icons', 'logo']) {
   await cp(dir, 'frontend-dist/' + dir, { recursive: true });
 }
 const config = await readFile('frontend-dist/api-config.js', 'utf8');

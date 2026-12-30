@@ -1,5 +1,5 @@
 -- Apply in Supabase SQL Editor after the existing migrations.
--- The application accesses the database only through the private Java API using
+-- The application accesses the database only through Netlify Functions using
 -- service_role. Therefore public/anon/authenticated get no direct table access;
 -- RLS remains enabled as defense in depth and server-side RPCs stay callable.
 DO $security$
@@ -51,11 +51,11 @@ BEGIN
   IF to_regprocedure('public.consume_public_rate_limit(text,integer,integer)') IS NOT NULL THEN
     GRANT EXECUTE ON FUNCTION public.consume_public_rate_limit(text, integer, integer) TO service_role;
   ELSE
-    RAISE NOTICE 'consume_public_rate_limit is absent; the Java API limiter will use its local fallback.';
+    RAISE NOTICE 'consume_public_rate_limit is absent; the Netlify API limiter will use its local fallback.';
   END IF;
 END
 $rpc_grants$;
 
 -- No anon/authenticated policies are created intentionally. With RLS enabled
--- and privileges revoked, direct public reads/writes fail closed. The Java
+-- and privileges revoked, direct public reads/writes fail closed. Netlify's
 -- service_role operations and SECURITY DEFINER RPCs continue to function.
