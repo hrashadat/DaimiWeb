@@ -134,3 +134,20 @@ body:has(#customerPageNav:not(.hidden)) .mascot-assistant-messages { max-height:
 body.global-home .top-actions:has(#settingsOpenBtn:not(.hidden)) .header-ai-trigger {
   display: grid;
 }
+
+.header-settings-pair { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.header-settings-pair:has(#settingsOpenBtn.hidden) { display: none; }
+body.global-home .top-bar { flex-wrap: nowrap; }
+body.global-home .top-actions { width: auto; flex: 0 0 auto; }
+body.global-home .top-actions:has(#settingsOpenBtn:not(.hidden)) .header-ai-trigger {
+  width: 44px; height: 44px; flex: 0 0 44px; padding: 0; overflow: hidden;
+  border-radius: 50%; background: #fff; border: 1px solid #9dbb48;
+}
+.header-ai-trigger img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.35); }
+
+.daimi-assistant-pair .daimi-assistant-trigger {
+  padding: 0; overflow: hidden; border-radius: 50%; background: #fff;
+}
+.daimi-assistant-pair .daimi-assistant-trigger img {
+  display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.35);
+}
