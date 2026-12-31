@@ -315,7 +315,7 @@
       const requestController = new AbortController();
       const controllerKey = mode === 'customer' ? 'customerRequestController' : 'adminRequestController';
       state[controllerKey] = requestController;
-      const priorMessages = threads[mode].slice(0, -1).slice(-7);
+      const priorMessages = threads[mode].slice(0, -1).slice(-29);
       const response = await fetch(apiUrl(mode === 'customer' ? '/api/ai/customer/chat' : '/api/ai/admin/chat'), {
         method: 'POST',
         credentials: 'include',

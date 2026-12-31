@@ -8,8 +8,8 @@ import java.util.List;
 
 public record AiChatRequest(
     @Size(max = 1200) String message,
-    @Size(max = 8) List<@Valid Message> history,
-    @Size(max = 8) List<@Valid Message> messages
+    @Size(max = 30) List<@Valid Message> history,
+    @Size(max = 30) List<@Valid Message> messages
 ) {
     public record Message(
         @jakarta.validation.constraints.NotNull Role role,
@@ -31,6 +31,10 @@ public record AiChatRequest(
         var combined = new java.util.ArrayList<Message>();
         if (history != null) combined.addAll(history);
         combined.add(new Message(Role.USER, message));
-        return combined.size() <= 8 ? List.copyOf(combined) : List.copyOf(combined.subList(combined.size() - 8, combined.size()));
+        var recent = combined.size() <= 30
+            ? combined
+            : new java.util.ArrayList<>(combined.subList(combined.size() - 30, combined.size()));
+        while (!recent.isEmpty() && recent.getFirst().role() != Role.USER) recent.removeFirst();
+        return List.copyOf(recent);
     }
 }

@@ -60,7 +60,7 @@ public class AdminAiService {
             SYSTEM_PROMPT,
             json(context),
             request,
-            fallbackAnswer(context));
+            fallbackAnswer(context, request));
         return new AiChatResponse(generated.answer(), generated.fallback(), Instant.now());
     }
 
@@ -215,7 +215,38 @@ public class AdminAiService {
         return new LoadResult(List.copyOf(rows), true);
     }
 
-    private static String fallbackAnswer(AdminAiContextDto context) {
+    private static String fallbackAnswer(AdminAiContextDto context, AiChatRequest request) {
+        String question = request.recentMessages().isEmpty()
+            ? ""
+            : request.recentMessages().getLast().text().toLowerCase(Locale.ROOT);
+        if (containsAny(question, "təkrar", "tekrar", "qayıd", "qayid")) {
+            return context.returningCustomers90d() == null
+                ? "Təkrar ziyarət göstəricisi hazırda mövcud deyil."
+                : "Son 90 gündə " + context.returningCustomers90d() + " müştəri təkrar ziyarət edib.";
+        }
+        if (containsAny(question, "aktiv müştəri", "aktiv muster", "son 30")) {
+            return "Son 30 gündə " + context.activeCustomers30d() + " müştəri aktiv olub; ümumi kart sayı "
+                + context.totalCustomers() + ".";
+        }
+        if (containsAny(question, "bonus")) {
+            if (context.recentBonusAwardedAzn() == null || context.recentBonusRedeemedAzn() == null) {
+                return "Bonus balansı üzrə ümumi öhdəlik " + context.bonusLiabilityAzn().toPlainString()
+                    + " AZN-dir. Son 90 günlük verilən və istifadə olunan bonus göstəriciləri mövcud deyil.";
+            }
+            return "Bonus öhdəliyi " + context.bonusLiabilityAzn().toPlainString() + " AZN-dir. Son 90 gündə "
+                + context.recentBonusAwardedAzn().toPlainString() + " AZN bonus verilib, "
+                + context.recentBonusRedeemedAzn().toPlainString() + " AZN istifadə olunub.";
+        }
+        if (containsAny(question, "kampaniya", "kampani", "təklif", "teklif")) {
+            if (context.activeCampaignLogs() == null || context.recentCampaignLogs30d() == null) {
+                return "Kampaniya statistikası hazırda mövcud deyil.";
+            }
+            return "Aktiv kampaniya qeydləri: " + context.activeCampaignLogs()
+                + "; son 30 gündə yaradılan qeydlər: " + context.recentCampaignLogs30d() + ".";
+        }
+        if (containsAny(question, "ödəniş", "odenis", "dövriyyə", "dovriyye", "satış", "satis", "xərcləmə", "xercləmə")) {
+            return "Məlumat olan kartlar üzrə ümumi ödəniş " + context.totalPaidAzn().toPlainString() + " AZN-dir.";
+        }
         StringBuilder answer = new StringBuilder("Salam! ")
             .append(context.venueName()).append(" üzrə xülasə: ")
             .append(context.totalCustomers()).append(" müştəri kartı, ")
@@ -242,6 +273,11 @@ public class AdminAiService {
         if (context.metricsSampled())
             answer.append(" Bəzi göstəricilər böyük həcmə görə qismən hesablanıb.");
         return answer.toString();
+    }
+
+    private static boolean containsAny(String value, String... terms) {
+        for (String term : terms) if (value.contains(term)) return true;
+        return false;
     }
 
     private String json(Object value) {

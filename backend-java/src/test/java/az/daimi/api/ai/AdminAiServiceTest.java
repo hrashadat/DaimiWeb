@@ -68,6 +68,12 @@ class AdminAiServiceTest {
         assertTrue(contextJson.getValue().contains("\"venueName\":\"Mimoza\""));
         assertTrue(contextJson.getValue().contains("\"totalCustomers\":1"));
         assertTrue(contextJson.getValue().contains("\"bonusLiabilityAzn\":2.50"));
+        AiChatResponse bonusResponse = service.chat(
+            "mimoza",
+            "secret",
+            new AiChatRequest("Son 90 gündə nə qədər bonus verilib?", List.of(), null),
+            "127.0.0.1");
+        assertTrue(bonusResponse.reply().contains("1.00 AZN bonus verilib"));
         verify(db, never()).request(anyString(), anyString(), any(), anyMap());
     }
 }

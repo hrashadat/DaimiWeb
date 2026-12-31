@@ -43,7 +43,7 @@ class CustomerAiServiceTest {
 
         CustomerAiService service = new CustomerAiService(
             db, auth, tokens, gemini, new ObjectMapper(), new AiRateLimiter());
-        AiChatRequest request = new AiChatRequest("Möhürlərim neçədir?", List.of(), null);
+        AiChatRequest request = new AiChatRequest("Məlumatlarımı xülasə et", List.of(), null);
         AiChatResponse response = service.chat(
             "signed-token",
             request,
@@ -54,9 +54,15 @@ class CustomerAiServiceTest {
         assertTrue(response.reply().contains("Mimoza"));
         assertTrue(response.reply().contains("3 möhür/8"));
         assertTrue(response.reply().contains("2.50 AZN bonus"));
+        AiChatResponse bonusResponse = service.chat(
+            "signed-token",
+            new AiChatRequest("Bonusum ən çox hansı kartımdadır?", List.of(), null),
+            "127.0.0.1");
+        assertTrue(bonusResponse.reply().contains("Ən çox bonus Mimoza kartındadır."));
+        assertTrue(bonusResponse.reply().contains("2.50 AZN"));
         ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<String> contextJson = ArgumentCaptor.forClass(String.class);
-        verify(gemini).generate(prompt.capture(), contextJson.capture(), eq(request), anyString());
+        verify(gemini, times(2)).generate(prompt.capture(), contextJson.capture(), any(AiChatRequest.class), anyString());
         assertTrue(prompt.getValue().contains("JSON kontekstindəki uyğun məlumatı tapıb birbaşa cavab ver"));
         assertTrue(contextJson.getValue().contains("\"customerName\":\"Aysel\""));
         assertTrue(contextJson.getValue().contains("\"stampsCount\":3"));

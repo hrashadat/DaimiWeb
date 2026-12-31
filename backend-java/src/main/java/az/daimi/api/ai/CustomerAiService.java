@@ -64,7 +64,7 @@ public class CustomerAiService {
             SYSTEM_PROMPT,
             json(context),
             request,
-            fallbackAnswer(context));
+            fallbackAnswer(context, request));
         return new AiChatResponse(generated.answer(), generated.fallback(), Instant.now());
     }
 
@@ -147,9 +147,36 @@ public class CustomerAiService {
             .toList();
     }
 
-    private static String fallbackAnswer(CustomerAiContextDto context) {
+    private static String fallbackAnswer(CustomerAiContextDto context, AiChatRequest request) {
         if (context.venues().isEmpty())
             return "Salam! Hesabınıza bağlı sadiqlik kartı məlumatı tapılmadı. Kartınız başqa hesabla yaradılıbsa, həmin hesabla daxil olun.";
+
+        String question = latestQuestion(request).toLowerCase(java.util.Locale.ROOT);
+        if (containsAny(question, "bonus", "balans", "qalıq", "qaliq")) {
+            BigDecimal totalBonus = context.venues().stream()
+                .map(CustomerAiContextDto.Venue::bonusBalanceAzn)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            CustomerAiContextDto.Venue highestBonus = context.venues().stream()
+                .max(java.util.Comparator.comparing(CustomerAiContextDto.Venue::bonusBalanceAzn))
+                .orElseThrow();
+            return "Kartlarınız üzrə bonus balansı: " + venueBonuses(context.venues())
+                + ". Cəmi " + money(totalBonus) + " AZN bonusunuz var. Ən çox bonus "
+                + highestBonus.restaurantName() + " kartındadır.";
+        }
+        if (containsAny(question, "möhür", "muhur", "stamp")) {
+            return "Möhür məlumatlarınız: " + venueStamps(context.venues()) + ".";
+        }
+        if (containsAny(question, "xərc", "xerc", "ödəniş", "odenis", "xərclə", "xercle", "ödəmiş", "odemiş")) {
+            return "Ümumi xərcləməniz " + money(context.totalPaidAzn()) + " AZN-dir. Kartlar üzrə: "
+                + venueSpending(context.venues()) + ".";
+        }
+        if (containsAny(question, "təklif", "teklif", "kampaniya", "aksiya")) {
+            if (context.activeOffers().isEmpty()) return "Hazırda hesabınızda aktiv təklif görünmür.";
+            return "Aktiv təklifləriniz: " + context.activeOffers().stream()
+                .map(offer -> (offer.restaurantName().isBlank() ? "" : offer.restaurantName() + " — ")
+                    + (offer.title().isBlank() ? offer.message() : offer.title()))
+                .collect(java.util.stream.Collectors.joining("; ")) + ".";
+        }
 
         StringBuilder answer = new StringBuilder("Salam! Kartlarınızın xülasəsi: ");
         for (int i = 0; i < context.venues().size(); i++) {
@@ -161,6 +188,7 @@ public class CustomerAiService {
             answer.append(", ").append(money(venue.bonusBalanceAzn())).append(" AZN bonus");
             if (venue.rewardUnlocked()) answer.append(", mükafat açıqdır");
         }
+        answer.append(". Ümumi xərcləməniz ").append(money(context.totalPaidAzn())).append(" AZN");
 
         CustomerAiContextDto.Venue best = context.venues().getFirst();
         answer.append(". Hədəfə ən yaxın kartınız: ").append(best.restaurantName()).append(".");
@@ -171,6 +199,36 @@ public class CustomerAiService {
             answer.append(offer.title().isBlank() ? offer.message() : offer.title()).append(".");
         }
         return answer.toString();
+    }
+
+    private static String latestQuestion(AiChatRequest request) {
+        List<AiChatRequest.Message> messages = request.recentMessages();
+        return messages.isEmpty() ? "" : messages.getLast().text();
+    }
+
+    private static String venueBonuses(List<CustomerAiContextDto.Venue> venues) {
+        return venues.stream()
+            .map(venue -> venue.restaurantName() + " — " + money(venue.bonusBalanceAzn()) + " AZN")
+            .collect(java.util.stream.Collectors.joining("; "));
+    }
+
+    private static String venueStamps(List<CustomerAiContextDto.Venue> venues) {
+        return venues.stream()
+            .map(venue -> venue.restaurantName() + " — " + venue.stampsCount()
+                + (venue.stampGoal() > 0 ? "/" + venue.stampGoal() : "") + " möhür"
+                + (venue.rewardUnlocked() ? ", mükafat açıqdır" : ""))
+            .collect(java.util.stream.Collectors.joining("; "));
+    }
+
+    private static String venueSpending(List<CustomerAiContextDto.Venue> venues) {
+        return venues.stream()
+            .map(venue -> venue.restaurantName() + " — " + money(venue.totalPaidAzn()) + " AZN")
+            .collect(java.util.stream.Collectors.joining("; "));
+    }
+
+    private static boolean containsAny(String value, String... terms) {
+        for (String term : terms) if (value.contains(term)) return true;
+        return false;
     }
 
     private String json(Object value) {
