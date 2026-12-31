@@ -12,6 +12,7 @@
     'Bugünkü statistika xülasəsi',
     'Push bildiriş mətni yaz'
   ];
+  const MAX_SAVED_MESSAGES = 30;
   const threads = { customer: [], admin: [] };
   const state = {
     customerToken: '', customerId: '', customerAuthPromise: null, customerAuthController: null,
@@ -73,6 +74,37 @@
       state.customerId = customer.id;
       state.customerToken = sessionStorage.getItem(`daimi_ai_customer_token_${customer.id}`) || '';
     } catch {}
+  }
+
+  function threadStorageKey(mode) {
+    if (mode === 'customer') {
+      return state.customerId
+        ? `daimi_ai_chat_customer_${state.customerId}`
+        : `daimi_ai_chat_customer_guest_${slug() || 'global'}`;
+    }
+    return `daimi_ai_chat_admin_${state.adminSlug || 'unknown'}`;
+  }
+
+  function restoreThread(mode) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(threadStorageKey(mode)) || '[]');
+      threads[mode] = Array.isArray(saved)
+        ? saved.filter(message => message
+          && ['user', 'assistant'].includes(message.role)
+          && typeof message.text === 'string'
+          && message.text.length <= 12000).slice(-MAX_SAVED_MESSAGES)
+        : [];
+    } catch {
+      return;
+    }
+  }
+
+  function saveThread(mode) {
+    try {
+      localStorage.setItem(threadStorageKey(mode), JSON.stringify(threads[mode]));
+    } catch {
+      if (mode === activeMode) setStatus('Söhbəti bu cihazda yadda saxlamaq mümkün olmadı.', true);
+    }
   }
 
   function makeAvatar(className) {
@@ -166,6 +198,7 @@
     trigger?.setAttribute('aria-expanded', 'true');
     updateHeader();
     renderChips();
+    restoreThread(mode);
     renderThread();
     if (!threads[mode].length) {
       if (mode === 'customer') {
@@ -213,7 +246,8 @@
 
   function addMessage(role, text, mode = activeMode) {
     threads[mode].push({ role, text });
-    threads[mode] = threads[mode].slice(-30);
+    threads[mode] = threads[mode].slice(-MAX_SAVED_MESSAGES);
+    saveThread(mode);
     if (mode === activeMode) renderThread();
   }
 
@@ -324,6 +358,8 @@
     const generation = state.customerAuthGeneration + 1;
     state.customerAuthGeneration = generation;
     state.customerId = profile.id;
+    restoreThread('customer');
+    if (root && activeMode === 'customer') renderThread();
     state.customerAuthController?.abort();
     const authController = new AbortController();
     state.customerAuthController = authController;
@@ -361,6 +397,7 @@
   }
 
   function clearCustomerSession() {
+    try { localStorage.removeItem(threadStorageKey('customer')); } catch {}
     if (state.customerId) {
       try { sessionStorage.removeItem(`daimi_ai_customer_token_${state.customerId}`); } catch {}
     }
@@ -380,11 +417,17 @@
     state.adminSlug = venueSlug || '';
     state.adminCode = accessCode || '';
     state.adminName = venueName || '';
+    restoreThread('admin');
+    if (root && activeMode === 'admin') {
+      updateHeader();
+      renderThread();
+    }
     const button = document.getElementById('adminAiButton');
     if (button) button.classList.toggle('hidden', !state.adminSlug || !state.adminCode);
   }
 
   function clearAdminSession() {
+    try { localStorage.removeItem(threadStorageKey('admin')); } catch {}
     state.adminSlug = '';
     state.adminCode = '';
     state.adminName = '';

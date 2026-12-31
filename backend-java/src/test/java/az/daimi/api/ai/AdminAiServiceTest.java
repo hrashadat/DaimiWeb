@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.mockito.ArgumentCaptor;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -45,10 +47,11 @@ class AdminAiServiceTest {
             .thenAnswer(invocation -> new GeminiClientService.Generation(invocation.getArgument(3), true));
 
         AdminAiService service = new AdminAiService(db, gemini, new ObjectMapper(), new AiRateLimiter());
+        AiChatRequest request = new AiChatRequest("Bugünkü statistika", List.of(), null);
         AiChatResponse response = service.chat(
             "mimoza",
             "secret",
-            new AiChatRequest("Bugünkü statistika", List.of(), null),
+            request,
             "127.0.0.1");
 
         assertTrue(response.fallbackUsed());
@@ -57,6 +60,14 @@ class AdminAiServiceTest {
         assertTrue(response.reply().contains("1 müştəri kartı"));
         assertTrue(response.reply().contains("2.50 AZN bonus öhdəliyi"));
         assertTrue(response.reply().contains("təkrar ziyarət edən 1 müştəri"));
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> contextJson = ArgumentCaptor.forClass(String.class);
+        verify(gemini).generate(prompt.capture(), contextJson.capture(), eq(request), anyString());
+        assertTrue(prompt.getValue().contains("söhbət tarixçəsindən istifadə et"));
+        assertTrue(prompt.getValue().contains("heç bir kampaniya, push və ya məlumat dəyişikliyini icra etdiyini iddia etmə"));
+        assertTrue(contextJson.getValue().contains("\"venueName\":\"Mimoza\""));
+        assertTrue(contextJson.getValue().contains("\"totalCustomers\":1"));
+        assertTrue(contextJson.getValue().contains("\"bonusLiabilityAzn\":2.50"));
         verify(db, never()).request(anyString(), anyString(), any(), anyMap());
     }
 }
